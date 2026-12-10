@@ -378,8 +378,8 @@
 
   // ---------- filters + card list ----------
   var FIELD_KINDS = {
-    fTrait: ["怪獣"], fCost: ["怪獣", "交戦", "戦略"],
-    fThreatMin: ["怪獣"], fCpMin: ["交戦"], fAdv: ["交戦"],
+    fTrait: ["怪獣"],
+    fThreatMin: ["怪獣"], fCpMin: ["交戦"],
   };
   function applyKindVisibility() {
     var kind = $("fKind").value;

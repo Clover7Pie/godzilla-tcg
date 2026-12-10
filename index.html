@@ -146,16 +146,16 @@
           <label class="fld">卡名<input type="text" id="fName" placeholder="中文或日文卡名、卡號"></label>
           <label class="fld">效果<input type="text" id="fText" placeholder="中文或日文效果文字"></label>
           <label class="fld">卡片種類<select id="fKind"><option value="">全部種類</option><option value="怪獣">怪獸</option><option value="交戦">交戰</option><option value="戦略">戰略</option><option value="怒り">怒氣</option></select></label>
+          <label class="fld">等級<select id="fCost"><option value="">全部</option><option value="1">等級 1</option><option value="2">等級 2</option><option value="3">等級 3</option><option value="4">等級 4</option><option value="5">等級 5</option><option value="6">等級 6</option><option value="7">等級 7</option><option value="8">等級 8</option><option value="23">等級 23</option><option value="none">無等級</option></select></label>
+          <label class="fld">進攻圖示<select id="fAdv"><option value="">全部</option><option value="1">1</option><option value="2">2</option></select></label>
           <label class="fld">關鍵字效果<select id="fKeyword"><option value="">全部關鍵字</option></select></label>
           <label class="fld">彈數<select id="fExpansion"><option value="">全部彈數</option></select></label>
           <label class="fld">顏色<select id="fColor"><option value="">全部顏色</option><option value="赤">紅</option><option value="青">藍</option><option value="緑">綠</option><option value="白">白</option></select></label>
         </div>
         <div class="filters" id="filtersRow2">
           <label class="fld" data-kinds="怪獣">特徵<select id="fTrait"><option value="">全部特徵</option></select></label>
-          <label class="fld" data-kinds="怪獣,交戦,戦略">等級<select id="fCost"><option value="">全部</option><option value="1">等級 1</option><option value="2">等級 2</option><option value="3">等級 3</option><option value="4">等級 4</option><option value="5">等級 5</option><option value="6">等級 6</option><option value="7">等級 7</option><option value="8">等級 8</option><option value="23">等級 23</option><option value="none">無等級</option></select></label>
           <label class="fld" data-kinds="怪獣">威脅度 ≥<input type="number" id="fThreatMin" min="0" step="1000" placeholder="例如 10000"></label>
           <label class="fld" data-kinds="交戦">擊退力 ≥<input type="number" id="fCpMin" min="0" step="1000" placeholder="例如 3000"></label>
-          <label class="fld" data-kinds="交戦">進攻圖示<select id="fAdv"><option value="">全部</option><option value="1">1</option><option value="2">2</option></select></label>
           <label class="fld">排序<select id="fSort"><option value="number">卡號</option><option value="grade">等級</option><option value="threat">威脅度</option><option value="cp">擊退力</option></select></label>
           <button id="btnClearFilters">清除搜尋</button>
         </div>
