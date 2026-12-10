@@ -106,3 +106,4 @@
 ## 推送紀錄
 
 - 8b5b2592 Phase 2: deck-builder card-list landing page (564 groups)
+- d92a10ff Phase 2.1: bigger hover preview, grade bar chart (1-8,23), deck-row hover, rename 費用 to 等級, fixed two-row search
