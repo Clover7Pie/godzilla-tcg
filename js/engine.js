@@ -36,7 +36,7 @@
 
   function Game(cards, decks, opts) {
     this.cards = {}; // number -> card def
-    cards.forEach(function (c) { this.cards[c.number] = c; }, this);
+    cards.forEach(function (c) { this.cards[c.id || c.number] = c; }, this);
     this.decks = decks; // {decks:[...]}
     this.opts = opts || {};
     this.log = [];
@@ -154,7 +154,7 @@
     }
     if (hasFx(def, "threat_area8_15000") && m.area === 8) t += 15000;
     if (hasFx(def, "threat_per_same_under")) {
-      var n = m.stack.slice(0, -1).filter(function (c) { return c.num === def.number; }).length;
+      var n = m.stack.slice(0, -1).filter(function (c) { return c.num === (def.id || def.number); }).length;
       t += 3000 * n;
     }
     if (hasFx(def, "threat_opp_grade1") && this.monsterGrade(o) === 1) t += 3000;

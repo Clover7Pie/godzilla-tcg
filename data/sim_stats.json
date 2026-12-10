@@ -6420,6 +6420,22 @@
   ],
   "description_en": "<Destroy> all of your opponent's battle cards in the same column as your monster card. If you <Destroy> 2 cards, increase your monster card's <Rage> by 1."
  },
+ "BP05-067": {
+  "sim_id": "EBP05-067",
+  "name_en": "Operation Hachiman",
+  "card_type": null,
+  "rank": 8,
+  "threat_level": null,
+  "counter_power": null,
+  "invasion_icon": 2,
+  "colors": [
+   "CardEnums.CardColor.WHITE"
+  ],
+  "traits": [
+   "CardEnums.CardTrait.MINUS_ZERO"
+  ],
+  "description_en": "Advance your opponent's monster card to zone 8."
+ },
  "FC01-001": {
   "sim_id": "EFC01-001",
   "name_en": "Godzilla(Gojika Festival)",

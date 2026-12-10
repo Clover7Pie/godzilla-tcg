@@ -10,7 +10,7 @@ def parse_gd(path):
     text = open(path, encoding="utf-8", errors="ignore").read()
     cards = []
     # Each card is a { ... } block starting with "id":
-    for m in re.finditer(r'"id":\s*"([^"]+)"(.*?)\n\t\},', text, re.S):
+    for m in re.finditer(r'"id":\s*"([^"]+)"(.*?)(?:\n\t\},|\n\t\}\n\])', text, re.S):
         cid, body = m.group(1), m.group(2)
         def num(field):
             mm = re.search(r'"%s":\s*(-?\d+)' % field, body)

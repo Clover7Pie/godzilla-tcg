@@ -1,0 +1,58 @@
+{
+ "total_groups": 564,
+ "stats_status": {
+  "sim": 496,
+  "card_image": 1,
+  "rage_none": 67
+ },
+ "name_status": {
+  "auto": 365,
+  "hand": 132,
+  "none": 67
+ },
+ "text_status": {
+  "glossary": 407,
+  "hand": 76,
+  "none": 81
+ },
+ "drive_primary_with_id": 246,
+ "drive_any_variant_with_id": 246,
+ "groups_with_no_japanese_text": 81,
+ "keyword_types": 26,
+ "keyword_counts": {
+  "破壊": 152,
+  "出現時": 137,
+  "怒り": 136,
+  "相手のターン中": 44,
+  "あなたのターン中": 34,
+  "進攻時": 31,
+  "覚醒６": 25,
+  "覚醒４": 24,
+  "逆襲": 16,
+  "進化": 15,
+  "拠点": 15,
+  "圧倒": 14,
+  "強襲Ⅲ": 11,
+  "覚醒８": 10,
+  "強襲Ⅱ": 9,
+  "足２": 9,
+  "進化７": 5,
+  "共鳴": 4,
+  "君臨": 4,
+  "強襲": 3,
+  "進化５": 3,
+  "進化８": 3,
+  "強襲Ⅰ": 2,
+  "進化６": 2,
+  "足１": 2,
+  "強襲Ⅳ": 1
+ },
+ "kinds": {
+  "怪獣": 185,
+  "交戦": 214,
+  "戦略": 98,
+  "怒り": 67
+ },
+ "missing_stats_groups": [],
+ "partial_name_groups": []
+}

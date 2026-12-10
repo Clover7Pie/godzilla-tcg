@@ -3,35 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>哥吉拉卡牌遊戲 — 網頁對戰（Phase 1 起始牌組）</title>
+<title>哥吉拉卡牌遊戲 — 網頁對戰（Phase 2 組牌器）</title>
 <style>
   :root { --red:#c8102e; --dark:#14100f; --panel:#1f1a18; --line:#3a2f2b; --txt:#f2e9e4; --mut:#b8a89e; --gold:#e8b64c; --blue:#5aa9e6; --green:#7fc96b; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--dark); color:var(--txt); font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; }
-  header { display:flex; align-items:center; gap:12px; padding:10px 18px; background:#0d0a09; border-bottom:2px solid var(--red); position:sticky; top:0; z-index:50; }
+  header { display:flex; align-items:center; gap:12px; padding:10px 18px; background:#0d0a09; border-bottom:2px solid var(--red); position:sticky; top:0; z-index:50; flex-wrap:wrap; }
   header h1 { font-size:20px; margin:0; letter-spacing:2px; }
   header h1 span { color:var(--red); }
-  header nav { margin-left:auto; display:flex; gap:8px; }
+  header nav { margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
   button { background:#2c2320; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px 14px; cursor:pointer; font-size:14px; }
   button:hover:not(:disabled) { border-color:var(--red); background:#3a2a26; }
   button:disabled { opacity:.45; cursor:not-allowed; }
   button.primary { background:var(--red); border-color:var(--red); font-weight:700; }
   button.primary:hover { background:#e01430; }
   button.gold { background:#5a4517; border-color:var(--gold); color:#ffe9b0; }
-  main { max-width:1180px; margin:0 auto; padding:16px; }
+  main { max-width:1440px; margin:0 auto; padding:16px; }
   .screen { display:none; } .screen.active { display:block; }
   .muted { color:var(--mut); font-size:13px; }
   .warn { background:#3d2c10; border:1px solid var(--gold); color:#ffe9b0; padding:10px 12px; border-radius:8px; margin:10px 0; font-size:14px; }
-  .deckgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; margin:14px 0; }
-  .deckcard { border:1px solid var(--line); border-radius:10px; padding:12px; background:var(--panel); cursor:pointer; }
-  .deckcard:hover { border-color:var(--red); }
-  .deckcard.sel { border:2px solid var(--red); background:#2c1a1a; }
-  .deckcard h3 { margin:0 0 4px; font-size:16px; }
-  .deckcard .colorchip { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:middle; }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0; }
-  input[type=text] { background:#0d0a09; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:9px 12px; font-size:16px; letter-spacing:4px; width:130px; text-align:center; }
+  input[type=text], input[type=number] { background:#0d0a09; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:9px 12px; font-size:14px; }
+  input[type=text].code { letter-spacing:4px; width:130px; text-align:center; font-size:16px; }
   .code-big { font-size:34px; letter-spacing:10px; font-weight:800; color:var(--gold); }
-  /* board */
+  select { background:#0d0a09; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font-size:14px; max-width:190px; }
+  label.fld { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--mut); }
+  label.fld.hidden { display:none; }
+  /* builder layout */
+  .builder { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:14px; align-items:start; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0; align-items:flex-end; }
+  .filters input[type=text] { width:150px; }
+  .filters input[type=number] { width:90px; }
+  .cardgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:12px; }
+  .cardtile { border:1px solid var(--line); border-radius:8px; padding:6px; background:var(--panel); }
+  .cardtile .thumb { cursor:pointer; }
+  .cardtile .thumb img { width:100%; border-radius:6px; display:block; }
+  .cardtile .cap { font-size:12px; text-align:center; padding:4px 0 2px; line-height:1.4; min-height:52px; }
+  .variant-btns { display:flex; gap:4px; margin:6px 0; flex-wrap:wrap; justify-content:center; max-height:62px; overflow-y:auto; }
+  .variant-btns button { padding:3px 8px; font-size:12px; }
+  .variant-btns button.sel { background:var(--red); border-color:var(--red); }
+  .target-toggle { display:flex; gap:4px; justify-content:center; margin:4px 0; }
+  .target-toggle button { padding:4px 10px; font-size:12px; }
+  .target-toggle button.sel { background:var(--gold); border-color:var(--gold); color:#201400; font-weight:700; }
+  .qtyrow { display:flex; gap:6px; align-items:center; justify-content:center; margin:4px 0 2px; }
+  .qtyrow button { width:34px; padding:4px 0; font-size:16px; font-weight:700; }
+  .qtyval { min-width:34px; text-align:center; font-weight:800; font-size:16px; border-radius:6px; padding:2px 4px; border:1px solid var(--line); }
+  .qtyval.q0 { color:#fff; border-color:#888; background:#222; }
+  .qtyval.qmid { color:#ffe9b0; border-color:var(--gold); background:#3d2c10; }
+  .qtyval.qfull { color:#fff; border-color:var(--red); background:#5a1010; }
+  /* deck panel */
+  .deckpanel { border:1px solid var(--line); border-radius:10px; padding:12px; background:var(--panel); position:sticky; top:70px; max-height:calc(100vh - 90px); overflow-y:auto; }
+  .deckpanel h2 { font-size:15px; margin:0 0 8px; }
+  .deckpanel h3 { font-size:13px; margin:14px 0 6px; color:var(--mut); }
+  .deckpanel input[type=text] { width:100%; }
+  .deckpanel select { width:100%; max-width:none; }
+  .curve { width:100%; border-collapse:collapse; font-size:13px; }
+  .curve td, .curve th { border-bottom:1px solid #2c2320; padding:4px 6px; text-align:right; }
+  .curve td:first-child, .curve th:first-child { text-align:left; }
+  .bar { display:inline-block; height:10px; background:var(--red); border-radius:2px; vertical-align:middle; }
+  .deckrow { display:flex; gap:8px; align-items:center; padding:4px 0; border-bottom:1px solid #2c2320; cursor:pointer; font-size:13px; }
+  .deckrow img { width:32px; border-radius:4px; }
+  .deckrow .n { margin-left:auto; font-weight:700; color:var(--gold); white-space:nowrap; }
+  .deckrow.empty { color:var(--mut); cursor:default; }
+  .legal-ok { color:var(--green); font-weight:700; }
+  .legal-bad { color:#ff8a8a; }
+  /* board (game screen, Phase 1) */
   .board { display:grid; grid-template-columns:1fr 300px; gap:14px; }
   .side { border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--panel); }
   .side h2 { font-size:14px; margin:0 0 8px; color:var(--mut); display:flex; justify-content:space-between; }
@@ -57,65 +93,95 @@
   #log div { border-bottom:1px solid #221a17; padding:2px 0; }
   .actionbar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
   .phase-badge { display:inline-block; background:var(--red); border-radius:20px; padding:2px 12px; font-size:13px; font-weight:700; }
-  /* card list */
-  .filters { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
-  .filters select { background:#0d0a09; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; }
-  .cardgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
-  .cardgrid .cardmini { border:1px solid var(--line); border-radius:8px; padding:6px; background:var(--panel); }
-  /* modal */
+  /* modal + hover + toast */
   .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; align-items:center; justify-content:center; z-index:100; }
   .modal-bg.open { display:flex; }
-  .modal { background:var(--panel); border:1px solid var(--line); border-radius:12px; max-width:760px; width:92%; max-height:90vh; overflow-y:auto; padding:18px; }
+  .modal { background:var(--panel); border:1px solid var(--line); border-radius:12px; max-width:820px; width:94%; max-height:92vh; overflow-y:auto; padding:18px; }
   .modal h2 { margin-top:0; }
-  .modal .carddetail { display:grid; grid-template-columns:220px 1fr; gap:16px; }
+  .modal .carddetail { display:grid; grid-template-columns:260px 1fr; gap:16px; }
   .modal .carddetail img { width:100%; border-radius:8px; }
-  .variant-btns { display:flex; gap:6px; margin:8px 0; }
-  .variant-btns button.sel { background:var(--red); border-color:var(--red); }
   .opt-list { display:flex; flex-direction:column; gap:8px; margin:12px 0; }
   .opt-list button { text-align:left; padding:12px; }
   .kv { font-size:14px; line-height:1.9; }
   .kv b { color:var(--gold); }
+  #hoverPreview { position:fixed; z-index:90; width:300px; display:none; pointer-events:none; background:var(--panel); border:1px solid var(--gold); border-radius:10px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.6); }
+  #hoverPreview img { width:100%; border-radius:6px; display:block; }
+  #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#0d0a09; border:1px solid var(--gold); color:#ffe9b0; padding:10px 18px; border-radius:8px; z-index:200; display:none; font-size:14px; box-shadow:0 4px 20px rgba(0,0,0,.5); }
   footer { text-align:center; color:var(--mut); font-size:12px; padding:18px; }
-  @media (max-width:900px){ .board{grid-template-columns:1fr;} #log{height:260px;} }
+  @media (max-width:1000px){ .builder{grid-template-columns:1fr;} .deckpanel{position:static; max-height:none;} .board{grid-template-columns:1fr;} #log{height:260px;} .modal .carddetail{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
 <header>
-  <h1>哥吉拉<span>卡牌遊戲</span> <span style="color:var(--mut);font-size:13px;">網頁對戰 · Phase 1</span></h1>
+  <h1>哥吉拉<span>卡牌遊戲</span> <span style="color:var(--mut);font-size:13px;">網頁對戰 · Phase 2 組牌器</span></h1>
   <nav>
-    <button data-nav="menu">對戰</button>
-    <button data-nav="cards">卡表</button>
-    <button data-nav="decks">牌組</button>
+    <button id="btnVsAI" class="primary">AI 對戰</button>
+    <button id="btnHost" class="gold">開房間</button>
+    <button id="btnJoinShow">加入房間</button>
     <button data-nav="help">說明</button>
   </nav>
 </header>
 <main>
-  <!-- MENU -->
-  <section id="screen-menu" class="screen active">
-    <h2>選擇起始牌組</h2>
-    <p class="muted">Phase 1：SD01–SD05 全部 5 副起始牌組（主牌組 50 張＋怪獸牌組 4 張）。牌表為暫定重建版，待官方牌表核對。</p>
-    <div id="deckPick" class="deckgrid"></div>
-    <div class="warn">⚠ 牌組內容為暫定：官方未公布每張卡的張數，此處依綜合規則 1.07 §6.1 重建（50 張、每卡號最多 4 張、進攻圖示 2 最多 10 張、顏色規則）。詳見「牌組」頁。</div>
-    <h2>對戰模式</h2>
-    <div class="row">
-      <button id="btnVsAI" class="primary">🤖 單機對戰 AI</button>
-      <span class="muted">AI 使用另一副隨機起始牌組</span>
+  <div id="battleMsg" class="warn" style="display:none"></div>
+  <div id="hostBox" class="row" style="display:none">
+    <span>房間碼：</span><span id="roomCode" class="code-big">----</span>
+    <button id="btnCopyCode">複製邀請碼</button>
+    <span id="hostStatus" class="muted">等待對手加入…（把 4 位數房間碼告訴對手）</span>
+    <button id="btnCancelHost">取消</button>
+  </div>
+  <div id="joinBox" class="row" style="display:none">
+    <input type="text" class="code" id="joinCode" maxlength="4" placeholder="0000" inputmode="numeric">
+    <button id="btnJoin" class="primary">連線加入</button>
+    <span id="joinStatus" class="muted"></span>
+  </div>
+
+  <!-- BUILDER (landing) -->
+  <section id="screen-cards" class="screen active">
+    <div class="builder">
+      <div>
+        <h2 style="margin:4px 0">卡表（全部 564 組）</h2>
+        <p class="muted">一進畫面就是卡表。同編號異圖放在一起，用 1 / 2 / 3 按鈕切換圖片。點圖片開大圖，滑鼠移上去會放大預覽。卡片下方的 - / + 直接調整右側牌組數量。</p>
+        <div class="filters" id="filters">
+          <label class="fld">卡名<input type="text" id="fName" placeholder="中文或日文卡名、卡號"></label>
+          <label class="fld">效果<input type="text" id="fText" placeholder="中文或日文效果文字"></label>
+          <label class="fld" data-kinds="怪獣">特徵<select id="fTrait"><option value="">全部特徵</option></select></label>
+          <label class="fld">卡片種類<select id="fKind"><option value="">全部種類</option><option value="怪獣">怪獸</option><option value="交戦">交戰</option><option value="戦略">戰略</option><option value="怒り">怒氣</option></select></label>
+          <label class="fld">關鍵字效果<select id="fKeyword"><option value="">全部關鍵字</option></select></label>
+          <label class="fld">彈數<select id="fExpansion"><option value="">全部彈數</option></select></label>
+          <label class="fld">顏色<select id="fColor"><option value="">全部顏色</option><option value="赤">紅</option><option value="青">藍</option><option value="緑">綠</option><option value="白">白</option></select></label>
+          <label class="fld" data-kinds="怪獣,交戦,戦略">費用（等級）<select id="fCost"><option value="">全部</option><option value="1">1（等級 I）</option><option value="2">2（等級 II）</option><option value="3">3（等級 III）</option><option value="4">4（等級 IV）</option><option value="none">無費用</option></select></label>
+          <label class="fld" data-kinds="怪獣">威脅度 ≥<input type="number" id="fThreatMin" min="0" step="1000" placeholder="例如 10000"></label>
+          <label class="fld" data-kinds="交戦">擊退力 ≥<input type="number" id="fCpMin" min="0" step="1000" placeholder="例如 3000"></label>
+          <label class="fld" data-kinds="交戦">進攻圖示<select id="fAdv"><option value="">全部</option><option value="1">1</option><option value="2">2</option></select></label>
+          <label class="fld">排序<select id="fSort"><option value="number">卡號</option><option value="grade">費用（等級）</option><option value="threat">威脅度</option><option value="cp">擊退力</option></select></label>
+          <button id="btnClearFilters">清除搜尋</button>
+        </div>
+        <p class="muted" id="cardCount"></p>
+        <div id="cardGrid" class="cardgrid"></div>
+        <div class="row"><button id="btnMore" style="display:none">載入更多</button></div>
+      </div>
+      <aside class="deckpanel" id="deckPanel">
+        <h2>牌組</h2>
+        <label class="fld">牌組名稱<input type="text" id="deckName" value="我的牌組"></label>
+        <div class="row">
+          <button id="btnSaveDeck" class="primary">存檔</button>
+          <button id="btnExportDeck">匯出 JSON</button>
+          <button id="btnImportDeck">匯入 JSON</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+          <button id="btnClearDeck">清空</button>
+        </div>
+        <label class="fld">牌組選擇<select id="deckSelect"></select></label>
+        <div class="row"><button id="btnLoadDeck">讀檔</button></div>
+        <div id="legalBox" class="muted"></div>
+        <h3>費用曲線（主牌組各費用張數／怪獸牌組）</h3>
+        <table class="curve" id="curveTable"></table>
+        <h3 id="mainDeckTitle">主牌組 0 / 50</h3>
+        <div id="mainDeckList"></div>
+        <h3 id="monsterDeckTitle">怪獸牌組 0 / 4</h3>
+        <div id="monsterDeckList"></div>
+        <p class="muted">起始牌組為暫定重建版（官方未公布每張卡的張數）。組牌規則：綜合規則 1.07 第 6.1 節。</p>
+      </aside>
     </div>
-    <div class="row">
-      <button id="btnHost" class="gold">🌐 開房間（P2P 房主）</button>
-      <button id="btnJoinShow">加入房間</button>
-    </div>
-    <div id="hostBox" class="row" style="display:none">
-      <span>房間碼：</span><span id="roomCode" class="code-big">----</span>
-      <span id="hostStatus" class="muted">等待對手加入…（把 4 位數房間碼告訴對手）</span>
-      <button id="btnCancelHost">取消</button>
-    </div>
-    <div id="joinBox" class="row" style="display:none">
-      <input type="text" id="joinCode" maxlength="4" placeholder="0000" inputmode="numeric">
-      <button id="btnJoin" class="primary">連線加入</button>
-      <span id="joinStatus" class="muted"></span>
-    </div>
-    <p class="muted">P2P 使用 PeerJS（WebRTC，房主權威式）：房主的瀏覽器執行規則引擎，雙方只傳送操作與狀態。需雙方皆可連上公開 PeerJS 伺服器。</p>
   </section>
 
   <!-- GAME -->
@@ -126,7 +192,7 @@
       <span id="turnBadge" class="stat"></span>
       <span style="flex:1"></span>
       <button id="btnSurrender">投降</button>
-      <button id="btnRematch" style="display:none">🔄 重開一局</button>
+      <button id="btnRematch" style="display:none">重開一局</button>
       <button id="btnQuitGame">離開對戰</button>
     </div>
     <div class="board">
@@ -134,9 +200,9 @@
         <div class="side" id="oppSide"></div>
         <div class="side" id="mySide" style="margin-top:12px"></div>
         <div class="actionbar" id="actionBar">
-          <button id="btnAdvance">⚔ 進攻（捨 1 張手牌）</button>
-          <button id="btnRage">🔥 捨怪獸卡得怒氣</button>
-          <button id="btnEvolve">🧬 進化</button>
+          <button id="btnAdvance">進攻（捨 1 張手牌）</button>
+          <button id="btnRage">捨怪獸卡得怒氣</button>
+          <button id="btnEvolve">進化</button>
           <button id="btnEndMain" class="primary">結束主要階段 → 擊退／結束</button>
         </div>
         <div id="hint" class="muted">點選手牌的卡出牌；出交戰卡後再點一個空格區域。點場上的卡查看詳情。</div>
@@ -148,51 +214,24 @@
     </div>
   </section>
 
-  <!-- CARD LIST -->
-  <section id="screen-cards" class="screen">
-    <h2>卡表（Phase 1：79 張）</h2>
-    <div class="filters">
-      <select id="fDeck"><option value="">全部牌組</option><option>SD01</option><option>SD02</option><option>SD03</option><option>SD04</option><option>SD05</option></select>
-      <select id="fKind"><option value="">全部種類</option><option>怪獣</option><option>交戦</option><option>戦略</option></select>
-      <select id="fColor"><option value="">全部顏色</option><option>赤</option><option>青</option><option>緑</option><option>白</option></select>
-      <input type="text" id="fText" placeholder="搜尋卡名…" style="letter-spacing:0;width:180px;text-align:left">
-    </div>
-    <p class="muted" id="cardCount"></p>
-    <div id="cardGrid" class="cardgrid"></div>
-  </section>
-
-  <!-- DECKS -->
-  <section id="screen-decks" class="screen">
-    <h2>起始牌組牌表（暫定）</h2>
-    <div id="deckLists"></div>
-  </section>
-
   <!-- HELP -->
   <section id="screen-help" class="screen">
     <h2>玩法說明（綜合規則 ver. 1.07 摘要）</h2>
     <div class="kv">
-      <p><b>目標：</b>進攻勝利——你的怪獸從區域 8 進攻，且對手區域 8 沒有交戰卡阻擋；或擊退勝利——擊退對手的等級Ⅳ怪獸，而對手無法叫出新怪獸。</p>
+      <p><b>目標：</b>進攻勝利——你的怪獸從區域 8 進攻，且對手區域 8 沒有交戰卡阻擋；或擊退勝利——擊退對手的等級 IV 怪獸，而對手無法叫出新怪獸。</p>
       <p><b>回合流程：</b>開始階段（抽牌＝對手怪獸等級張；捨棄上回合戰略卡；自身怒氣歸 0）→ 主要階段 → 擊退階段（你的交戰卡擊退力合計 ≥ 對手怪獸威脅度時擊退）→ 結束階段（怪獸在區域 ≤7 時前進 1 格；手牌補至 5 張）。</p>
-      <p><b>主要階段行動：</b></p>
-      <ul>
-        <li>出交戰卡：等級 ≤ 對手怪獸所在區域名稱數字，放到空格區域。</li>
-        <li>出戰略卡：等級 ≤ 自身怪獸所在區域名稱數字，戰略區最多 2 張。</li>
-        <li>捨怪獸卡得怒氣：捨 1 張手牌怪獸卡，自身怪獸怒氣 +1（怒氣每 1 點，威脅度 +5000）。</li>
-        <li>出怪獸卡（每回合 1 次）：與目前怪獸同等級且特徵相同；【強襲】卡可從較低等級登場，結束階段捨棄。新怪獸怒氣 +1。</li>
-        <li>進攻（每回合 1 次）：捨 1 張手牌，按該卡進攻圖示（1 或 2）前進。區域 8 的怪獸被對手區域 8 的交戰卡阻擋時無法獲勝。</li>
-        <li>進化：場上有【進化】的交戰卡時，可從牌庫疊上對應卡。</li>
-      </ul>
-      <p><b>擊退：</b>怪獸在區域 6／7／8 被擊退時退至 5／4／3 區，並由怪獸牌組叫出高一級、同特徵的新怪獸；等級Ⅳ被擊退且無新怪獸即敗北。</p>
-      <p><b>區域：</b>縱列（1↔對手5,6；2↔對手4,7；3,8↔對手3,8）；鄰接為數字差 1 或前後關係（8-3、7-4、6-5）。</p>
-      <p><b>Phase 1 範圍：</b>僅 5 副起始牌組、79 張卡；卡片效果多已自動執行，少數效果（如 SD01-012 的移動、BP01-059 的捨棄時登場）僅顯示文字說明，需自行留意。完整 1272 張與自由組牌為後續階段。</p>
+      <p><b>組牌規則（1.07 第 6.1 節）：</b>主牌組正好 50 張；怪獸牌組正好 4 張，等級 I、II、III、IV 各 1 張；同卡號（+ 號忽略）合計最多 4 張；主牌組進攻圖示 2 的卡最多 10 張；牌組顏色必須與等級 I 怪獸相同或是白色；怒氣卡不能放入牌組；氧氣破壞者（BP01-077）為殿堂卡，最多 1 張。</p>
+      <p><b>費用：</b>本遊戲沒有費用，本站的「費用」就是等級：等級 I＝1、II＝2、III＝3、IV＝4，沒有等級的卡算無費用。</p>
+      <p><b>Phase 2 範圍：</b>卡表為全部 564 組（1272 張異圖）。79 張起始牌組卡的效果已自動執行（手動繁中翻譯）；其餘卡片的效果目前只顯示文字，引擎尚未自動執行，翻譯為詞彙輔助翻譯、未經人工校對，日文原文並列供對照。卡片數值來自非官方模擬器 Godzilla Sim，僅抽驗過 8 張卡圖。</p>
     </div>
+    <div class="row"><button data-nav="cards">回到卡表</button></div>
   </section>
 </main>
 
-<!-- card detail modal -->
 <div id="cardModalBg" class="modal-bg"><div class="modal" id="cardModal"></div></div>
-<!-- choice modal -->
 <div id="choiceModalBg" class="modal-bg"><div class="modal" id="choiceModal"></div></div>
+<div id="hoverPreview"></div>
+<div id="toast"></div>
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
