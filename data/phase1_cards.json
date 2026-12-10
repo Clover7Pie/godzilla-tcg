@@ -1,0 +1,3889 @@
+[
+ {
+  "number": "BP01-002",
+  "name_jp": "ゴジラ(1954)",
+  "name_zh": "哥吉拉（1954）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 2,
+  "threat": 13000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【強襲Ⅰ】(これは等級Ⅰから出現できる。そうしたら、そのターンのエンドフェイズ開始時にこのカード１枚を捨て札にする)\n【進攻時】あなたの山札を上から１枚捨て札にする。それが怪獣カードなら、相手の等級５以下の交戦カードを１枚【破壊】する。(２エリア進攻したら２回発動)",
+  "text_zh": "【強襲Ⅰ】（可從等級Ⅰ登場。若如此，在該回合的結束階段開始時，將此卡1張置入棄牌區）【進攻時】將你的牌庫頂1張牌置入棄牌區。若該牌是怪獸卡，破壞1張對手等級5以下的交戰卡。（前進2區時發動2次）",
+  "effects": [
+   "burst1",
+   "advance_mill_destroy_le5"
+  ],
+  "image": {
+   "picture": "SD03/BP01-002.png",
+   "drive_id": "1EZixl1UOigeHCrzdiVUggsGjlKJ9YkRQ",
+   "drive_url": "https://drive.google.com/thumbnail?id=1EZixl1UOigeHCrzdiVUggsGjlKJ9YkRQ&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-002.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-002_2.png",
+    "drive_id": "1XusGqP_c6l-3wWzRJSF97ttW2b31VTT4",
+    "drive_url": "https://drive.google.com/thumbnail?id=1XusGqP_c6l-3wWzRJSF97ttW2b31VTT4&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-002_2.png"
+   },
+   {
+    "picture": "BP01/BP01-002ol.png",
+    "drive_id": "1ymgNl4FWP3Vpzpo-3WQM7qq1G7BzTZMY",
+    "drive_url": "https://drive.google.com/thumbnail?id=1ymgNl4FWP3Vpzpo-3WQM7qq1G7BzTZMY&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-002ol.png"
+   },
+   {
+    "picture": "SD03/BP01-002.png",
+    "drive_id": "1EZixl1UOigeHCrzdiVUggsGjlKJ9YkRQ",
+    "drive_url": "https://drive.google.com/thumbnail?id=1EZixl1UOigeHCrzdiVUggsGjlKJ9YkRQ&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-002.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-003",
+  "name_jp": "ゴジラ(1954)",
+  "name_zh": "哥吉拉（1954）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 3,
+  "threat": 23000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "これの【怒り】が増えるたび、あなたの山札を上から１枚捨て札にする。それが怪獣カードなら、相手の等級６以下の交戦カードを１枚【破壊】する。",
+  "text_zh": "若此卡【怒氣】每次增加，將你的牌庫頂1張牌置入棄牌區。若該牌是怪獸卡，破壞1張對手等級6以下的交戰卡。",
+  "effects": [
+   "rage_gain_mill_destroy_le6"
+  ],
+  "image": {
+   "picture": "SD03/BP01-003.png",
+   "drive_id": "1IMN32NKb4B3v2-FB3BZUHKIf_qB-OvVU",
+   "drive_url": "https://drive.google.com/thumbnail?id=1IMN32NKb4B3v2-FB3BZUHKIf_qB-OvVU&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-003.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-003_2.png",
+    "drive_id": "1y5SNnkfHLQv6lpRtZ3q8gJxNZW0Cc8iF",
+    "drive_url": "https://drive.google.com/thumbnail?id=1y5SNnkfHLQv6lpRtZ3q8gJxNZW0Cc8iF&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-003_2.png"
+   },
+   {
+    "picture": "BP01/BP01-003ol.png",
+    "drive_id": "1tVXfOqgbTE93aTiCqDPb10kZbwEdE0ml",
+    "drive_url": "https://drive.google.com/thumbnail?id=1tVXfOqgbTE93aTiCqDPb10kZbwEdE0ml&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-003ol.png"
+   },
+   {
+    "picture": "SD03/BP01-003.png",
+    "drive_id": "1IMN32NKb4B3v2-FB3BZUHKIf_qB-OvVU",
+    "drive_url": "https://drive.google.com/thumbnail?id=1IMN32NKb4B3v2-FB3BZUHKIf_qB-OvVU&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-003.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-009",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "P",
+  "expansion": "BP05",
+  "grade": 3,
+  "threat": 22000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【強襲Ⅱ】\n【進攻時】これの【怒り】が２以上なら、相手の等級６以下の交戦カードを１枚【破壊】する。",
+  "text_zh": "【強襲Ⅱ】【進攻時】若此卡【怒氣】在2以上，破壞1張對手等級6以下的交戰卡。",
+  "effects": [
+   "burst2",
+   "advance_destroy_le6_if_rage2"
+  ],
+  "image": {
+   "picture": "SD03/BP01-009.png",
+   "drive_id": "1qY3GYiaDXZcz5fdvPCXTRfSyCPwfxSDF",
+   "drive_url": "https://drive.google.com/thumbnail?id=1qY3GYiaDXZcz5fdvPCXTRfSyCPwfxSDF&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-009.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-009_2.png",
+    "drive_id": "1fDUxWr0YJdevnkPxB4TNcjHCrtpffnHr",
+    "drive_url": "https://drive.google.com/thumbnail?id=1fDUxWr0YJdevnkPxB4TNcjHCrtpffnHr&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-009_2.png"
+   },
+   {
+    "picture": "BP01/BP01-009ol.png",
+    "drive_id": "1mj7p61GhFBHjprivDP9hW1GcwLDWtjAr",
+    "drive_url": "https://drive.google.com/thumbnail?id=1mj7p61GhFBHjprivDP9hW1GcwLDWtjAr&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-009ol.png"
+   },
+   {
+    "picture": "BP05/BP01-009_2.png",
+    "drive_id": "1Svi8IDXrBNuN2VX7NokiKN-9vimzrD-N",
+    "drive_url": "https://drive.google.com/thumbnail?id=1Svi8IDXrBNuN2VX7NokiKN-9vimzrD-N&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP05/BP01-009_2.png"
+   },
+   {
+    "picture": "SD03/BP01-009.png",
+    "drive_id": "1qY3GYiaDXZcz5fdvPCXTRfSyCPwfxSDF",
+    "drive_url": "https://drive.google.com/thumbnail?id=1qY3GYiaDXZcz5fdvPCXTRfSyCPwfxSDF&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-009.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-029",
+  "name_jp": "信じられない光景",
+  "name_zh": "難以置信的光景",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 3,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "相手のエリア１つを指定し、そのエリアおよび隣接エリアにいる相手の等級５以下の交戦カードをすべて【破壊】する。(例えばエリア７を指定したら４、６、７、８にいる交戦カードを破壊)",
+  "text_zh": "指定對手1個區域，破壞該區域及其鄰接區域的所有對手等級5以下交戰卡。（例如指定區域7時，破壞區域4、6、7、8的交戰卡）",
+  "effects": [
+   "strat_destroy_area_adj_le5"
+  ],
+  "image": {
+   "picture": "SD03/BP01-029.png",
+   "drive_id": "1VEBPTSVjOvLW7RoQ0Z8X7AOnrpj5ML6H",
+   "drive_url": "https://drive.google.com/thumbnail?id=1VEBPTSVjOvLW7RoQ0Z8X7AOnrpj5ML6H&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-029.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-029_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-029_2.png"
+   },
+   {
+    "picture": "BP01/BP01-029ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-029ol.png"
+   },
+   {
+    "picture": "SD03/BP01-029.png",
+    "drive_id": "1VEBPTSVjOvLW7RoQ0Z8X7AOnrpj5ML6H",
+    "drive_url": "https://drive.google.com/thumbnail?id=1VEBPTSVjOvLW7RoQ0Z8X7AOnrpj5ML6H&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-029.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-030",
+  "name_jp": "ゴジラ上陸",
+  "name_zh": "哥吉拉登陸",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 3,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "相手の怪獣カードを１エリア前進させる。",
+  "text_zh": "將對手的怪獸卡前進1區。",
+  "effects": [
+   "strat_opp_advance1"
+  ],
+  "image": {
+   "picture": "SD03/BP01-030.png",
+   "drive_id": "1xGDMh16bFiS3W53PCg6pbFlN8rEJ0jFn",
+   "drive_url": "https://drive.google.com/thumbnail?id=1xGDMh16bFiS3W53PCg6pbFlN8rEJ0jFn&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-030.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-030_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-030_2.png"
+   },
+   {
+    "picture": "BP01/BP01-030ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-030ol.png"
+   },
+   {
+    "picture": "PR/BP01-030_3.png",
+    "drive_id": "1-tpkmHwqbQlAI_L51IrlReI3_CFcMxLX",
+    "drive_url": "https://drive.google.com/thumbnail?id=1-tpkmHwqbQlAI_L51IrlReI3_CFcMxLX&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP01-030_3.png"
+   },
+   {
+    "picture": "SD03/BP01-030.png",
+    "drive_id": "1xGDMh16bFiS3W53PCg6pbFlN8rEJ0jFn",
+    "drive_url": "https://drive.google.com/thumbnail?id=1xGDMh16bFiS3W53PCg6pbFlN8rEJ0jFn&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-030.png"
+   },
+   {
+    "picture": "SD03/BP01-030_2.png",
+    "drive_id": "1gk4NhKyf9hKt8YG-bA2bWdq4L9RD757N",
+    "drive_url": "https://drive.google.com/thumbnail?id=1gk4NhKyf9hKt8YG-bA2bWdq4L9RD757N&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-030_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-049",
+  "name_jp": "デストロイア集合体",
+  "name_zh": "破壞獸集合體",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 4,
+  "threat": null,
+  "counter_power": 3000,
+  "advance_icon": 1,
+  "traits": [
+   "破壞獸"
+  ],
+  "text_jp": "【進化６】【《デストロイア》】(あなたのメインフェイズ開始時、山札から【《デストロイア》】を持つ等級６以下の交戦カードをこれの上に重ねて出現させてよい→「デストロイア飛翔体」等級６撃退力4000)",
+  "text_zh": "【進化６】《破壞獸》（你的主要階段開始時，可從牌庫中將1張持有《破壞獸》的等級6以下交戰卡重疊在此卡上登場→「破壞獸飛翔體」等級6、擊退力4000）",
+  "effects": [
+   "evolve_destroya6"
+  ],
+  "image": {
+   "picture": "SD04/BP01-049.png",
+   "drive_id": "1Pg6MovY60gotpKeYuxrRrDV2X1OXboqR",
+   "drive_url": "https://drive.google.com/thumbnail?id=1Pg6MovY60gotpKeYuxrRrDV2X1OXboqR&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-049.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-049_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-049_2.png"
+   },
+   {
+    "picture": "BP01/BP01-049ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-049ol.png"
+   },
+   {
+    "picture": "SD04/BP01-049.png",
+    "drive_id": "1Pg6MovY60gotpKeYuxrRrDV2X1OXboqR",
+    "drive_url": "https://drive.google.com/thumbnail?id=1Pg6MovY60gotpKeYuxrRrDV2X1OXboqR&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-049.png"
+   },
+   {
+    "picture": "SD04/BP01-049_2.png",
+    "drive_id": "14nX_di44ULmtpRvuMfb6L1KJG35PKrTG",
+    "drive_url": "https://drive.google.com/thumbnail?id=14nX_di44ULmtpRvuMfb6L1KJG35PKrTG&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-049_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-054",
+  "name_jp": "デストロイア飛翔体",
+  "name_zh": "破壞獸飛翔體",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 6,
+  "threat": null,
+  "counter_power": 4000,
+  "advance_icon": 1,
+  "traits": [
+   "破壞獸"
+  ],
+  "text_jp": "【進化８】【《デストロイア》】(あなたのメインフェイズ開始時、山札から【《デストロイア》】を持つ等級８以下の交戦カードをこれの上に重ねて出現させてよい)\n【出現時】進化で出現したら、あなたは２枚引いて手札を２枚捨てる。",
+  "text_zh": "【進化８】《破壞獸》（你的主要階段開始時，可從牌庫中將1張持有《破壞獸》的等級8以下交戰卡重疊在此卡上登場）【出現時】若以進化方式出現，你抽2張牌並捨棄2張手牌。",
+  "effects": [
+   "evolve_destroya8",
+   "appear_draw2_discard2_if_evolved"
+  ],
+  "image": {
+   "picture": "SD04/BP01-054.png",
+   "drive_id": "15IeIkU92bi2qkyxKeawTpbjUYrsbhXZ1",
+   "drive_url": "https://drive.google.com/thumbnail?id=15IeIkU92bi2qkyxKeawTpbjUYrsbhXZ1&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-054.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-054_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-054_2.png"
+   },
+   {
+    "picture": "BP01/BP01-054ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-054ol.png"
+   },
+   {
+    "picture": "SD04/BP01-054.png",
+    "drive_id": "15IeIkU92bi2qkyxKeawTpbjUYrsbhXZ1",
+    "drive_url": "https://drive.google.com/thumbnail?id=15IeIkU92bi2qkyxKeawTpbjUYrsbhXZ1&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-054.png"
+   },
+   {
+    "picture": "SD04/BP01-054_2.png",
+    "drive_id": "1WgCXPM7BZU9VrqJQliF8SFbqC7ldRq9i",
+    "drive_url": "https://drive.google.com/thumbnail?id=1WgCXPM7BZU9VrqJQliF8SFbqC7ldRq9i&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-054_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-059",
+  "name_jp": "ファイヤーラドン",
+  "name_zh": "火焰拉頓",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 7,
+  "threat": null,
+  "counter_power": 6000,
+  "advance_icon": 1,
+  "traits": [
+   "拉頓"
+  ],
+  "text_jp": "相手の効果でこれを手札から捨てた時、相手の怪獣カードがエリア４～８にいるなら、これを出現させてよい。\nこれがエリア８にいるなら、撃退力＋3000。",
+  "text_zh": "當對手的效果將此卡從手牌捨棄時，若對手的怪獸卡在區域4～8，可將此卡登場。若此卡在區域8，擊退力＋3000。",
+  "effects": [
+   "cp_area8_3000"
+  ],
+  "image": {
+   "picture": "SD04/BP01-059.png",
+   "drive_id": "16ArwCKviG-M0ZcCpI6vEqptnGTyXVP1I",
+   "drive_url": "https://drive.google.com/thumbnail?id=16ArwCKviG-M0ZcCpI6vEqptnGTyXVP1I&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-059.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-059_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-059_2.png"
+   },
+   {
+    "picture": "BP01/BP01-059ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-059ol.png"
+   },
+   {
+    "picture": "SD04/BP01-059.png",
+    "drive_id": "16ArwCKviG-M0ZcCpI6vEqptnGTyXVP1I",
+    "drive_url": "https://drive.google.com/thumbnail?id=16ArwCKviG-M0ZcCpI6vEqptnGTyXVP1I&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-059.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-060",
+  "name_jp": "デストロイア完全体",
+  "name_zh": "破壞獸完全體",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 8,
+  "threat": null,
+  "counter_power": 10000,
+  "advance_icon": 1,
+  "traits": [
+   "破壞獸"
+  ],
+  "text_jp": "【出現時】進化で出現したら、あなたの捨て札から「ゴジラVSデストロイア」の戦略カードを１枚まで選ぶ。あなたが置いている戦略カードが１枚以下なら、選んだカードを置いて発動させる。(等級は無視できる)",
+  "text_zh": "【出現時】若以進化方式出現，從你的棄牌區選擇最多1張「哥吉拉VS破壞獸」戰略卡。若你放置的戰略卡在1張以下，可將選擇的卡放置並發動。（可無視等級）",
+  "effects": [
+   "appear_evolve_fetch_strategy"
+  ],
+  "image": {
+   "picture": "SD04/BP01-060.png",
+   "drive_id": "1asJEik4hw6iDdgrIoZ4oLFyyaFulk-Oy",
+   "drive_url": "https://drive.google.com/thumbnail?id=1asJEik4hw6iDdgrIoZ4oLFyyaFulk-Oy&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-060.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-060_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-060_2.png"
+   },
+   {
+    "picture": "BP01/BP01-060ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-060ol.png"
+   },
+   {
+    "picture": "PR/BP01-060_2.png",
+    "drive_id": "1AdSpPqTQ_eG58w647CsdEnZa5BXL3T6a",
+    "drive_url": "https://drive.google.com/thumbnail?id=1AdSpPqTQ_eG58w647CsdEnZa5BXL3T6a&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP01-060_2.png"
+   },
+   {
+    "picture": "SD04/BP01-060.png",
+    "drive_id": "1asJEik4hw6iDdgrIoZ4oLFyyaFulk-Oy",
+    "drive_url": "https://drive.google.com/thumbnail?id=1asJEik4hw6iDdgrIoZ4oLFyyaFulk-Oy&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-060.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-062",
+  "name_jp": "ゴジラVSデストロイア",
+  "name_zh": "哥吉拉VS破壞獸",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 3,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 2,
+  "traits": [],
+  "text_jp": "【あなたのターン中】あなたのエリアに【《デストロイア》】を持つ交戦カードがいるなら、あなたの撃退力の合計を＋10000。(これを２枚置けば合計＋20000)",
+  "text_zh": "【你的回合中】若你的區域內有持有《破壞獸》的交戰卡，你的擊退力合計＋10000。（放置2張時合計＋20000）",
+  "effects": [
+   "strat_repel_bonus_10000"
+  ],
+  "image": {
+   "picture": "SD04/BP01-062.png",
+   "drive_id": "1UzLpKfzgTSuEeuWoB0ILHKoEu0-jGIOh",
+   "drive_url": "https://drive.google.com/thumbnail?id=1UzLpKfzgTSuEeuWoB0ILHKoEu0-jGIOh&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-062.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-062_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-062_2.png"
+   },
+   {
+    "picture": "BP01/BP01-062ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-062ol.png"
+   },
+   {
+    "picture": "SD04/BP01-062.png",
+    "drive_id": "1UzLpKfzgTSuEeuWoB0ILHKoEu0-jGIOh",
+    "drive_url": "https://drive.google.com/thumbnail?id=1UzLpKfzgTSuEeuWoB0ILHKoEu0-jGIOh&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-062.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-064",
+  "name_jp": "ゴジラ×メガギラス G消滅作戦",
+  "name_zh": "哥吉拉×美加基拉斯 G消滅作戰",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 5,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "以下を１つ行う。\n・相手の等級４以下の交戦カードを１枚【破壊】する。\n・あなたのエリアに交戦カードが４枚以上いるなら、相手のエリア１つを指定し、そのエリアおよび隣接エリアにいる相手の交戦カードをすべて【破壊】する。",
+  "text_zh": "執行以下其中一項。・破壞1張對手等級4以下的交戰卡。・若你的區域內有4張以上交戰卡，指定對手1個區域，破壞該區域及其鄰接區域的所有對手交戰卡。",
+  "effects": [
+   "strat_destroy_choice"
+  ],
+  "image": {
+   "picture": "SD04/BP01-064.png",
+   "drive_id": "1YvsmVDFicOeTl6T_Wlnbi-HqE5CTL5zf",
+   "drive_url": "https://drive.google.com/thumbnail?id=1YvsmVDFicOeTl6T_Wlnbi-HqE5CTL5zf&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-064.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-064_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-064_2.png"
+   },
+   {
+    "picture": "BP01/BP01-064ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-064ol.png"
+   },
+   {
+    "picture": "PR/BP01-064_2.png",
+    "drive_id": "15aHlmnsof3Lj5BRRpzbTe4aOHVYf_zt8",
+    "drive_url": "https://drive.google.com/thumbnail?id=15aHlmnsof3Lj5BRRpzbTe4aOHVYf_zt8&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP01-064_2.png"
+   },
+   {
+    "picture": "SD04/BP01-064.png",
+    "drive_id": "1YvsmVDFicOeTl6T_Wlnbi-HqE5CTL5zf",
+    "drive_url": "https://drive.google.com/thumbnail?id=1YvsmVDFicOeTl6T_Wlnbi-HqE5CTL5zf&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-064.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-065",
+  "name_jp": "ゴジラVSデストロイア",
+  "name_zh": "哥吉拉VS破壞獸",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 6,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "相手のエリア１～５にいる交戦カードをすべて【破壊】する。",
+  "text_zh": "破壞對手區域1～5的所有交戰卡。",
+  "effects": [
+   "strat_destroy_area15"
+  ],
+  "image": {
+   "picture": "SD04/BP01-065.png",
+   "drive_id": "19rltO3Ws43hZxy9Ljxm3OLJGW5FCNFxf",
+   "drive_url": "https://drive.google.com/thumbnail?id=19rltO3Ws43hZxy9Ljxm3OLJGW5FCNFxf&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-065.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-065_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-065_2.png"
+   },
+   {
+    "picture": "BP01/BP01-065ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-065ol.png"
+   },
+   {
+    "picture": "SD04/BP01-065.png",
+    "drive_id": "19rltO3Ws43hZxy9Ljxm3OLJGW5FCNFxf",
+    "drive_url": "https://drive.google.com/thumbnail?id=19rltO3Ws43hZxy9Ljxm3OLJGW5FCNFxf&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-065.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-075",
+  "name_jp": "怪獣王ゴジラ",
+  "name_zh": "怪獸王哥吉拉",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "白",
+  "color_zh": "白",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 8,
+  "threat": null,
+  "counter_power": 5000,
+  "advance_icon": 2,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "あなたの怪獣カードの【怒り】１につき、これの撃退力＋3000。\nあなたの怪獣カードの【怒り】が３以上で、これがエリア１～５にいるなら、これは相手の効果で【破壊】されない。\n【覚醒８】等級を－４して手札から出現できる。(あなたの怪獣がエリア８にいれば有効。出現後は等級８)",
+  "text_zh": "你的怪獸卡【怒氣】每有1，此卡擊退力＋3000。若你的怪獸卡【怒氣】在3以上，且此卡在區域1～5，則此卡不會被對手的效果破壞。【覺醒８】可將等級－4從手牌登場。（你的怪獸在區域8時有效。登場後等級為8）",
+  "effects": [
+   "cp_per_rage_3000",
+   "indestructible_rage3",
+   "play_grade_minus4_if_area8"
+  ],
+  "image": {
+   "picture": "SD03/BP01-075.png",
+   "drive_id": "14DFoPsQIgtOGaeZVAHPKlv84pD7EkYPo",
+   "drive_url": "https://drive.google.com/thumbnail?id=14DFoPsQIgtOGaeZVAHPKlv84pD7EkYPo&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-075.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-075_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-075_2.png"
+   },
+   {
+    "picture": "BP01/BP01-075ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-075ol.png"
+   },
+   {
+    "picture": "PR/BP01-075_2.png",
+    "drive_id": "1LyC43vM0a14YsTTyR1BdaqC7JsoE-xda",
+    "drive_url": "https://drive.google.com/thumbnail?id=1LyC43vM0a14YsTTyR1BdaqC7JsoE-xda&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP01-075_2.png"
+   },
+   {
+    "picture": "PR/BP01-075_3.png",
+    "drive_id": "1bYdDdtCwGkJgn85w3COwwrNgpjs5l4fi",
+    "drive_url": "https://drive.google.com/thumbnail?id=1bYdDdtCwGkJgn85w3COwwrNgpjs5l4fi&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP01-075_3.png"
+   },
+   {
+    "picture": "SD03/BP01-075.png",
+    "drive_id": "14DFoPsQIgtOGaeZVAHPKlv84pD7EkYPo",
+    "drive_url": "https://drive.google.com/thumbnail?id=14DFoPsQIgtOGaeZVAHPKlv84pD7EkYPo&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/BP01-075.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP01-077",
+  "name_jp": "オキシジェン・デストロイヤー",
+  "name_zh": "氧氣破壞者",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "白",
+  "color_zh": "白",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 4,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "相手の【怒り】が２以下なら、相手の怪獣カードを撃退したかのように移動させる。\n(これは殿堂入りカードであり、デッキに１枚しか入れられない)",
+  "text_zh": "若對手的【怒氣】在2以下，如同擊退對手的怪獸卡一般移動它。（此為殿堂卡，牌組中只能放入1張）",
+  "effects": [
+   "strat_repel_opp_if_rage_le2",
+   "restricted1"
+  ],
+  "image": {
+   "picture": "SD04/BP01-077.png",
+   "drive_id": "1HmElqF5n2Qgxb6hpCCD7q-WOqE26djGm",
+   "drive_url": "https://drive.google.com/thumbnail?id=1HmElqF5n2Qgxb6hpCCD7q-WOqE26djGm&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-077.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/BP01-077_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-077_2.png"
+   },
+   {
+    "picture": "BP01/BP01-077ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/BP01-077ol.png"
+   },
+   {
+    "picture": "PR/BP01-077_2.png",
+    "drive_id": "1RT3Pr3Xn5rtWDV-HWpeBvx_zPt5oWZvz",
+    "drive_url": "https://drive.google.com/thumbnail?id=1RT3Pr3Xn5rtWDV-HWpeBvx_zPt5oWZvz&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP01-077_2.png"
+   },
+   {
+    "picture": "SD04/BP01-077.png",
+    "drive_id": "1HmElqF5n2Qgxb6hpCCD7q-WOqE26djGm",
+    "drive_url": "https://drive.google.com/thumbnail?id=1HmElqF5n2Qgxb6hpCCD7q-WOqE26djGm&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP01-077.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-030",
+  "name_jp": "ベビーゴジラ",
+  "name_zh": "哥吉拉寶寶",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 1,
+  "threat": null,
+  "counter_power": 0,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉寶寶"
+  ],
+  "text_jp": "【進化５】【《リトルゴジラ》】(あなたのメインフェイズ開始時、山札から【《リトルゴジラ》】を持つ等級５以下の交戦カードをこれの上に重ねて出現させてよい→「リトルゴジラ」等級５撃退力3000+)",
+  "text_zh": "【進化５】《小哥吉拉》（你的主要階段開始時，可從牌庫中將1張持有《小哥吉拉》的等級5以下交戰卡重疊在此卡上登場→「小哥吉拉」等級5、擊退力3000+）",
+  "effects": [
+   "evolve_little5"
+  ],
+  "image": {
+   "picture": "SD04/BP02-030.png",
+   "drive_id": "12MtQ3eKYz55ZtEFa2US9kScBA0UxJKJY",
+   "drive_url": "https://drive.google.com/thumbnail?id=12MtQ3eKYz55ZtEFa2US9kScBA0UxJKJY&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP02-030.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-030.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-030.png"
+   },
+   {
+    "picture": "BP02/BP02-030_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-030_2.png"
+   },
+   {
+    "picture": "SD04/BP02-030.png",
+    "drive_id": "12MtQ3eKYz55ZtEFa2US9kScBA0UxJKJY",
+    "drive_url": "https://drive.google.com/thumbnail?id=12MtQ3eKYz55ZtEFa2US9kScBA0UxJKJY&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP02-030.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-033",
+  "name_jp": "リトルゴジラ",
+  "name_zh": "小哥吉拉",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 5,
+  "threat": null,
+  "counter_power": 3000,
+  "advance_icon": 1,
+  "traits": [
+   "小哥吉拉"
+  ],
+  "text_jp": "【覚醒４】これの撃退力＋3000。(あなたの怪獣がエリア４以降にいれば有効)",
+  "text_zh": "【覺醒４】此卡擊退力＋3000。（你的怪獸在區域4之後時有效）",
+  "effects": [
+   "cp_awaken4"
+  ],
+  "image": {
+   "picture": "SD04/BP02-033.png",
+   "drive_id": "1w6lPlsTM3l2z6ROfuN_RLCWuYApR3yrB",
+   "drive_url": "https://drive.google.com/thumbnail?id=1w6lPlsTM3l2z6ROfuN_RLCWuYApR3yrB&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP02-033.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-033.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-033.png"
+   },
+   {
+    "picture": "BP02/BP02-033_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-033_2.png"
+   },
+   {
+    "picture": "SD04/BP02-033.png",
+    "drive_id": "1w6lPlsTM3l2z6ROfuN_RLCWuYApR3yrB",
+    "drive_url": "https://drive.google.com/thumbnail?id=1w6lPlsTM3l2z6ROfuN_RLCWuYApR3yrB&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP02-033.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-034",
+  "name_jp": "スーパーX3",
+  "name_zh": "超級X3",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 6,
+  "threat": null,
+  "counter_power": 5000,
+  "advance_icon": 1,
+  "traits": [
+   "超級X",
+   "武器"
+  ],
+  "text_jp": "これがエリア８にいるなら、撃退力＋3000。",
+  "text_zh": "若此卡在區域8，擊退力＋3000。",
+  "effects": [
+   "cp_area8_3000"
+  ],
+  "image": {
+   "picture": "SD04/BP02-034.png",
+   "drive_id": "12dVkx6Xt6z2ELTZWuIyTOpcK96JTBHkZ",
+   "drive_url": "https://drive.google.com/thumbnail?id=12dVkx6Xt6z2ELTZWuIyTOpcK96JTBHkZ&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP02-034.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-034.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-034.png"
+   },
+   {
+    "picture": "BP02/BP02-034_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-034_2.png"
+   },
+   {
+    "picture": "SD04/BP02-034.png",
+    "drive_id": "12dVkx6Xt6z2ELTZWuIyTOpcK96JTBHkZ",
+    "drive_url": "https://drive.google.com/thumbnail?id=12dVkx6Xt6z2ELTZWuIyTOpcK96JTBHkZ&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP02-034.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-037",
+  "name_jp": "デストロイア完全体",
+  "name_zh": "破壞獸完全體",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 8,
+  "threat": null,
+  "counter_power": 9000,
+  "advance_icon": 1,
+  "traits": [
+   "破壞獸"
+  ],
+  "text_jp": "【出現時】あなたは２枚引いて手札を２枚捨てる。",
+  "text_zh": "【出現時】你抽2張牌並捨棄2張手牌。",
+  "effects": [
+   "appear_draw2_discard2"
+  ],
+  "image": {
+   "picture": "SD04/BP02-037.png",
+   "drive_id": "1UBIlq4XPdKNQHkRGV_Hznyt6NAZgiRs6",
+   "drive_url": "https://drive.google.com/thumbnail?id=1UBIlq4XPdKNQHkRGV_Hznyt6NAZgiRs6&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP02-037.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-037.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-037.png"
+   },
+   {
+    "picture": "BP02/BP02-037_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-037_2.png"
+   },
+   {
+    "picture": "SD04/BP02-037.png",
+    "drive_id": "1UBIlq4XPdKNQHkRGV_Hznyt6NAZgiRs6",
+    "drive_url": "https://drive.google.com/thumbnail?id=1UBIlq4XPdKNQHkRGV_Hznyt6NAZgiRs6&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP02-037.png"
+   },
+   {
+    "picture": "SD04/BP02-037_2.png",
+    "drive_id": "1-K1a20QIlA5dAjZi3lKU9GvkTe9tz4UH",
+    "drive_url": "https://drive.google.com/thumbnail?id=1-K1a20QIlA5dAjZi3lKU9GvkTe9tz4UH&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/BP02-037_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-045",
+  "name_jp": "キングギドラ(1964)",
+  "name_zh": "王者基多拉（1964）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 2,
+  "threat": 11000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "王者基多拉"
+  ],
+  "text_jp": "相手の怪獣カードの等級Ⅰにつき、これの脅威度＋3000。",
+  "text_zh": "對手怪獸卡的等級Ⅰ每有1張，此卡威脅度＋3000。",
+  "effects": [
+   "threat_opp_grade1"
+  ],
+  "image": {
+   "picture": "SD05/BP02-045.png",
+   "drive_id": "1oc-BH0MtFyoUBs3PEclSLQDVXSIc3_cj",
+   "drive_url": "https://drive.google.com/thumbnail?id=1oc-BH0MtFyoUBs3PEclSLQDVXSIc3_cj&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-045.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-045.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-045.png"
+   },
+   {
+    "picture": "BP02/BP02-045_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-045_2.png"
+   },
+   {
+    "picture": "SD05/BP02-045.png",
+    "drive_id": "1oc-BH0MtFyoUBs3PEclSLQDVXSIc3_cj",
+    "drive_url": "https://drive.google.com/thumbnail?id=1oc-BH0MtFyoUBs3PEclSLQDVXSIc3_cj&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-045.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-046",
+  "name_jp": "キングギドラ(1965)",
+  "name_zh": "王者基多拉（1965）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 3,
+  "threat": 23000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "王者基多拉"
+  ],
+  "text_jp": "【出現時】あなたの捨て札から、これと同じカードをすべてこれの下に重ねて置く。\nこれの下にあるこれと同じカード１枚につき、脅威度＋3000。",
+  "text_zh": "【出現時】將你棄牌區中與此卡相同的卡全部重疊在此卡下方。此卡下方的每1張相同卡，威脅度＋3000。",
+  "effects": [
+   "appear_stack_same",
+   "threat_per_same_under"
+  ],
+  "image": {
+   "picture": "SD05/BP02-046.png",
+   "drive_id": "1GVFq9VJeLdHuQAt3zt_-VZzpKpK7EW3E",
+   "drive_url": "https://drive.google.com/thumbnail?id=1GVFq9VJeLdHuQAt3zt_-VZzpKpK7EW3E&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-046.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-046.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-046.png"
+   },
+   {
+    "picture": "BP02/BP02-046_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-046_2.png"
+   },
+   {
+    "picture": "SD05/BP02-046.png",
+    "drive_id": "1GVFq9VJeLdHuQAt3zt_-VZzpKpK7EW3E",
+    "drive_url": "https://drive.google.com/thumbnail?id=1GVFq9VJeLdHuQAt3zt_-VZzpKpK7EW3E&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-046.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-047",
+  "name_jp": "キングギドラ(1991)",
+  "name_zh": "王者基多拉（1991）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 1,
+  "threat": 5000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "王者基多拉"
+  ],
+  "text_jp": "これが前進するたび、あなたの山札を上から１枚捨て札にする。(進攻でも発動する。２エリア進んだら２枚捨て札にする)",
+  "text_zh": "此卡每次前進，將你的牌庫頂1張牌置入棄牌區。（進攻時亦發動。前進2區時捨棄2張）",
+  "effects": [
+   "advance_mill1"
+  ],
+  "image": {
+   "picture": "SD05/BP02-047.png",
+   "drive_id": "1fJmCpBNaWysmeSxfA2vmJfLxFL5wvwE1",
+   "drive_url": "https://drive.google.com/thumbnail?id=1fJmCpBNaWysmeSxfA2vmJfLxFL5wvwE1&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-047.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-047.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-047.png"
+   },
+   {
+    "picture": "BP02/BP02-047_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-047_2.png"
+   },
+   {
+    "picture": "PR/BP02-047_2.png",
+    "drive_id": "1nWQ9GIefSsKsS8nouuUlbOCPlfgrIzo4",
+    "drive_url": "https://drive.google.com/thumbnail?id=1nWQ9GIefSsKsS8nouuUlbOCPlfgrIzo4&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP02-047_2.png"
+   },
+   {
+    "picture": "SD05/BP02-047.png",
+    "drive_id": "1fJmCpBNaWysmeSxfA2vmJfLxFL5wvwE1",
+    "drive_url": "https://drive.google.com/thumbnail?id=1fJmCpBNaWysmeSxfA2vmJfLxFL5wvwE1&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-047.png"
+   },
+   {
+    "picture": "SD05/BP02-047_2.png",
+    "drive_id": "1Cu73q6NWP1lQpLL7ZR9EKzXdFpYxvB_i",
+    "drive_url": "https://drive.google.com/thumbnail?id=1Cu73q6NWP1lQpLL7ZR9EKzXdFpYxvB_i&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-047_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-048",
+  "name_jp": "キングギドラ(1991)",
+  "name_zh": "王者基多拉（1991）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 2,
+  "threat": 11000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "王者基多拉"
+  ],
+  "text_jp": "【出現時】あなたの山札を上から３枚捨て札にする。\n【進攻時】相手の等級４以下の交戦カードを３枚【破壊】する。(２エリア進攻したら２回発動)",
+  "text_zh": "【出現時】將你的牌庫頂3張牌置入棄牌區。【進攻時】破壞3張對手等級4以下的交戰卡。（前進2區時發動2次）",
+  "effects": [
+   "appear_mill3",
+   "advance_destroy3_le4"
+  ],
+  "image": {
+   "picture": "SD05/BP02-048.png",
+   "drive_id": "1yPfH8HuNEX35AhxpSMIom6WbyNtcKk6L",
+   "drive_url": "https://drive.google.com/thumbnail?id=1yPfH8HuNEX35AhxpSMIom6WbyNtcKk6L&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-048.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-048.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-048.png"
+   },
+   {
+    "picture": "BP02/BP02-048_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-048_2.png"
+   },
+   {
+    "picture": "PR/BP02-048_2.png",
+    "drive_id": "1c3Vcjyf__iSkEtkqvwqvFrhLDvQli5rv",
+    "drive_url": "https://drive.google.com/thumbnail?id=1c3Vcjyf__iSkEtkqvwqvFrhLDvQli5rv&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP02-048_2.png"
+   },
+   {
+    "picture": "SD05/BP02-048.png",
+    "drive_id": "1yPfH8HuNEX35AhxpSMIom6WbyNtcKk6L",
+    "drive_url": "https://drive.google.com/thumbnail?id=1yPfH8HuNEX35AhxpSMIom6WbyNtcKk6L&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-048.png"
+   },
+   {
+    "picture": "SD05/BP02-048_2.png",
+    "drive_id": "1DoDZaY05SW03DkFOz4nByJP35Y-11jg0",
+    "drive_url": "https://drive.google.com/thumbnail?id=1DoDZaY05SW03DkFOz4nByJP35Y-11jg0&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-048_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-049",
+  "name_jp": "キングギドラ(1991)",
+  "name_zh": "王者基多拉（1991）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 3,
+  "threat": 21000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "王者基多拉"
+  ],
+  "text_jp": "【出現時】これの下にカードが３枚以上あるなら、以下を１つ行う。\n・相手の等級５以下の交戦カードを３枚【破壊】する。\n・相手は自分の手札を３枚になるよう捨てる。\n・あなたの山札を上から３枚捨て札にする。",
+  "text_zh": "【出現時】若此卡下方有3張以上卡，執行以下其中一項。・破壞3張對手等級5以下的交戰卡。・對手將手牌捨棄至剩下3張。・將你的牌庫頂3張牌置入棄牌區。",
+  "effects": [
+   "appear_under3_choice"
+  ],
+  "image": {
+   "picture": "SD05/BP02-049.png",
+   "drive_id": "1o5AVzV5kTdAUPh-ioBAyovzfPRReG9Ai",
+   "drive_url": "https://drive.google.com/thumbnail?id=1o5AVzV5kTdAUPh-ioBAyovzfPRReG9Ai&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-049.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-049.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-049.png"
+   },
+   {
+    "picture": "BP02/BP02-049_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-049_2.png"
+   },
+   {
+    "picture": "PR/BP02-049_2.png",
+    "drive_id": "1M_efXXQz2TUuHzRxm4qmKK_Hd1f-IrtD",
+    "drive_url": "https://drive.google.com/thumbnail?id=1M_efXXQz2TUuHzRxm4qmKK_Hd1f-IrtD&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP02-049_2.png"
+   },
+   {
+    "picture": "SD05/BP02-049.png",
+    "drive_id": "1o5AVzV5kTdAUPh-ioBAyovzfPRReG9Ai",
+    "drive_url": "https://drive.google.com/thumbnail?id=1o5AVzV5kTdAUPh-ioBAyovzfPRReG9Ai&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-049.png"
+   },
+   {
+    "picture": "SD05/BP02-049_2.png",
+    "drive_id": "1CHQW0tQRP6I3wvZL81LaRpcYaYI1Rj66",
+    "drive_url": "https://drive.google.com/thumbnail?id=1CHQW0tQRP6I3wvZL81LaRpcYaYI1Rj66&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-049_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-058",
+  "name_jp": "ドラット",
+  "name_zh": "多拉特",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "P",
+  "expansion": "BP05",
+  "grade": 2,
+  "threat": null,
+  "counter_power": 1000,
+  "advance_icon": 1,
+  "traits": [
+   "多拉特"
+  ],
+  "text_jp": "【逆襲】あなたの捨て札の【《キングギドラ》】を持つ怪獣カードを１枚まで手札に戻す。",
+  "text_zh": "【逆襲】將你棄牌區的1張持有《王者基多拉》的怪獸卡返回手牌。",
+  "effects": [
+   "counterattack_return_kg"
+  ],
+  "image": {
+   "picture": "SD05/BP02-058.png",
+   "drive_id": "1LtIh7hxryoWF7ChIotjSoQnp70ODSfXh",
+   "drive_url": "https://drive.google.com/thumbnail?id=1LtIh7hxryoWF7ChIotjSoQnp70ODSfXh&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-058.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-058.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-058.png"
+   },
+   {
+    "picture": "BP02/BP02-058_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-058_2.png"
+   },
+   {
+    "picture": "BP05/BP02-058_2.png",
+    "drive_id": "16GchqqcPnWfViEueqofIKiQ0jRkZqW1c",
+    "drive_url": "https://drive.google.com/thumbnail?id=16GchqqcPnWfViEueqofIKiQ0jRkZqW1c&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP05/BP02-058_2.png"
+   },
+   {
+    "picture": "PR/BP02-058_2.png",
+    "drive_id": "12rF6MDaWpcOj9OBeu-L9s9EJdmeFqC81",
+    "drive_url": "https://drive.google.com/thumbnail?id=12rF6MDaWpcOj9OBeu-L9s9EJdmeFqC81&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP02-058_2.png"
+   },
+   {
+    "picture": "SD05/BP02-058.png",
+    "drive_id": "1LtIh7hxryoWF7ChIotjSoQnp70ODSfXh",
+    "drive_url": "https://drive.google.com/thumbnail?id=1LtIh7hxryoWF7ChIotjSoQnp70ODSfXh&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-058.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-065",
+  "name_jp": "ゴジラ(1991)",
+  "name_zh": "哥吉拉（1991）",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 6,
+  "threat": null,
+  "counter_power": 5000,
+  "advance_icon": 2,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【覚醒６】あなたの怪獣カードの下にカードが３枚以上あるなら、これの撃退力＋5000。５枚以上あるなら、さらに＋5000。(あなたの怪獣がエリア６以降にいれば有効)",
+  "text_zh": "【覺醒６】若你的怪獸卡下方有3張以上卡，此卡擊退力＋5000。5張以上時，再＋5000。（你的怪獸在區域6之後時有效）",
+  "effects": [
+   "cp_awaken6_under"
+  ],
+  "image": {
+   "picture": "SD05/BP02-065.png",
+   "drive_id": "1qQtpdcN_VEnkpbxLZpzgyRd4aW-4pDVQ",
+   "drive_url": "https://drive.google.com/thumbnail?id=1qQtpdcN_VEnkpbxLZpzgyRd4aW-4pDVQ&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-065.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-065.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-065.png"
+   },
+   {
+    "picture": "BP02/BP02-065_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-065_2.png"
+   },
+   {
+    "picture": "PR/BP02-065_2.png",
+    "drive_id": "1AoTmmVlOuYzptg57L6MwtoruaKlm_fzw",
+    "drive_url": "https://drive.google.com/thumbnail?id=1AoTmmVlOuYzptg57L6MwtoruaKlm_fzw&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP02-065_2.png"
+   },
+   {
+    "picture": "PR/BP02-065_3.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP02-065_3.png"
+   },
+   {
+    "picture": "SD05/BP02-065.png",
+    "drive_id": "1qQtpdcN_VEnkpbxLZpzgyRd4aW-4pDVQ",
+    "drive_url": "https://drive.google.com/thumbnail?id=1qQtpdcN_VEnkpbxLZpzgyRd4aW-4pDVQ&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-065.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-066",
+  "name_jp": "キングギドラ(1964)",
+  "name_zh": "王者基多拉（1964）",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 7,
+  "threat": null,
+  "counter_power": 8000,
+  "advance_icon": 2,
+  "traits": [
+   "王者基多拉"
+  ],
+  "text_jp": "【覚醒６】これの撃退力＋3000。(あなたの怪獣がエリア６以降にいれば有効)",
+  "text_zh": "【覺醒６】此卡擊退力＋3000。（你的怪獸在區域6之後時有效）",
+  "effects": [
+   "cp_awaken6"
+  ],
+  "image": {
+   "picture": "SD05/BP02-066.png",
+   "drive_id": "1RhKDM3YjuCQ8pFfFFaY8Fiu-eJZ-ueau",
+   "drive_url": "https://drive.google.com/thumbnail?id=1RhKDM3YjuCQ8pFfFFaY8Fiu-eJZ-ueau&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-066.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-066.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-066.png"
+   },
+   {
+    "picture": "BP02/BP02-066_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-066_2.png"
+   },
+   {
+    "picture": "SD05/BP02-066.png",
+    "drive_id": "1RhKDM3YjuCQ8pFfFFaY8Fiu-eJZ-ueau",
+    "drive_url": "https://drive.google.com/thumbnail?id=1RhKDM3YjuCQ8pFfFFaY8Fiu-eJZ-ueau&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-066.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-068",
+  "name_jp": "メカキングギドラ",
+  "name_zh": "機械王者基多拉",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 23,
+  "threat": null,
+  "counter_power": 7000,
+  "advance_icon": 1,
+  "traits": [
+   "王者基多拉",
+   "23世紀"
+  ],
+  "text_jp": "あなたの捨て札の、等級㉓でない【《キングギドラ》】を持つカード１枚につき、等級を－２して手札から出現できる。(出現後は等級㉓)\nこれが相手の怪獣カードと同じ縦列にいるなら、相手は進攻できず、これの撃退力＋3000。",
+  "text_zh": "你的棄牌區每有1張等級㉓以外的持有《王者基多拉》的卡，可將等級－2從手牌登場。（登場後等級為㉓）若此卡與對手的怪獸卡同一縱列，對手無法進攻，且此卡擊退力＋3000。",
+  "effects": [
+   "rank23_reduction",
+   "block_advance_same_col"
+  ],
+  "image": {
+   "picture": "SD05/BP02-068.png",
+   "drive_id": "1J0u2dUDjJXXT6fy1DBy_dHJ8-QYyjBUF",
+   "drive_url": "https://drive.google.com/thumbnail?id=1J0u2dUDjJXXT6fy1DBy_dHJ8-QYyjBUF&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-068.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-068.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-068.png"
+   },
+   {
+    "picture": "BP02/BP02-068_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-068_2.png"
+   },
+   {
+    "picture": "PR/BP02-068_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/BP02-068_2.png"
+   },
+   {
+    "picture": "SD05/BP02-068.png",
+    "drive_id": "1J0u2dUDjJXXT6fy1DBy_dHJ8-QYyjBUF",
+    "drive_url": "https://drive.google.com/thumbnail?id=1J0u2dUDjJXXT6fy1DBy_dHJ8-QYyjBUF&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-068.png"
+   },
+   {
+    "picture": "SD05/BP02-068_2.png",
+    "drive_id": "1fEwBHbDhWPfrKo09wqGaQyiQmcNMAbYI",
+    "drive_url": "https://drive.google.com/thumbnail?id=1fEwBHbDhWPfrKo09wqGaQyiQmcNMAbYI&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-068_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "BP02-071",
+  "name_jp": "ゴジラVSキングギドラ",
+  "name_zh": "哥吉拉VS王者基多拉",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 4,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "以下を１つ行う。\n・相手の等級４以下の交戦カードを３枚【破壊】する。\n・【覚醒６】相手の等級６以下の交戦カードを２枚【破壊】する。\n・【覚醒８】相手の交戦カードを１枚【破壊】する。",
+  "text_zh": "執行以下其中一項。・破壞3張對手等級4以下的交戰卡。・【覺醒６】破壞2張對手等級6以下的交戰卡。・【覺醒８】破壞1張對手交戰卡。",
+  "effects": [
+   "strat_destroy_choice3"
+  ],
+  "image": {
+   "picture": "SD05/BP02-071.png",
+   "drive_id": "1dPNOHDkEbHa9okLqRe7y8hpzABjtcpMO",
+   "drive_url": "https://drive.google.com/thumbnail?id=1dPNOHDkEbHa9okLqRe7y8hpzABjtcpMO&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-071.png"
+  },
+  "variants": [
+   {
+    "picture": "BP02/BP02-071.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-071.png"
+   },
+   {
+    "picture": "BP02/BP02-071_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP02/BP02-071_2.png"
+   },
+   {
+    "picture": "SD05/BP02-071.png",
+    "drive_id": "1dPNOHDkEbHa9okLqRe7y8hpzABjtcpMO",
+    "drive_url": "https://drive.google.com/thumbnail?id=1dPNOHDkEbHa9okLqRe7y8hpzABjtcpMO&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-071.png"
+   },
+   {
+    "picture": "SD05/BP02-071_2.png",
+    "drive_id": "1_UPyC_O7HW4rmgMqxAnPILFswmPoamPr",
+    "drive_url": "https://drive.google.com/thumbnail?id=1_UPyC_O7HW4rmgMqxAnPILFswmPoamPr&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/BP02-071_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "PR-004",
+  "name_jp": "放射熱線",
+  "name_zh": "放射熱線",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "白",
+  "color_zh": "白",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 1,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "あなたの怪獣カードと同じ縦列にいる相手の交戦カードをすべて【破壊】する。",
+  "text_zh": "破壞所有與你的怪獸卡同一縱列的對手交戰卡。",
+  "effects": [
+   "strat_destroy_same_col"
+  ],
+  "image": {
+   "picture": "SD01/PR-004ol.png",
+   "drive_id": "1PBh33U5_bVWyZ5jLpFwT_UNVSsDzg1KN",
+   "drive_url": "https://drive.google.com/thumbnail?id=1PBh33U5_bVWyZ5jLpFwT_UNVSsDzg1KN&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/PR-004ol.png"
+  },
+  "variants": [
+   {
+    "picture": "BP04/PR-004.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP04/PR-004.png"
+   },
+   {
+    "picture": "FC01/PR-004_FC.png",
+    "drive_id": "1J88RPhf2hJ40zonNpe2VfSVeiX43Gi1-",
+    "drive_url": "https://drive.google.com/thumbnail?id=1J88RPhf2hJ40zonNpe2VfSVeiX43Gi1-&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/FC01/PR-004_FC.png"
+   },
+   {
+    "picture": "PR/PR-004_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/PR-004_2.png"
+   },
+   {
+    "picture": "PR/PR-004_3.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/PR-004_3.png"
+   },
+   {
+    "picture": "PR/PR-004ol.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/PR-004ol.png"
+   },
+   {
+    "picture": "SD01/PR-004ol.png",
+    "drive_id": "1PBh33U5_bVWyZ5jLpFwT_UNVSsDzg1KN",
+    "drive_url": "https://drive.google.com/thumbnail?id=1PBh33U5_bVWyZ5jLpFwT_UNVSsDzg1KN&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/PR-004ol.png"
+   },
+   {
+    "picture": "SD02/PR-004ol.png",
+    "drive_id": "1L7vXnwW7e7AFSdBdj-fLye62SafVb8yZ",
+    "drive_url": "https://drive.google.com/thumbnail?id=1L7vXnwW7e7AFSdBdj-fLye62SafVb8yZ&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/PR-004ol.png"
+   },
+   {
+    "picture": "SD03/PR-004.png",
+    "drive_id": "1eTWXi9FJZNmjJ5ub880YBo3smv9uqi9g",
+    "drive_url": "https://drive.google.com/thumbnail?id=1eTWXi9FJZNmjJ5ub880YBo3smv9uqi9g&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/PR-004.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "PR-014",
+  "name_jp": "反重力光線",
+  "name_zh": "反重力光線",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 1,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "あなたの怪獣カードと同じ縦列にいる相手の交戦カードをすべて【破壊】する。",
+  "text_zh": "破壞所有與你的怪獸卡同一縱列的對手交戰卡。",
+  "effects": [
+   "strat_destroy_same_col"
+  ],
+  "image": {
+   "picture": "SD05/PR-014.png",
+   "drive_id": "1gAF4Xc42REF8WhQR09tDWFY9YOpbUGxj",
+   "drive_url": "https://drive.google.com/thumbnail?id=1gAF4Xc42REF8WhQR09tDWFY9YOpbUGxj&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/PR-014.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/PR-014.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/PR-014.png"
+   },
+   {
+    "picture": "SD05/PR-014.png",
+    "drive_id": "1gAF4Xc42REF8WhQR09tDWFY9YOpbUGxj",
+    "drive_url": "https://drive.google.com/thumbnail?id=1gAF4Xc42REF8WhQR09tDWFY9YOpbUGxj&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/PR-014.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-001",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SSSP",
+  "expansion": "BP01",
+  "grade": 1,
+  "threat": 6000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "",
+  "text_zh": "",
+  "effects": [],
+  "image": {
+   "picture": "SD01/SD01-001_2.png",
+   "drive_id": "1xPs2UKptEyqBMXbRDbn5nYfd7vJbD0CD",
+   "drive_url": "https://drive.google.com/thumbnail?id=1xPs2UKptEyqBMXbRDbn5nYfd7vJbD0CD&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-001_2.png"
+  },
+  "variants": [
+   {
+    "picture": "BP01/SD01-001_3.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP01/SD01-001_3.png"
+   },
+   {
+    "picture": "SD01/SD01-001_2.png",
+    "drive_id": "1xPs2UKptEyqBMXbRDbn5nYfd7vJbD0CD",
+    "drive_url": "https://drive.google.com/thumbnail?id=1xPs2UKptEyqBMXbRDbn5nYfd7vJbD0CD&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-001_2.png"
+   },
+   {
+    "picture": "SD01/SD01-001ol.png",
+    "drive_id": "1nGsh4vHbMEq8x3gvgaDGiUaHx_FIQfoC",
+    "drive_url": "https://drive.google.com/thumbnail?id=1nGsh4vHbMEq8x3gvgaDGiUaHx_FIQfoC&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-001ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-002",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD01",
+  "grade": 2,
+  "threat": 8000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【進攻時】あなたの山札から【強襲】を持つ等級Ⅲの「ゴジラ(2023)」を１枚まで探して公開し、手札に加え、山札をシャッフルする。（２エリア進攻したら２回発動）",
+  "text_zh": "【進攻時】從你的牌庫中尋找1張持有【強襲】的等級Ⅲ「哥吉拉(2023)」、公開後加入手牌，並重洗牌庫。（前進2區時發動2次）",
+  "effects": [
+   "advance_search_burst3"
+  ],
+  "image": {
+   "picture": "SD01/SD01-002ol.png",
+   "drive_id": "1ctJme1L7mt5qpoREyMhmN77FqkaQtW2I",
+   "drive_url": "https://drive.google.com/thumbnail?id=1ctJme1L7mt5qpoREyMhmN77FqkaQtW2I&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-002ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD01-002_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-002_2.png"
+   },
+   {
+    "picture": "PR/SD01-002_3.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-002_3.png"
+   },
+   {
+    "picture": "SD01/SD01-002ol.png",
+    "drive_id": "1ctJme1L7mt5qpoREyMhmN77FqkaQtW2I",
+    "drive_url": "https://drive.google.com/thumbnail?id=1ctJme1L7mt5qpoREyMhmN77FqkaQtW2I&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-002ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-003",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD01",
+  "grade": 3,
+  "threat": 23000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "これの【怒り】が２以上なら、脅威度＋5000。",
+  "text_zh": "若此卡【怒氣】在2以上，威脅度＋5000。",
+  "effects": [
+   "threat_rage2_5000"
+  ],
+  "image": {
+   "picture": "SD01/SD01-003ol.png",
+   "drive_id": "1PwZFPqGWFMQpdmTttolJZbIw3mnGCqEx",
+   "drive_url": "https://drive.google.com/thumbnail?id=1PwZFPqGWFMQpdmTttolJZbIw3mnGCqEx&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-003ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD01-003_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-003_2.png"
+   },
+   {
+    "picture": "SD01/SD01-003ol.png",
+    "drive_id": "1PwZFPqGWFMQpdmTttolJZbIw3mnGCqEx",
+    "drive_url": "https://drive.google.com/thumbnail?id=1PwZFPqGWFMQpdmTttolJZbIw3mnGCqEx&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-003ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-004",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SP",
+  "expansion": "SDS01",
+  "grade": 4,
+  "threat": 38000,
+  "counter_power": null,
+  "advance_icon": 2,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【進攻時】これの【怒り】が２以上なら、相手は自分の手札を２枚になるよう捨てる。",
+  "text_zh": "【進攻時】若此卡【怒氣】在2以上，對手將手牌捨棄至剩下2張。",
+  "effects": [
+   "advance_opp_discard2_if_rage2"
+  ],
+  "image": {
+   "picture": "SD01/SD01-004ol.png",
+   "drive_id": "1dtclW1ImYv3WIdhNlNqGztJmmvEEnamM",
+   "drive_url": "https://drive.google.com/thumbnail?id=1dtclW1ImYv3WIdhNlNqGztJmmvEEnamM&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-004ol.png"
+  },
+  "variants": [
+   {
+    "picture": "SD01/SD01-004ol.png",
+    "drive_id": "1dtclW1ImYv3WIdhNlNqGztJmmvEEnamM",
+    "drive_url": "https://drive.google.com/thumbnail?id=1dtclW1ImYv3WIdhNlNqGztJmmvEEnamM&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-004ol.png"
+   },
+   {
+    "picture": "SDS01/SD01-004_2.png",
+    "drive_id": "1xglTU3LzwAgrAquf7vXQl4e-99UN1qJx",
+    "drive_url": "https://drive.google.com/thumbnail?id=1xglTU3LzwAgrAquf7vXQl4e-99UN1qJx&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SDS01/SD01-004_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-005",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 2,
+  "threat": 12000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【強襲Ⅰ】(これは等級Ⅰから出現できる。そうしたら、そのターンのエンドフェイズ開始時にこのカード１枚を捨て札にする)\n【出現時】相手は自分の手札を4枚になるよう捨てる。",
+  "text_zh": "【強襲Ⅰ】（可從等級Ⅰ登場。若如此，在該回合的結束階段開始時，將此卡1張置入棄牌區）【出現時】對手將手牌捨棄至剩下4張。",
+  "effects": [
+   "burst1",
+   "appear_opp_discard_to_4"
+  ],
+  "image": {
+   "picture": "SD01/SD01-005ol.png",
+   "drive_id": "1iWH2NVgA2jgrUgNeloRuV57-DeQkRJPz",
+   "drive_url": "https://drive.google.com/thumbnail?id=1iWH2NVgA2jgrUgNeloRuV57-DeQkRJPz&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-005ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD01-005_1.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-005_1.png"
+   },
+   {
+    "picture": "PR/SD01-005_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-005_2.png"
+   },
+   {
+    "picture": "SD01/SD01-005ol.png",
+    "drive_id": "1iWH2NVgA2jgrUgNeloRuV57-DeQkRJPz",
+    "drive_url": "https://drive.google.com/thumbnail?id=1iWH2NVgA2jgrUgNeloRuV57-DeQkRJPz&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-005ol.png"
+   },
+   {
+    "picture": "SD03/SD01-005.png",
+    "drive_id": "1oGah6riWiXK24cyEMUc8jvGqE-VL6co8",
+    "drive_url": "https://drive.google.com/thumbnail?id=1oGah6riWiXK24cyEMUc8jvGqE-VL6co8&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD01-005.png"
+   },
+   {
+    "picture": "SD03/SD01-005_2.png",
+    "drive_id": "1CjzcnP-YXASdVTfgEjquEVApHy4KMa2H",
+    "drive_url": "https://drive.google.com/thumbnail?id=1CjzcnP-YXASdVTfgEjquEVApHy4KMa2H&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD01-005_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-006",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD01",
+  "grade": 3,
+  "threat": 23000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【強襲Ⅱ】（これは等級Ⅱから出現できる。そうしたら、次のあなたのエンドフェイズ開始時にこのカード１枚を捨て札にする）\n【出現時】相手の等級４以下の交戦カードを１枚【破壊】する。",
+  "text_zh": "【強襲Ⅱ】（可從等級Ⅱ登場。若如此，在下一個你的結束階段開始時，將此卡1張置入棄牌區）【出現時】破壞1張對手等級4以下的交戰卡。",
+  "effects": [
+   "burst2",
+   "appear_destroy_le4"
+  ],
+  "image": {
+   "picture": "SD01/SD01-006ol.png",
+   "drive_id": "1YE0UXAvRvDyieMDsAyLkjdbn_jdCH8Cd",
+   "drive_url": "https://drive.google.com/thumbnail?id=1YE0UXAvRvDyieMDsAyLkjdbn_jdCH8Cd&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-006ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD01-006_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-006_2.png"
+   },
+   {
+    "picture": "SD01/SD01-006ol.png",
+    "drive_id": "1YE0UXAvRvDyieMDsAyLkjdbn_jdCH8Cd",
+    "drive_url": "https://drive.google.com/thumbnail?id=1YE0UXAvRvDyieMDsAyLkjdbn_jdCH8Cd&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-006ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-007",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD01",
+  "grade": 4,
+  "threat": 38000,
+  "counter_power": null,
+  "advance_icon": 2,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【強襲Ⅲ】（これは等級Ⅲから出現できる。そうしたら、次のあなたのエンドフェイズ開始時にこのカード１枚を捨て札にする）\n【出現時】これと同じ縦列にいる相手の交戦カードをすべて【破壊】する。",
+  "text_zh": "【強襲Ⅲ】（可從等級Ⅲ登場。若如此，在下一個你的結束階段開始時，將此卡1張置入棄牌區）【出現時】破壞所有與此卡同一縱列的對手交戰卡。",
+  "effects": [
+   "burst3",
+   "appear_destroy_same_col"
+  ],
+  "image": {
+   "picture": "SD01/SD01-007ol.png",
+   "drive_id": "187Ya5hKWx_yi_qlpdmKrQ0A62fTQyXZ-",
+   "drive_url": "https://drive.google.com/thumbnail?id=187Ya5hKWx_yi_qlpdmKrQ0A62fTQyXZ-&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-007ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD01-007_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-007_2.png"
+   },
+   {
+    "picture": "SD01/SD01-007ol.png",
+    "drive_id": "187Ya5hKWx_yi_qlpdmKrQ0A62fTQyXZ-",
+    "drive_url": "https://drive.google.com/thumbnail?id=187Ya5hKWx_yi_qlpdmKrQ0A62fTQyXZ-&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-007ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-008",
+  "name_jp": "新生丸",
+  "name_zh": "新生丸",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD01",
+  "grade": 2,
+  "threat": null,
+  "counter_power": 2000,
+  "advance_icon": 1,
+  "traits": [
+   "船"
+  ],
+  "text_jp": "（手札の交戦カードは等級が相手の怪獣カードがいるエリアの数字以下なら使える）",
+  "text_zh": "（手牌的交戰卡只要等級在對手怪獸卡所在區域數字以下即可使用）",
+  "effects": [],
+  "image": {
+   "picture": "SD01/SD01-008ol.png",
+   "drive_id": "1m0BncWC4hoeE1W7jIfLF56GKe2-Rdo1Z",
+   "drive_url": "https://drive.google.com/thumbnail?id=1m0BncWC4hoeE1W7jIfLF56GKe2-Rdo1Z&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-008ol.png"
+  },
+  "variants": [
+   {
+    "picture": "SD01/SD01-008ol.png",
+    "drive_id": "1m0BncWC4hoeE1W7jIfLF56GKe2-Rdo1Z",
+    "drive_url": "https://drive.google.com/thumbnail?id=1m0BncWC4hoeE1W7jIfLF56GKe2-Rdo1Z&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-008ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-009",
+  "name_jp": "援軍",
+  "name_zh": "援軍",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD01",
+  "grade": 4,
+  "threat": null,
+  "counter_power": 2000,
+  "advance_icon": 1,
+  "traits": [
+   "船"
+  ],
+  "text_jp": "【覚醒４】これの撃退力＋3000。（あなたの怪獣カードがエリア４以降にいるなら有効）",
+  "text_zh": "【覺醒４】此卡擊退力＋3000。（你的怪獸卡在區域4之後時有效）",
+  "effects": [
+   "cp_awaken4"
+  ],
+  "image": {
+   "picture": "SD01/SD01-009ol.png",
+   "drive_id": "1iB_bGNLpZqUHm_XmJ-q_aJztQ_xKXYbi",
+   "drive_url": "https://drive.google.com/thumbnail?id=1iB_bGNLpZqUHm_XmJ-q_aJztQ_xKXYbi&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-009ol.png"
+  },
+  "variants": [
+   {
+    "picture": "SD01/SD01-009ol.png",
+    "drive_id": "1iB_bGNLpZqUHm_XmJ-q_aJztQ_xKXYbi",
+    "drive_url": "https://drive.google.com/thumbnail?id=1iB_bGNLpZqUHm_XmJ-q_aJztQ_xKXYbi&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-009ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-010",
+  "name_jp": "東京の街",
+  "name_zh": "東京街道",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD01",
+  "grade": 6,
+  "threat": null,
+  "counter_power": 0,
+  "advance_icon": 1,
+  "traits": [
+   "城市"
+  ],
+  "text_jp": "あなたの怪獣カードの【怒り】が２以上なら、あなたのエリア８にいる他の交戦カードの撃退力＋5000。\n【覚醒６】あなたのエリア８にいる他の交戦カードの撃退力＋5000。（どちらか片方だけでも有効。あなたの怪獣カードの【怒り】が２以上でエリア６以降にいるなら＋10000）",
+  "text_zh": "若你的怪獸卡【怒氣】在2以上，你在區域8的其他交戰卡擊退力＋5000。【覺醒６】你在區域8的其他交戰卡擊退力＋5000。（任一條件成立即有效。若你的怪獸卡【怒氣】在2以上且在區域6之後，則＋10000）",
+  "effects": [
+   "cp_area8_aura"
+  ],
+  "image": {
+   "picture": "SD01/SD01-010ol.png",
+   "drive_id": "1xRJ2Ke1m81T7xPj2CBWVx4DcZLQQooNV",
+   "drive_url": "https://drive.google.com/thumbnail?id=1xRJ2Ke1m81T7xPj2CBWVx4DcZLQQooNV&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-010ol.png"
+  },
+  "variants": [
+   {
+    "picture": "SD01/SD01-010ol.png",
+    "drive_id": "1xRJ2Ke1m81T7xPj2CBWVx4DcZLQQooNV",
+    "drive_url": "https://drive.google.com/thumbnail?id=1xRJ2Ke1m81T7xPj2CBWVx4DcZLQQooNV&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-010ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-011",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD01",
+  "grade": 5,
+  "threat": null,
+  "counter_power": 3000,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【出現時】あなたの怪獣カードの【怒り】が２以上なら、相手の【怒り】を１減らす。\nこれが【破壊】される際、かわりにあなたの山札の下に置く。",
+  "text_zh": "【出現時】若你的怪獸卡【怒氣】在2以上，對手的【怒氣】減少1。此卡被破壞時，改為置於你的牌庫底。",
+  "effects": [
+   "appear_opp_rage_minus1_if_rage2",
+   "to_bottom_on_destroy"
+  ],
+  "image": {
+   "picture": "SD01/SD01-011ol.png",
+   "drive_id": "19tJHbUwMww2r5Zm8Hn9QjjgNYl9v-Y_9",
+   "drive_url": "https://drive.google.com/thumbnail?id=19tJHbUwMww2r5Zm8Hn9QjjgNYl9v-Y_9&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-011ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD01-011_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-011_2.png"
+   },
+   {
+    "picture": "SD01/SD01-011ol.png",
+    "drive_id": "19tJHbUwMww2r5Zm8Hn9QjjgNYl9v-Y_9",
+    "drive_url": "https://drive.google.com/thumbnail?id=19tJHbUwMww2r5Zm8Hn9QjjgNYl9v-Y_9&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-011ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-012",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 7,
+  "threat": null,
+  "counter_power": 7000,
+  "advance_icon": 2,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【あなたのターン中】あなたの怪獣カードが出現した時、これを空いているエリアに移動させてよい。\nこれがエリア８にいるなら、撃退力＋3000。\nこれが【破壊】される際、かわりにあなたの山札の下に置く。",
+  "text_zh": "【你的回合中】你的怪獸卡登場時，可將此卡移動至空格區域。若此卡在區域8，擊退力＋3000。此卡被破壞時，改為置於你的牌庫底。",
+  "effects": [
+   "cp_area8_3000",
+   "to_bottom_on_destroy"
+  ],
+  "image": {
+   "picture": "SD01/SD01-012_2.png",
+   "drive_id": "1b-9xBiZkV4xgZd-ii4hZSX3RukavCUmr",
+   "drive_url": "https://drive.google.com/thumbnail?id=1b-9xBiZkV4xgZd-ii4hZSX3RukavCUmr&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-012_2.png"
+  },
+  "variants": [
+   {
+    "picture": "SD01/SD01-012_2.png",
+    "drive_id": "1b-9xBiZkV4xgZd-ii4hZSX3RukavCUmr",
+    "drive_url": "https://drive.google.com/thumbnail?id=1b-9xBiZkV4xgZd-ii4hZSX3RukavCUmr&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-012_2.png"
+   },
+   {
+    "picture": "SD01/SD01-012ol.png",
+    "drive_id": "1zULfx9XmEsz5kAfgVWYhcEQ6WVLRduEX",
+    "drive_url": "https://drive.google.com/thumbnail?id=1zULfx9XmEsz5kAfgVWYhcEQ6WVLRduEX&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-012ol.png"
+   },
+   {
+    "picture": "SD03/SD01-012.png",
+    "drive_id": "1iMCaz7pi7ilzWCBWMeSzsZWV04kVWtO4",
+    "drive_url": "https://drive.google.com/thumbnail?id=1iMCaz7pi7ilzWCBWMeSzsZWV04kVWtO4&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD01-012.png"
+   },
+   {
+    "picture": "SD03/SD01-012_2.png",
+    "drive_id": "1eEuTLFGJX6AgZIwMl3izDpjtTXHjBu4T",
+    "drive_url": "https://drive.google.com/thumbnail?id=1eEuTLFGJX6AgZIwMl3izDpjtTXHjBu4T&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD01-012_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-013",
+  "name_jp": "銀座壊滅",
+  "name_zh": "銀座毀滅",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "C",
+  "expansion": "BP05",
+  "grade": 4,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "【あなたのターン中】あなたの怪獣カードの【怒り】が増えるたび、相手の等級６以下の交戦カードを１枚【破壊】する。",
+  "text_zh": "【你的回合中】你的怪獸卡【怒氣】每次增加時，破壞1張對手等級6以下的交戰卡。",
+  "effects": [
+   "strat_rage_trigger_destroy_le6"
+  ],
+  "image": {
+   "picture": "SD01/SD01-013ol.png",
+   "drive_id": "1KZf_coW5YCX15CHp8FTDeC9F531t1duO",
+   "drive_url": "https://drive.google.com/thumbnail?id=1KZf_coW5YCX15CHp8FTDeC9F531t1duO&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-013ol.png"
+  },
+  "variants": [
+   {
+    "picture": "BP05/SD01-013.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP05/SD01-013.png"
+   },
+   {
+    "picture": "BP05/SD01-013_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP05/SD01-013_2.png"
+   },
+   {
+    "picture": "PR/SD01-013_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-013_2.png"
+   },
+   {
+    "picture": "SD01/SD01-013ol.png",
+    "drive_id": "1KZf_coW5YCX15CHp8FTDeC9F531t1duO",
+    "drive_url": "https://drive.google.com/thumbnail?id=1KZf_coW5YCX15CHp8FTDeC9F531t1duO&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-013ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-014",
+  "name_jp": "ゴジラ出現",
+  "name_zh": "哥吉拉出現",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD01",
+  "grade": 6,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "あなたの怪獣カードの【怒り】が２以上なら、あなたの山札から「ゴジラ(2023)」の交戦カードを１枚まで探して出現させ、山札をシャッフルする。",
+  "text_zh": "若你的怪獸卡【怒氣】在2以上，從你的牌庫中尋找1張「哥吉拉(2023)」的交戰卡並使其登場，然後重洗牌庫。",
+  "effects": [
+   "strat_search_godzilla_battle"
+  ],
+  "image": {
+   "picture": "SD01/SD01-014ol.png",
+   "drive_id": "1TqBbKNXhcmieW3CYsZhfnpwhsQ9al4sd",
+   "drive_url": "https://drive.google.com/thumbnail?id=1TqBbKNXhcmieW3CYsZhfnpwhsQ9al4sd&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-014ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD01-014_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-014_2.png"
+   },
+   {
+    "picture": "SD01/SD01-014ol.png",
+    "drive_id": "1TqBbKNXhcmieW3CYsZhfnpwhsQ9al4sd",
+    "drive_url": "https://drive.google.com/thumbnail?id=1TqBbKNXhcmieW3CYsZhfnpwhsQ9al4sd&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-014ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD01-015",
+  "name_jp": "海神作戦",
+  "name_zh": "海神作戰",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD01",
+  "grade": 7,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "相手は自分の手札を２枚になるよう捨てる。",
+  "text_zh": "對手將手牌捨棄至剩下2張。",
+  "effects": [
+   "strat_opp_discard_to_2"
+  ],
+  "image": {
+   "picture": "SD01/SD01-015ol.png",
+   "drive_id": "1Gn8po2dHLyMzne3QGOFuPcAHEBmPhmj5",
+   "drive_url": "https://drive.google.com/thumbnail?id=1Gn8po2dHLyMzne3QGOFuPcAHEBmPhmj5&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-015ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD01-015_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD01-015_2.png"
+   },
+   {
+    "picture": "SD01/SD01-015ol.png",
+    "drive_id": "1Gn8po2dHLyMzne3QGOFuPcAHEBmPhmj5",
+    "drive_url": "https://drive.google.com/thumbnail?id=1Gn8po2dHLyMzne3QGOFuPcAHEBmPhmj5&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD01/SD01-015ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-001",
+  "name_jp": "ゴジラ(1984)",
+  "name_zh": "哥吉拉（1984）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 1,
+  "threat": 6000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "",
+  "text_zh": "",
+  "effects": [],
+  "image": {
+   "picture": "SD02/SD02-001_2.png",
+   "drive_id": "1-qhQ0NCLEzbGHnQV_S5mJuXU50NHDkES",
+   "drive_url": "https://drive.google.com/thumbnail?id=1-qhQ0NCLEzbGHnQV_S5mJuXU50NHDkES&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-001_2.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-001_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-001_2.png"
+   },
+   {
+    "picture": "SD02/SD02-001_2.png",
+    "drive_id": "1-qhQ0NCLEzbGHnQV_S5mJuXU50NHDkES",
+    "drive_url": "https://drive.google.com/thumbnail?id=1-qhQ0NCLEzbGHnQV_S5mJuXU50NHDkES&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-001_2.png"
+   },
+   {
+    "picture": "SD02/SD02-001ol.png",
+    "drive_id": "1JP96-SiJbNnfpObX8hD1N4jy4sgmJSXo",
+    "drive_url": "https://drive.google.com/thumbnail?id=1JP96-SiJbNnfpObX8hD1N4jy4sgmJSXo&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-001ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-002",
+  "name_jp": "ゴジラ(1989)",
+  "name_zh": "哥吉拉（1989）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 2,
+  "threat": 15000,
+  "counter_power": null,
+  "advance_icon": 2,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【出現時】相手の等級４以下の交戦カードを１枚【破壊】する。",
+  "text_zh": "【出現時】破壞1張對手等級4以下的交戰卡。",
+  "effects": [
+   "appear_destroy_le4"
+  ],
+  "image": {
+   "picture": "SD02/SD02-002ol.png",
+   "drive_id": "16JIbJCBUtSiybEG04iCr9B4AZzUUvZWw",
+   "drive_url": "https://drive.google.com/thumbnail?id=16JIbJCBUtSiybEG04iCr9B4AZzUUvZWw&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-002ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-002_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-002_2.png"
+   },
+   {
+    "picture": "SD02/SD02-002ol.png",
+    "drive_id": "16JIbJCBUtSiybEG04iCr9B4AZzUUvZWw",
+    "drive_url": "https://drive.google.com/thumbnail?id=16JIbJCBUtSiybEG04iCr9B4AZzUUvZWw&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-002ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-003",
+  "name_jp": "ゴジラ(1992)",
+  "name_zh": "哥吉拉（1992）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 3,
+  "threat": 18000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【出現時】あなたの捨て札から【進化】を持つ等級４以下の交戦カードを２枚、これの隣接エリアに出現させる。（例えばエリア７なら４、６、８が隣接）",
+  "text_zh": "【出現時】從你的棄牌區中，將2張持有【進化】的等級4以下交戰卡，在此卡的鄰接區域登場。（例如區域7的鄰接為4、6、8）",
+  "effects": [
+   "appear_revive_evolve2"
+  ],
+  "image": {
+   "picture": "SD02/SD02-003ol.png",
+   "drive_id": "1YLHHGabOaFKvEmz7swWm6HRTBJX9mPSs",
+   "drive_url": "https://drive.google.com/thumbnail?id=1YLHHGabOaFKvEmz7swWm6HRTBJX9mPSs&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-003ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-003_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-003_2.png"
+   },
+   {
+    "picture": "SD02/SD02-003ol.png",
+    "drive_id": "1YLHHGabOaFKvEmz7swWm6HRTBJX9mPSs",
+    "drive_url": "https://drive.google.com/thumbnail?id=1YLHHGabOaFKvEmz7swWm6HRTBJX9mPSs&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-003ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-004",
+  "name_jp": "ゴジラ(1994)",
+  "name_zh": "哥吉拉（1994）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SP",
+  "expansion": "SDS01",
+  "grade": 4,
+  "threat": 35000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【進攻時】あなたの手札から交戦カードを１枚捨てることで、その捨てたカードの等級以下の、相手の交戦カードをすべて【破壊】する。",
+  "text_zh": "【進攻時】從手牌捨棄1張交戰卡，破壞所有等級在該捨棄卡等級以下的對手交戰卡。",
+  "effects": [
+   "advance_discard_destroy"
+  ],
+  "image": {
+   "picture": "SD02/SD02-004ol.png",
+   "drive_id": "1o8p4NYS4uLYEF3AGH153I5bW8bp39qpO",
+   "drive_url": "https://drive.google.com/thumbnail?id=1o8p4NYS4uLYEF3AGH153I5bW8bp39qpO&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-004ol.png"
+  },
+  "variants": [
+   {
+    "picture": "SD02/SD02-004ol.png",
+    "drive_id": "1o8p4NYS4uLYEF3AGH153I5bW8bp39qpO",
+    "drive_url": "https://drive.google.com/thumbnail?id=1o8p4NYS4uLYEF3AGH153I5bW8bp39qpO&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-004ol.png"
+   },
+   {
+    "picture": "SDS01/SD02-004_2.png",
+    "drive_id": "16nGkYKHfm_KBjQN34ftV9qp-mEEwk4UO",
+    "drive_url": "https://drive.google.com/thumbnail?id=16nGkYKHfm_KBjQN34ftV9qp-mEEwk4UO&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SDS01/SD02-004_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-005",
+  "name_jp": "ゴジラ(1993)",
+  "name_zh": "哥吉拉（1993）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 3,
+  "threat": 20000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【進攻時】相手の【怒り】を１減らす。（２エリア進攻したら２回発動）",
+  "text_zh": "【進攻時】對手的【怒氣】減少1。（前進2區時發動2次）",
+  "effects": [
+   "advance_opp_rage_minus1"
+  ],
+  "image": {
+   "picture": "SD02/SD02-005ol.png",
+   "drive_id": "10S4JXGhLzb-wfAqxsHtZdznco6HZekIQ",
+   "drive_url": "https://drive.google.com/thumbnail?id=10S4JXGhLzb-wfAqxsHtZdznco6HZekIQ&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-005ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-005_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-005_2.png"
+   },
+   {
+    "picture": "SD02/SD02-005ol.png",
+    "drive_id": "10S4JXGhLzb-wfAqxsHtZdznco6HZekIQ",
+    "drive_url": "https://drive.google.com/thumbnail?id=10S4JXGhLzb-wfAqxsHtZdznco6HZekIQ&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-005ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-006",
+  "name_jp": "ゴジラ(1995)",
+  "name_zh": "哥吉拉（1995）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 4,
+  "threat": 36000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "相手が置いている戦略カード１枚につき、これの脅威度＋5000。",
+  "text_zh": "對手放置的戰略卡每有1張，此卡威脅度＋5000。",
+  "effects": [
+   "threat_per_opp_strategy"
+  ],
+  "image": {
+   "picture": "SD02/SD02-006_2.png",
+   "drive_id": "1DIVgJk6_F9xSM5g5YY_ZL1K1OEWDMQ2v",
+   "drive_url": "https://drive.google.com/thumbnail?id=1DIVgJk6_F9xSM5g5YY_ZL1K1OEWDMQ2v&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-006_2.png"
+  },
+  "variants": [
+   {
+    "picture": "SD02/SD02-006_2.png",
+    "drive_id": "1DIVgJk6_F9xSM5g5YY_ZL1K1OEWDMQ2v",
+    "drive_url": "https://drive.google.com/thumbnail?id=1DIVgJk6_F9xSM5g5YY_ZL1K1OEWDMQ2v&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-006_2.png"
+   },
+   {
+    "picture": "SD02/SD02-006ol.png",
+    "drive_id": "1L-a2KGIEk5_SHKpe_h46oHHGC8JGiH0d",
+    "drive_url": "https://drive.google.com/thumbnail?id=1L-a2KGIEk5_SHKpe_h46oHHGC8JGiH0d&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-006ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-007",
+  "name_jp": "モスラ幼虫(1992)",
+  "name_zh": "摩斯拉幼蟲（1992）",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 2,
+  "threat": null,
+  "counter_power": 1000,
+  "advance_icon": 1,
+  "traits": [
+   "摩斯拉"
+  ],
+  "text_jp": "【進化５】【《モスラ》】（あなたのメインフェイズ開始時、山札から【《モスラ》】を持つ等級５以下の交戦カードをこれの上に重ねて出現させてよい。→「モスラ成虫(1992)」等級５撃退力5000）",
+  "text_zh": "【進化５】《摩斯拉》（你的主要階段開始時，可從牌庫中將1張持有《摩斯拉》的等級5以下交戰卡重疊在此卡上登場。→「摩斯拉成蟲(1992)」等級5、擊退力5000）",
+  "effects": [
+   "evolve_mothra5"
+  ],
+  "image": {
+   "picture": "SD02/SD02-007ol.png",
+   "drive_id": "1hcIdV5wOmckhUcRBrTMJ85L5sNTuIGNV",
+   "drive_url": "https://drive.google.com/thumbnail?id=1hcIdV5wOmckhUcRBrTMJ85L5sNTuIGNV&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-007ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-007_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-007_2.png"
+   },
+   {
+    "picture": "SD02/SD02-007ol.png",
+    "drive_id": "1hcIdV5wOmckhUcRBrTMJ85L5sNTuIGNV",
+    "drive_url": "https://drive.google.com/thumbnail?id=1hcIdV5wOmckhUcRBrTMJ85L5sNTuIGNV&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-007ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-008",
+  "name_jp": "バトラ幼虫",
+  "name_zh": "巴特拉幼蟲",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 3,
+  "threat": null,
+  "counter_power": 2000,
+  "advance_icon": 1,
+  "traits": [
+   "巴特拉"
+  ],
+  "text_jp": "【進化６】【《バトラ》】（あなたのメインフェイズ開始時、山札から【《バトラ》】を持つ等級６以下の交戦カードをこれの上に重ねて出現させてよい。→「バトラ成虫」等級６撃退力5000+）",
+  "text_zh": "【進化６】《巴特拉》（你的主要階段開始時，可從牌庫中將1張持有《巴特拉》的等級6以下交戰卡重疊在此卡上登場。→「巴特拉成蟲」等級6、擊退力5000+）",
+  "effects": [
+   "evolve_battra6"
+  ],
+  "image": {
+   "picture": "SD02/SD02-008ol.png",
+   "drive_id": "1zwxRG-oiLvL7J-PysbayCFE1ct7JSgYQ",
+   "drive_url": "https://drive.google.com/thumbnail?id=1zwxRG-oiLvL7J-PysbayCFE1ct7JSgYQ&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-008ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-008_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-008_2.png"
+   },
+   {
+    "picture": "SD02/SD02-008ol.png",
+    "drive_id": "1zwxRG-oiLvL7J-PysbayCFE1ct7JSgYQ",
+    "drive_url": "https://drive.google.com/thumbnail?id=1zwxRG-oiLvL7J-PysbayCFE1ct7JSgYQ&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-008ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-009",
+  "name_jp": "スーパーX",
+  "name_zh": "超級X",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 4,
+  "threat": null,
+  "counter_power": 3000,
+  "advance_icon": 1,
+  "traits": [
+   "超級X",
+   "武器"
+  ],
+  "text_jp": "【覚醒４】【出現時】これがエリア８にいるなら、相手の【怒り】を１減らす。（あなたの怪獣カードがエリア４以降にいて、これがエリア８に出現したら有効）",
+  "text_zh": "【覺醒４】【出現時】若此卡在區域8出現，對手的【怒氣】減少1。（你的怪獸卡在區域4之後，且此卡在區域8出現時有效）",
+  "effects": [
+   "appear_rage_minus1_if_area8"
+  ],
+  "image": {
+   "picture": "SD02/SD02-009ol.png",
+   "drive_id": "1gbTuAZS7fCKODIZqSMnVwYgKHpRGOfec",
+   "drive_url": "https://drive.google.com/thumbnail?id=1gbTuAZS7fCKODIZqSMnVwYgKHpRGOfec&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-009ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-009_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-009_2.png"
+   },
+   {
+    "picture": "SD02/SD02-009ol.png",
+    "drive_id": "1gbTuAZS7fCKODIZqSMnVwYgKHpRGOfec",
+    "drive_url": "https://drive.google.com/thumbnail?id=1gbTuAZS7fCKODIZqSMnVwYgKHpRGOfec&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-009ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-010",
+  "name_jp": "モスラ成虫(1992)",
+  "name_zh": "摩斯拉成蟲（1992）",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 5,
+  "threat": null,
+  "counter_power": 5000,
+  "advance_icon": 2,
+  "traits": [
+   "摩斯拉"
+  ],
+  "text_jp": "【出現時】進化で出現したら、あなたは１枚引く。",
+  "text_zh": "【出現時】若以進化方式出現，你抽1張牌。",
+  "effects": [
+   "appear_draw1_if_evolved"
+  ],
+  "image": {
+   "picture": "SD02/SD02-010ol.png",
+   "drive_id": "14mepFeZAvaE4qiwuwzF1bL8LEHbL6Dgn",
+   "drive_url": "https://drive.google.com/thumbnail?id=14mepFeZAvaE4qiwuwzF1bL8LEHbL6Dgn&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-010ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-010_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-010_2.png"
+   },
+   {
+    "picture": "PR/SD02-010_3.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-010_3.png"
+   },
+   {
+    "picture": "SD02/SD02-010ol.png",
+    "drive_id": "14mepFeZAvaE4qiwuwzF1bL8LEHbL6Dgn",
+    "drive_url": "https://drive.google.com/thumbnail?id=14mepFeZAvaE4qiwuwzF1bL8LEHbL6Dgn&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-010ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-011",
+  "name_jp": "バトラ成虫",
+  "name_zh": "巴特拉成蟲",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 6,
+  "threat": null,
+  "counter_power": 5000,
+  "advance_icon": 1,
+  "traits": [
+   "巴特拉"
+  ],
+  "text_jp": "【覚醒６】これの撃退力＋3000。（あなたの怪獣カードがエリア６以降にいるなら有効）",
+  "text_zh": "【覺醒６】此卡擊退力＋3000。（你的怪獸卡在區域6之後時有效）",
+  "effects": [
+   "cp_awaken6"
+  ],
+  "image": {
+   "picture": "SD02/SD02-011ol.png",
+   "drive_id": "1gfkwCGNqGkeAyzbCN07n45sjCNxf-XxX",
+   "drive_url": "https://drive.google.com/thumbnail?id=1gfkwCGNqGkeAyzbCN07n45sjCNxf-XxX&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-011ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-011_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-011_2.png"
+   },
+   {
+    "picture": "SD02/SD02-011ol.png",
+    "drive_id": "1gfkwCGNqGkeAyzbCN07n45sjCNxf-XxX",
+    "drive_url": "https://drive.google.com/thumbnail?id=1gfkwCGNqGkeAyzbCN07n45sjCNxf-XxX&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-011ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-012",
+  "name_jp": "メカゴジラ(1993)",
+  "name_zh": "機械哥吉拉（1993）",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 7,
+  "threat": null,
+  "counter_power": 5000,
+  "advance_icon": 1,
+  "traits": [
+   "機械哥吉拉",
+   "武器"
+  ],
+  "text_jp": "相手の怪獣カードが等級Ⅳ以上なら、これの撃退力＋5000。\nこれが相手の怪獣カードと同じ縦列にいるなら、撃退力＋3000。\n（どちらか片方だけでも有効。両方有効なら＋8000）",
+  "text_zh": "若對手的怪獸卡等級Ⅳ以上，此卡擊退力＋5000。若此卡與對手的怪獸卡同一縱列，擊退力＋3000。（任一條件成立即有效。兩者皆成立時＋8000）",
+  "effects": [
+   "cp_grade4_same_col"
+  ],
+  "image": {
+   "picture": "SD02/SD02-012ol.png",
+   "drive_id": "1d4iwpCFOge2RqJdCm6T_5GsmF7mQc3nw",
+   "drive_url": "https://drive.google.com/thumbnail?id=1d4iwpCFOge2RqJdCm6T_5GsmF7mQc3nw&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-012ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-012_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-012_2.png"
+   },
+   {
+    "picture": "SD02/SD02-012ol.png",
+    "drive_id": "1d4iwpCFOge2RqJdCm6T_5GsmF7mQc3nw",
+    "drive_url": "https://drive.google.com/thumbnail?id=1d4iwpCFOge2RqJdCm6T_5GsmF7mQc3nw&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-012ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-013",
+  "name_jp": "デストロイア完全体",
+  "name_zh": "破壞獸完全體",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 8,
+  "threat": null,
+  "counter_power": 13000,
+  "advance_icon": 2,
+  "traits": [
+   "破壞獸"
+  ],
+  "text_jp": "",
+  "text_zh": "",
+  "effects": [],
+  "image": {
+   "picture": "SD02/SD02-013ol.png",
+   "drive_id": "1DO5tp6-NDXje-twfuVIQATDwbVHNlzjG",
+   "drive_url": "https://drive.google.com/thumbnail?id=1DO5tp6-NDXje-twfuVIQATDwbVHNlzjG&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-013ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-013_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-013_2.png"
+   },
+   {
+    "picture": "SD02/SD02-013ol.png",
+    "drive_id": "1DO5tp6-NDXje-twfuVIQATDwbVHNlzjG",
+    "drive_url": "https://drive.google.com/thumbnail?id=1DO5tp6-NDXje-twfuVIQATDwbVHNlzjG&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-013ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-014",
+  "name_jp": "インファント島の伝説",
+  "name_zh": "嬰兒島的傳說",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD02",
+  "grade": 5,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 2,
+  "traits": [],
+  "text_jp": "あなたの【進化】を持つ交戦カードを１枚進化させる。",
+  "text_zh": "使你的1張持有【進化】的交戰卡進化。",
+  "effects": [
+   "strat_evolve_one"
+  ],
+  "image": {
+   "picture": "SD02/SD02-014ol.png",
+   "drive_id": "1ix73b_6o3AphDrv1Ez-GS-BX8e-xfb5z",
+   "drive_url": "https://drive.google.com/thumbnail?id=1ix73b_6o3AphDrv1Ez-GS-BX8e-xfb5z&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-014ol.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD02-014_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-014_2.png"
+   },
+   {
+    "picture": "SD02/SD02-014ol.png",
+    "drive_id": "1ix73b_6o3AphDrv1Ez-GS-BX8e-xfb5z",
+    "drive_url": "https://drive.google.com/thumbnail?id=1ix73b_6o3AphDrv1Ez-GS-BX8e-xfb5z&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-014ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD02-015",
+  "name_jp": "バーニングゴジラ暴走",
+  "name_zh": "燃燒哥吉拉暴走",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "C",
+  "expansion": "BP05",
+  "grade": 7,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [],
+  "text_jp": "相手のエリア１つを指定し、そのエリアおよび隣接エリアにいる相手の交戦カードをすべて【破壊】する。\n（例えばエリア７を指定したら４、６、７、８にいる交戦カードを破壊）",
+  "text_zh": "指定對手1個區域，破壞該區域及其鄰接區域的所有對手交戰卡。（例如指定區域7時，破壞區域4、6、7、8的交戰卡）",
+  "effects": [
+   "strat_destroy_area_adj"
+  ],
+  "image": {
+   "picture": "SD02/SD02-015ol.png",
+   "drive_id": "11uGM_SCpeztIHLqHZwzuNkZDVBlQOuZs",
+   "drive_url": "https://drive.google.com/thumbnail?id=11uGM_SCpeztIHLqHZwzuNkZDVBlQOuZs&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-015ol.png"
+  },
+  "variants": [
+   {
+    "picture": "BP05/SD02-015.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP05/SD02-015.png"
+   },
+   {
+    "picture": "BP05/SD02-015_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/BP05/SD02-015_2.png"
+   },
+   {
+    "picture": "PR/SD02-015_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD02-015_2.png"
+   },
+   {
+    "picture": "SD02/SD02-015ol.png",
+    "drive_id": "11uGM_SCpeztIHLqHZwzuNkZDVBlQOuZs",
+    "drive_url": "https://drive.google.com/thumbnail?id=11uGM_SCpeztIHLqHZwzuNkZDVBlQOuZs&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD02/SD02-015ol.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD03-001",
+  "name_jp": "ゴジラ(2026)",
+  "name_zh": "哥吉拉（2026）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 1,
+  "threat": 5000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉",
+   "-0.0"
+  ],
+  "text_jp": "【進攻時】これの進攻で怪獣カードを手札から捨てていたら、これの【怒り】を１増やす。(２エリア進攻したら２回発動)",
+  "text_zh": "【進攻時】若此次進攻有從手牌捨棄怪獸卡，此卡【怒氣】增加1。（前進2區時發動2次）",
+  "effects": [
+   "advance_rage_plus1_if_discarded"
+  ],
+  "image": {
+   "picture": "SD03/SD03-001.png",
+   "drive_id": "1-YCZQ8t0BUcTnUKmK16R-fSERtHSdico",
+   "drive_url": "https://drive.google.com/thumbnail?id=1-YCZQ8t0BUcTnUKmK16R-fSERtHSdico&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-001.png"
+  },
+  "variants": [
+   {
+    "picture": "SD03/SD03-001.png",
+    "drive_id": "1-YCZQ8t0BUcTnUKmK16R-fSERtHSdico",
+    "drive_url": "https://drive.google.com/thumbnail?id=1-YCZQ8t0BUcTnUKmK16R-fSERtHSdico&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-001.png"
+   },
+   {
+    "picture": "SD03/SD03-001_2.png",
+    "drive_id": "1p8ZBeFWjYCQHdMOMJZfi6UjOEd3hEgBO",
+    "drive_url": "https://drive.google.com/thumbnail?id=1p8ZBeFWjYCQHdMOMJZfi6UjOEd3hEgBO&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-001_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD03-002",
+  "name_jp": "ゴジラ(2026)",
+  "name_zh": "哥吉拉（2026）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 2,
+  "threat": 13000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉",
+   "-0.0"
+  ],
+  "text_jp": "【出現時】各プレイヤーの等級３以下の交戦カードをすべて【破壊】する。",
+  "text_zh": "【出現時】破壞所有雙方等級3以下的交戰卡。",
+  "effects": [
+   "appear_destroy_all_le3"
+  ],
+  "image": {
+   "picture": "SD03/SD03-002.png",
+   "drive_id": "18IZbcNB7JTYUMW27oSq8vuKmX4atjwHa",
+   "drive_url": "https://drive.google.com/thumbnail?id=18IZbcNB7JTYUMW27oSq8vuKmX4atjwHa&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-002.png"
+  },
+  "variants": [
+   {
+    "picture": "SD03/SD03-002.png",
+    "drive_id": "18IZbcNB7JTYUMW27oSq8vuKmX4atjwHa",
+    "drive_url": "https://drive.google.com/thumbnail?id=18IZbcNB7JTYUMW27oSq8vuKmX4atjwHa&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-002.png"
+   },
+   {
+    "picture": "SD03/SD03-002_2.png",
+    "drive_id": "1qxxq023qBVAn6rVdi9z_mdTkcX3xNTzI",
+    "drive_url": "https://drive.google.com/thumbnail?id=1qxxq023qBVAn6rVdi9z_mdTkcX3xNTzI&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-002_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD03-003",
+  "name_jp": "ゴジラ(2026)",
+  "name_zh": "哥吉拉（2026）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 3,
+  "threat": 21000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉",
+   "-0.0"
+  ],
+  "text_jp": "【出現時】あなたの山札を上から１枚公開する。それが怪獣カードなら手札に加え、違うなら捨て札にする。\n【相手のターン中】【圧倒】撃退フェイズ開始時、これと同じ縦列にいる相手の等級６以下の交戦カードをすべて【破壊】する。(これが相手の怪獣と同じか、より先のエリアにいれば有効)",
+  "text_zh": "【出現時】公開你的牌庫頂1張牌。若是怪獸卡則加入手牌，否則置入棄牌區。【對手回合中】【壓倒】擊退階段開始時，破壞所有與此卡同一縱列的對手等級6以下交戰卡。（此卡在對手怪獸相同或更前方的區域時有效）",
+  "effects": [
+   "appear_reveal_top",
+   "repel_start_destroy_same_col_le6"
+  ],
+  "image": {
+   "picture": "SD03/SD03-003.png",
+   "drive_id": "1g_lgAe1O0SjtW_jVs5Q-XePX-1JDPkuh",
+   "drive_url": "https://drive.google.com/thumbnail?id=1g_lgAe1O0SjtW_jVs5Q-XePX-1JDPkuh&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-003.png"
+  },
+  "variants": [
+   {
+    "picture": "SD03/SD03-003.png",
+    "drive_id": "1g_lgAe1O0SjtW_jVs5Q-XePX-1JDPkuh",
+    "drive_url": "https://drive.google.com/thumbnail?id=1g_lgAe1O0SjtW_jVs5Q-XePX-1JDPkuh&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-003.png"
+   },
+   {
+    "picture": "SD03/SD03-003_2.png",
+    "drive_id": "1Pwic08-03phK_x7QMDDr27XCKPQ5weK8",
+    "drive_url": "https://drive.google.com/thumbnail?id=1Pwic08-03phK_x7QMDDr27XCKPQ5weK8&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-003_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD03-004",
+  "name_jp": "ゴジラ(2026)",
+  "name_zh": "哥吉拉（2026）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 4,
+  "threat": 35000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉",
+   "-0.0"
+  ],
+  "text_jp": "【出現時】あなたの山札の上から、これがいるエリアの数字と同じ枚数公開し、その中の【《ゴジラ》】を持つ赤の怪獣カードを１枚手札に加え、残りを山札に戻してシャッフルする。",
+  "text_zh": "【出現時】公開你的牌庫頂與此卡所在區域數字相同張數的牌，將其中1張持有《哥吉拉》的紅色怪獸卡加入手牌，其餘放回牌庫並重洗。",
+  "effects": [
+   "appear_search_red_godzilla"
+  ],
+  "image": {
+   "picture": "SD03/SD03-004.png",
+   "drive_id": "1Gbw6ubbtHu-GS083GrGpmoWMJ3L6RMuA",
+   "drive_url": "https://drive.google.com/thumbnail?id=1Gbw6ubbtHu-GS083GrGpmoWMJ3L6RMuA&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-004.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD03-004_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD03-004_2.png"
+   },
+   {
+    "picture": "SD03/SD03-004.png",
+    "drive_id": "1Gbw6ubbtHu-GS083GrGpmoWMJ3L6RMuA",
+    "drive_url": "https://drive.google.com/thumbnail?id=1Gbw6ubbtHu-GS083GrGpmoWMJ3L6RMuA&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-004.png"
+   },
+   {
+    "picture": "SD03/SD03-004_2.png",
+    "drive_id": "1UokNZMUX435_DCSJ1NF5yPv-z1vUy8zQ",
+    "drive_url": "https://drive.google.com/thumbnail?id=1UokNZMUX435_DCSJ1NF5yPv-z1vUy8zQ&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-004_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD03-005",
+  "name_jp": "ゴジラ(2026)",
+  "name_zh": "哥吉拉（2026）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 4,
+  "threat": 30000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉",
+   "-0.0"
+  ],
+  "text_jp": "これの下に等級Ⅳの怪獣カードがあるなら、脅威度＋15000。\nあなたのエンドフェイズ開始時、これの【怒り】が３以上なら、これを１エリア前進させてよい。\n【覚醒８】これの脅威度＋15000。(これがエリア８にいれば有効)",
+  "text_zh": "若此卡下方有等級Ⅳ的怪獸卡，威脅度＋15000。你的結束階段開始時，若此卡【怒氣】在3以上，可將此卡前進1區。【覺醒８】此卡威脅度＋15000。（此卡在區域8時有效）",
+  "effects": [
+   "threat_under4_15000",
+   "threat_area8_15000",
+   "end_advance_if_rage3"
+  ],
+  "image": {
+   "picture": "SD03/SD03-005.png",
+   "drive_id": "1QK-YIesZDr_d4U7r17gPmgFFJEilqN1b",
+   "drive_url": "https://drive.google.com/thumbnail?id=1QK-YIesZDr_d4U7r17gPmgFFJEilqN1b&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-005.png"
+  },
+  "variants": [
+   {
+    "picture": "SD03/SD03-005.png",
+    "drive_id": "1QK-YIesZDr_d4U7r17gPmgFFJEilqN1b",
+    "drive_url": "https://drive.google.com/thumbnail?id=1QK-YIesZDr_d4U7r17gPmgFFJEilqN1b&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-005.png"
+   },
+   {
+    "picture": "SD03/SD03-005_2.png",
+    "drive_id": "1SuzC94orMBwpByuozhZGRp3i9yBPuXqu",
+    "drive_url": "https://drive.google.com/thumbnail?id=1SuzC94orMBwpByuozhZGRp3i9yBPuXqu&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-005_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD03-006",
+  "name_jp": "ゴジラ(2023)",
+  "name_zh": "哥吉拉（2023）",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 3,
+  "threat": null,
+  "counter_power": 2000,
+  "advance_icon": 2,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【出現時】相手の等級Ⅰの怪獣カードの【怒り】を１減らす。\n【圧倒】これの撃退力＋3000。(あなたの怪獣が相手の怪獣と同じか、より先のエリアにいれば有効)",
+  "text_zh": "【出現時】對手等級Ⅰ怪獸卡的【怒氣】減少1。【壓倒】此卡擊退力＋3000。（你的怪獸在對手怪獸相同或更前方的區域時有效）",
+  "effects": [
+   "appear_opp_grade1_rage_minus1",
+   "cp_overwhelm_3000"
+  ],
+  "image": {
+   "picture": "SD03/SD03-006.png",
+   "drive_id": "1U0N21yxFMWW54H9996WsWkKkI0uU3K-q",
+   "drive_url": "https://drive.google.com/thumbnail?id=1U0N21yxFMWW54H9996WsWkKkI0uU3K-q&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-006.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD03-006_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD03-006_2.png"
+   },
+   {
+    "picture": "SD03/SD03-006.png",
+    "drive_id": "1U0N21yxFMWW54H9996WsWkKkI0uU3K-q",
+    "drive_url": "https://drive.google.com/thumbnail?id=1U0N21yxFMWW54H9996WsWkKkI0uU3K-q&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-006.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD03-007",
+  "name_jp": "ゴジラ(2026)",
+  "name_zh": "哥吉拉（2026）",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 6,
+  "threat": null,
+  "counter_power": 5000,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉",
+   "-0.0"
+  ],
+  "text_jp": "【覚醒６】これの撃退力＋3000。(あなたの怪獣がエリア６以降にいれば有効)\n【圧倒】このターンあなたの怪獣カードが進攻しているなら、これの等級を－１して手札から出現できる。(あなたの怪獣が相手の怪獣と同じか、より先のエリアにいれば有効。出現後は等級６)",
+  "text_zh": "【覺醒６】此卡擊退力＋3000。（你的怪獸在區域6之後時有效）【壓倒】此回合你的怪獸卡進攻中時，可將此卡等級－1從手牌登場。（你的怪獸在對手怪獸相同或更前方的區域時有效。登場後等級為6）",
+  "effects": [
+   "cp_awaken6",
+   "play_grade_minus1_if_advancing"
+  ],
+  "image": {
+   "picture": "SD03/SD03-007.png",
+   "drive_id": "1BY_sBQ9j6pp8eGI4L8YCAwDHjToMYb4K",
+   "drive_url": "https://drive.google.com/thumbnail?id=1BY_sBQ9j6pp8eGI4L8YCAwDHjToMYb4K&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-007.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD03-007_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD03-007_2.png"
+   },
+   {
+    "picture": "PR/SD03-007_3.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD03-007_3.png"
+   },
+   {
+    "picture": "SD03/SD03-007.png",
+    "drive_id": "1BY_sBQ9j6pp8eGI4L8YCAwDHjToMYb4K",
+    "drive_url": "https://drive.google.com/thumbnail?id=1BY_sBQ9j6pp8eGI4L8YCAwDHjToMYb4K&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-007.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD03-008",
+  "name_jp": "人類の罪と罰。",
+  "name_zh": "人類的罪與罰。",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "赤",
+  "color_zh": "紅",
+  "rarity": "SD",
+  "expansion": "SD03",
+  "grade": 7,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "-0.0"
+  ],
+  "text_jp": "あなたの怪獣カードが等級Ⅲ以上なら、各プレイヤーは自分のエリアにいる交戦カードを1枚選び、それら以外の交戦カードをすべて【破壊】する。(先にあなたがエリアに残す交戦カードを宣言する)\nあなたの怪獣カードの【怒り】が３以上なら、相手は自分の手札を２枚になるよう捨てる。",
+  "text_zh": "若你的怪獸卡等級Ⅲ以上，雙方各選擇自己區域內的1張交戰卡，破壞其餘所有交戰卡。（先由你宣言要留在區域的交戰卡）若你的怪獸卡【怒氣】在3以上，對手將手牌捨棄至剩下2張。",
+  "effects": [
+   "strat_keep1_destroy_rest"
+  ],
+  "image": {
+   "picture": "SD03/SD03-008.png",
+   "drive_id": "1wqDifGixrOaBFVVy7h7hId9jBm2y6t8K",
+   "drive_url": "https://drive.google.com/thumbnail?id=1wqDifGixrOaBFVVy7h7hId9jBm2y6t8K&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-008.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD03-008_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD03-008_2.png"
+   },
+   {
+    "picture": "SD03/SD03-008.png",
+    "drive_id": "1wqDifGixrOaBFVVy7h7hId9jBm2y6t8K",
+    "drive_url": "https://drive.google.com/thumbnail?id=1wqDifGixrOaBFVVy7h7hId9jBm2y6t8K&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD03/SD03-008.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD04-001",
+  "name_jp": "デストロイア幼体",
+  "name_zh": "破壞獸幼體",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 1,
+  "threat": 5000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "破壞獸"
+  ],
+  "text_jp": "【圧倒】あなたのエンドフェイズ開始時、あなたの手札の交戦カードを１枚公開し山札の下に置くことで、１枚引く。(これが相手の怪獣と同じか、より先のエリアにいれば有効)",
+  "text_zh": "【壓倒】你的結束階段開始時，公開你手牌的1張交戰卡並置於牌庫底，抽1張牌。（此卡在對手怪獸相同或更前方的區域時有效）",
+  "effects": [
+   "end_swap_draw"
+  ],
+  "image": {
+   "picture": "SD04/SD04-001.png",
+   "drive_id": "1N5vG_GjMSDmdSMHPHziLVKamz1KFxuTm",
+   "drive_url": "https://drive.google.com/thumbnail?id=1N5vG_GjMSDmdSMHPHziLVKamz1KFxuTm&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-001.png"
+  },
+  "variants": [
+   {
+    "picture": "SD04/SD04-001.png",
+    "drive_id": "1N5vG_GjMSDmdSMHPHziLVKamz1KFxuTm",
+    "drive_url": "https://drive.google.com/thumbnail?id=1N5vG_GjMSDmdSMHPHziLVKamz1KFxuTm&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-001.png"
+   },
+   {
+    "picture": "SD04/SD04-001_2.png",
+    "drive_id": "19WHCQjP-EecBqZZurOQngEX4lX_T84aI",
+    "drive_url": "https://drive.google.com/thumbnail?id=19WHCQjP-EecBqZZurOQngEX4lX_T84aI&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-001_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD04-002",
+  "name_jp": "デストロイア集合体",
+  "name_zh": "破壞獸集合體",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 2,
+  "threat": 10000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "破壞獸"
+  ],
+  "text_jp": "【進攻時】あなたの【進化】を持つ等級６以下の交戦カードを１枚進化させる。(２エリア進攻したら２回発動)",
+  "text_zh": "【進攻時】使你的1張持有【進化】的等級6以下交戰卡進化。（前進2區時發動2次）",
+  "effects": [
+   "advance_evolve_one"
+  ],
+  "image": {
+   "picture": "SD04/SD04-002.png",
+   "drive_id": "10PUUGDmmQKRrQqRN0SO2yDY5UPiD-j6v",
+   "drive_url": "https://drive.google.com/thumbnail?id=10PUUGDmmQKRrQqRN0SO2yDY5UPiD-j6v&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-002.png"
+  },
+  "variants": [
+   {
+    "picture": "SD04/SD04-002.png",
+    "drive_id": "10PUUGDmmQKRrQqRN0SO2yDY5UPiD-j6v",
+    "drive_url": "https://drive.google.com/thumbnail?id=10PUUGDmmQKRrQqRN0SO2yDY5UPiD-j6v&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-002.png"
+   },
+   {
+    "picture": "SD04/SD04-002_2.png",
+    "drive_id": "1fYa1NHc-o0e5CLwnxmk3yfJxzWGJr3V1",
+    "drive_url": "https://drive.google.com/thumbnail?id=1fYa1NHc-o0e5CLwnxmk3yfJxzWGJr3V1&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-002_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD04-003",
+  "name_jp": "デストロイア飛翔体",
+  "name_zh": "破壞獸飛翔體",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 3,
+  "threat": 21000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "破壞獸"
+  ],
+  "text_jp": "【出現時】あなたの捨て札の「ゴジラVSデストロイア」を１枚手札に戻す。\n【進攻時】あなたの捨て札の【《デストロイア》】を持つ交戦カードを1枚山札の下に置く。(２エリア進攻したら２回発動)",
+  "text_zh": "【出現時】將你棄牌區的1張「哥吉拉VS破壞獸」返回手牌。【進攻時】將你棄牌區的1張持有《破壞獸》的交戰卡置於牌庫底。（前進2區時發動2次）",
+  "effects": [
+   "appear_return_vs_strategy",
+   "advance_put_destroya_under_deck"
+  ],
+  "image": {
+   "picture": "SD04/SD04-003.png",
+   "drive_id": "1snzgmoTkjFRxOh2wAm3Cm-Dm2ecC3_cz",
+   "drive_url": "https://drive.google.com/thumbnail?id=1snzgmoTkjFRxOh2wAm3Cm-Dm2ecC3_cz&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-003.png"
+  },
+  "variants": [
+   {
+    "picture": "SD04/SD04-003.png",
+    "drive_id": "1snzgmoTkjFRxOh2wAm3Cm-Dm2ecC3_cz",
+    "drive_url": "https://drive.google.com/thumbnail?id=1snzgmoTkjFRxOh2wAm3Cm-Dm2ecC3_cz&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-003.png"
+   },
+   {
+    "picture": "SD04/SD04-003_2.png",
+    "drive_id": "1JkUPe1FjKxWCeZhksIqNbraJxiSIsZjD",
+    "drive_url": "https://drive.google.com/thumbnail?id=1JkUPe1FjKxWCeZhksIqNbraJxiSIsZjD&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-003_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD04-004",
+  "name_jp": "デストロイア完全体",
+  "name_zh": "破壞獸完全體",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 4,
+  "threat": 35000,
+  "counter_power": null,
+  "advance_icon": 2,
+  "traits": [
+   "破壞獸"
+  ],
+  "text_jp": "【出現時】あなたの手札の戦略カードを１枚捨てることで、相手の【怒り】を１減らす。\n【圧倒】あなたが「ゴジラVSデストロイア」を置いているなら、あなたの撃退力の合計を＋10000。(これが相手の怪獣と同じか、より先のエリアにいれば有効)",
+  "text_zh": "【出現時】捨棄你手牌的1張戰略卡，對手的【怒氣】減少1。【壓倒】若你放置著「哥吉拉VS破壞獸」，你的擊退力合計＋10000。（此卡在對手怪獸相同或更前方的區域時有效）",
+  "effects": [
+   "appear_discard_strategy_rage_minus1",
+   "repel_bonus_vs_strategy"
+  ],
+  "image": {
+   "picture": "SD04/SD04-004.png",
+   "drive_id": "1oBpmm65rU0RWBvJur3CaS4Roj9W2p9ND",
+   "drive_url": "https://drive.google.com/thumbnail?id=1oBpmm65rU0RWBvJur3CaS4Roj9W2p9ND&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-004.png"
+  },
+  "variants": [
+   {
+    "picture": "SD04/SD04-004.png",
+    "drive_id": "1oBpmm65rU0RWBvJur3CaS4Roj9W2p9ND",
+    "drive_url": "https://drive.google.com/thumbnail?id=1oBpmm65rU0RWBvJur3CaS4Roj9W2p9ND&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-004.png"
+   },
+   {
+    "picture": "SD04/SD04-004_2.png",
+    "drive_id": "1_bv_nTgKdp8tBxYacIuR53NnA_wqGUc6",
+    "drive_url": "https://drive.google.com/thumbnail?id=1_bv_nTgKdp8tBxYacIuR53NnA_wqGUc6&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-004_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD04-005",
+  "name_jp": "ゴジラ(1995)",
+  "name_zh": "哥吉拉（1995）",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 7,
+  "threat": null,
+  "counter_power": 12000,
+  "advance_icon": 2,
+  "traits": [
+   "哥吉拉"
+  ],
+  "text_jp": "【相手のターン中】撃退フェイズ開始時、あなたの戦略カード置き場にカードがないなら、あなたのエリアにいる交戦カードをすべて【破壊】する。(これも破壊される)",
+  "text_zh": "【對手回合中】擊退階段開始時，若你的戰略卡放置區沒有卡，將你區域內的所有交戰卡破壞。（包含此卡）",
+  "effects": [
+   "repel_start_self_destruct_if_no_strategy"
+  ],
+  "image": {
+   "picture": "SD04/SD04-005.png",
+   "drive_id": "1BB_zpQFtEIrVR8loBz46vVF_glgQw4ny",
+   "drive_url": "https://drive.google.com/thumbnail?id=1BB_zpQFtEIrVR8loBz46vVF_glgQw4ny&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-005.png"
+  },
+  "variants": [
+   {
+    "picture": "SD04/SD04-005.png",
+    "drive_id": "1BB_zpQFtEIrVR8loBz46vVF_glgQw4ny",
+    "drive_url": "https://drive.google.com/thumbnail?id=1BB_zpQFtEIrVR8loBz46vVF_glgQw4ny&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-005.png"
+   },
+   {
+    "picture": "SD04/SD04-005_2.png",
+    "drive_id": "1SFWSDSyxsu1VxEbgS82zxSUe6Bjetp5T",
+    "drive_url": "https://drive.google.com/thumbnail?id=1SFWSDSyxsu1VxEbgS82zxSUe6Bjetp5T&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-005_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD04-006",
+  "name_jp": "ゴジラVSデストロイア",
+  "name_zh": "哥吉拉VS破壞獸",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "青",
+  "color_zh": "藍",
+  "rarity": "SD",
+  "expansion": "SD04",
+  "grade": 5,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 2,
+  "traits": [],
+  "text_jp": "【相手のターン中】あなたのエリアにいる【《デストロイア》】を持つ交戦カード１枚につき、あなたの怪獣カードの脅威度＋5000。(進化で重なっているカードはまとめて１枚として扱う)",
+  "text_zh": "【對手回合中】你區域內每有1張持有《破壞獸》的交戰卡，你的怪獸卡威脅度＋5000。（以進化重疊的卡合計視為1張）",
+  "effects": [
+   "threat_per_destroya"
+  ],
+  "image": {
+   "picture": "SD04/SD04-006.png",
+   "drive_id": "1kl9Fx9cxwtzeQVUKp6ngAWIR62IKswUH",
+   "drive_url": "https://drive.google.com/thumbnail?id=1kl9Fx9cxwtzeQVUKp6ngAWIR62IKswUH&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-006.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD04-006_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD04-006_2.png"
+   },
+   {
+    "picture": "SD04/SD04-006.png",
+    "drive_id": "1kl9Fx9cxwtzeQVUKp6ngAWIR62IKswUH",
+    "drive_url": "https://drive.google.com/thumbnail?id=1kl9Fx9cxwtzeQVUKp6ngAWIR62IKswUH&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD04/SD04-006.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD05-001",
+  "name_jp": "キングギドラ(1991)",
+  "name_zh": "王者基多拉（1991）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 3,
+  "threat": 19000,
+  "counter_power": null,
+  "advance_icon": 1,
+  "traits": [
+   "王者基多拉"
+  ],
+  "text_jp": "【出現時】あなたの山札を上から、これがいるエリアの数字と同じ枚数捨て札にする。",
+  "text_zh": "【出現時】將你的牌庫頂與此卡所在區域數字相同張數的牌置入棄牌區。",
+  "effects": [
+   "appear_mill_area"
+  ],
+  "image": {
+   "picture": "SD05/SD05-001.png",
+   "drive_id": "1vHwoBd31aUNW3z608Kfk9riSdF5MOecU",
+   "drive_url": "https://drive.google.com/thumbnail?id=1vHwoBd31aUNW3z608Kfk9riSdF5MOecU&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-001.png"
+  },
+  "variants": [
+   {
+    "picture": "SD05/SD05-001.png",
+    "drive_id": "1vHwoBd31aUNW3z608Kfk9riSdF5MOecU",
+    "drive_url": "https://drive.google.com/thumbnail?id=1vHwoBd31aUNW3z608Kfk9riSdF5MOecU&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-001.png"
+   },
+   {
+    "picture": "SD05/SD05-001_2.png",
+    "drive_id": "1WSiXHrP2aE4CeiQIAzgAHVOxReD9qZcL",
+    "drive_url": "https://drive.google.com/thumbnail?id=1WSiXHrP2aE4CeiQIAzgAHVOxReD9qZcL&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-001_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD05-002",
+  "name_jp": "キングギドラ(1991)",
+  "name_zh": "王者基多拉（1991）",
+  "kind": "怪獣",
+  "kind_zh": "怪獸",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 4,
+  "threat": 37000,
+  "counter_power": null,
+  "advance_icon": 2,
+  "traits": [
+   "王者基多拉"
+  ],
+  "text_jp": "【出現時】あなたの山札を上から１枚捨て札にし、相手のエリアにいる交戦カードを、等級の合計が捨て札にしたカードの等級以下になるよう望む枚数選び、それらを【破壊】する。",
+  "text_zh": "【出現時】將你的牌庫頂1張牌置入棄牌區，選擇對手區域內的交戰卡，在其等級合計不超過捨棄卡等級的範圍內任意張數，將其破壞。",
+  "effects": [
+   "appear_mill_destroy_by_grade"
+  ],
+  "image": {
+   "picture": "SD05/SD05-002.png",
+   "drive_id": "196od2-WuVyhlIv_GD3om38zm0ER_dlcr",
+   "drive_url": "https://drive.google.com/thumbnail?id=196od2-WuVyhlIv_GD3om38zm0ER_dlcr&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-002.png"
+  },
+  "variants": [
+   {
+    "picture": "SD05/SD05-002.png",
+    "drive_id": "196od2-WuVyhlIv_GD3om38zm0ER_dlcr",
+    "drive_url": "https://drive.google.com/thumbnail?id=196od2-WuVyhlIv_GD3om38zm0ER_dlcr&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-002.png"
+   },
+   {
+    "picture": "SD05/SD05-002_2.png",
+    "drive_id": "1QcMgGl5aqtHDP-UJA3kOfLpxvkaB2tkS",
+    "drive_url": "https://drive.google.com/thumbnail?id=1QcMgGl5aqtHDP-UJA3kOfLpxvkaB2tkS&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-002_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD05-003",
+  "name_jp": "ドラット",
+  "name_zh": "多拉特",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 3,
+  "threat": null,
+  "counter_power": 2000,
+  "advance_icon": 1,
+  "traits": [
+   "多拉特"
+  ],
+  "text_jp": "【圧倒】【出現時】あなたの山札を上から３枚捨て札にする。(あなたの怪獣が相手の怪獣と同じか、より先のエリアにいれば有効)",
+  "text_zh": "【壓倒】【出現時】將你的牌庫頂3張牌置入棄牌區。（你的怪獸在對手怪獸相同或更前方的區域時有效）",
+  "effects": [
+   "appear_mill3_overwhelm"
+  ],
+  "image": {
+   "picture": "SD05/SD05-003.png",
+   "drive_id": "1VIqVhDuCMPLubBV81xF6P5Z884-nPHWy",
+   "drive_url": "https://drive.google.com/thumbnail?id=1VIqVhDuCMPLubBV81xF6P5Z884-nPHWy&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-003.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD05-003_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD05-003_2.png"
+   },
+   {
+    "picture": "SD05/SD05-003.png",
+    "drive_id": "1VIqVhDuCMPLubBV81xF6P5Z884-nPHWy",
+    "drive_url": "https://drive.google.com/thumbnail?id=1VIqVhDuCMPLubBV81xF6P5Z884-nPHWy&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-003.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD05-004",
+  "name_jp": "ゴジラザウルス",
+  "name_zh": "哥吉拉龍",
+  "kind": "交戦",
+  "kind_zh": "交戰",
+  "color": "緑",
+  "color_zh": "綠",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 5,
+  "threat": null,
+  "counter_power": 3000,
+  "advance_icon": 1,
+  "traits": [
+   "哥吉拉龍"
+  ],
+  "text_jp": "あなたの怪獣カードの下にカードがあるなら、これの撃退力＋3000。",
+  "text_zh": "若你的怪獸卡下方有卡，此卡擊退力＋3000。",
+  "effects": [
+   "cp_under_monster"
+  ],
+  "image": {
+   "picture": "SD05/SD05-004.png",
+   "drive_id": "1EptY9jDmUQyChrkVVkzs8hAU4bQ9gi3k",
+   "drive_url": "https://drive.google.com/thumbnail?id=1EptY9jDmUQyChrkVVkzs8hAU4bQ9gi3k&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-004.png"
+  },
+  "variants": [
+   {
+    "picture": "PR/SD05-004_2.png",
+    "drive_id": null,
+    "drive_url": null,
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/PR/SD05-004_2.png"
+   },
+   {
+    "picture": "SD05/SD05-004.png",
+    "drive_id": "1EptY9jDmUQyChrkVVkzs8hAU4bQ9gi3k",
+    "drive_url": "https://drive.google.com/thumbnail?id=1EptY9jDmUQyChrkVVkzs8hAU4bQ9gi3k&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-004.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ },
+ {
+  "number": "SD05-005",
+  "name_jp": "仕組まれた未来",
+  "name_zh": "被安排的未來",
+  "kind": "戦略",
+  "kind_zh": "戰略",
+  "color": "白",
+  "color_zh": "白",
+  "rarity": "SD",
+  "expansion": "SD05",
+  "grade": 6,
+  "threat": null,
+  "counter_power": null,
+  "advance_icon": 2,
+  "traits": [],
+  "text_jp": "あなたのエリアにいる交戦カードを、等級が低い順に３枚【破壊】する。３枚【破壊】したら、あなたの捨て札から最も等級が高い交戦カードを１枚出現させる。",
+  "text_zh": "破壞你區域內等級由低至高的3張交戰卡。若破壞了3張，從你的棄牌區使等級最高的1張交戰卡登場。",
+  "effects": [
+   "strat_destroy3_revive"
+  ],
+  "image": {
+   "picture": "SD05/SD05-005.png",
+   "drive_id": "1YYBI8xCDVntQQWkC6raRj4KW9an5WTkl",
+   "drive_url": "https://drive.google.com/thumbnail?id=1YYBI8xCDVntQQWkC6raRj4KW9an5WTkl&sz=w1000",
+   "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-005.png"
+  },
+  "variants": [
+   {
+    "picture": "SD05/SD05-005.png",
+    "drive_id": "1YYBI8xCDVntQQWkC6raRj4KW9an5WTkl",
+    "drive_url": "https://drive.google.com/thumbnail?id=1YYBI8xCDVntQQWkC6raRj4KW9an5WTkl&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-005.png"
+   },
+   {
+    "picture": "SD05/SD05-005_2.png",
+    "drive_id": "14ckyQG35xK-JR5mO9YQDY-d6G2IYRiPe",
+    "drive_url": "https://drive.google.com/thumbnail?id=14ckyQG35xK-JR5mO9YQDY-d6G2IYRiPe&sz=w1000",
+    "official_url": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-005_2.png"
+   }
+  ],
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符；進攻圖示與官網 step_icon 全數一致。"
+ }
+]
