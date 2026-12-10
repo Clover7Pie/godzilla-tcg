@@ -238,25 +238,34 @@
     html += "</optgroup>";
     sel.innerHTML = html;
   }
-  function costCurve() {
-    var rows = [["1", 1], ["2", 2], ["3", 3], ["4", 4], ["無費用", null]];
-    var html = "<tr><th>費用</th><th>主牌組</th><th>怪獸牌組</th></tr>";
-    rows.forEach(function (r) {
-      var label = r[0], g = r[1];
-      var m = 0, mo = 0;
-      Object.keys(current.main).forEach(function (id) { if (byId[id] && byId[id].grade === g) m += current.main[id]; });
-      Object.keys(current.monster).forEach(function (id) { if (byId[id] && byId[id].grade === g) mo += current.monster[id]; });
-      html += "<tr><td>" + label + "</td><td>" + m + " " + (m ? "<span class=\"bar\" style=\"width:" + Math.min(60, m * 4) + "px\"></span>" : "") +
-        "</td><td>" + mo + "</td></tr>";
+  function gradeCurve() {
+    // One bar per grade present in the card data (currently 1-8 and 23), main deck only.
+    var grades = [];
+    CARDS.forEach(function (c) { if (c.grade != null && grades.indexOf(c.grade) < 0) grades.push(c.grade); });
+    grades.sort(function (a, b) { return a - b; });
+    var counts = {}, max = 0;
+    grades.forEach(function (g) {
+      var n = 0;
+      Object.keys(current.main).forEach(function (id) { if (byId[id] && byId[id].grade === g) n += current.main[id]; });
+      counts[g] = n;
+      if (n > max) max = n;
     });
-    return html;
+    var html = "<div class=\"curvechart\">";
+    grades.forEach(function (g) {
+      var n = counts[g];
+      var h = max ? Math.round(n / max * 100) : 0;
+      html += "<div class=\"curvebar\"><div class=\"curvecount\">" + n + "</div>" +
+        "<div class=\"curvebarfill\" style=\"height:" + (n ? Math.max(h, 4) : 0) + "px\"></div>" +
+        "<div class=\"curvelabel\">" + g + "</div></div>";
+    });
+    return html + "</div>";
   }
   function deckRowHtml(id, qty) {
     var c = byId[id];
     if (!c) return "";
     return "<div class=\"deckrow\" data-id=\"" + id + "\">" + imgTag(c.image, c.name_zh) +
       "<span><b>" + esc(c.name_zh || c.name_jp || c.number) + "</b><br><span class=\"muted\">" + c.number +
-      " · " + esc(c.kind_zh) + " · 費用 " + (c.grade == null ? "無" : c.grade) + "</span></span>" +
+      " · " + esc(c.kind_zh) + " · 等級 " + (c.grade == null ? "無" : c.grade) + "</span></span>" +
       "<span class=\"n\">× " + qty + "</span></div>";
   }
   function renderDeckPanel() {
@@ -265,7 +274,7 @@
     var lb = $("legalBox");
     if (!problems.length) lb.innerHTML = "<span class=\"legal-ok\">牌組合法，可以對戰。</span>";
     else lb.innerHTML = "<span class=\"legal-bad\">牌組不合法：</span><br>" + problems.map(function (p) { return "· " + esc(p); }).join("<br>");
-    $("curveTable").innerHTML = costCurve();
+    $("curveTable").innerHTML = gradeCurve();
     $("mainDeckTitle").textContent = "主牌組 " + mainTotal() + " / 50";
     $("monsterDeckTitle").textContent = "怪獸牌組 " + monsterTotal() + " / 4";
     var ml = $("mainDeckList");
@@ -289,6 +298,15 @@
     });
     ol.querySelectorAll("[data-id]").forEach(function (n) {
       n.addEventListener("click", function () { showCardModal(n.getAttribute("data-id")); });
+    });
+    // Hover preview on deck-panel thumbnails: same enlarged preview, placed left of the panel.
+    [ml, ol].forEach(function (listEl) {
+      listEl.querySelectorAll(".deckrow[data-id] img").forEach(function (img) {
+        var row = img.closest(".deckrow");
+        var id = row.getAttribute("data-id");
+        img.addEventListener("mouseenter", function () { if (byId[id]) showHover(byId[id], img); });
+        img.addEventListener("mouseleave", hideHover);
+      });
     });
   }
   function setCurrent(name, main, monster) {
@@ -433,7 +451,7 @@
         "<div class=\"thumb\">" + imgTag(v, c.name_zh || c.name_jp) + "</div>" +
         "<div class=\"cap\"><b>" + esc(c.name_zh || c.name_jp || "（怒氣卡）") + "</b><br>" +
         c.number + " · " + esc(c.kind_zh) + " · " + esc(c.color_zh) +
-        (c.grade != null ? " · 費用 " + c.grade : "") +
+        (c.grade != null ? " · 等級 " + c.grade : "") +
         (c.threat ? " · 威脅 " + c.threat : "") + (c.counter_power ? " · 擊退 " + c.counter_power : "") +
         " · 進攻 " + (c.advance_icon == null ? "—" : c.advance_icon) + "</div>" +
         (c.variants.length > 1 ? "<div class=\"variant-btns\">" + btns + "</div>" : "") +
@@ -502,11 +520,20 @@
     hp.innerHTML = imgTag(v, card.name_zh || card.name_jp);
     hp.style.display = "block";
     var r = tile.getBoundingClientRect();
-    var w = 300;
+    // Largest size that fits the screen: width capped at 750px and at the
+    // viewport width, height capped at 90vh, keeping the 63:88 card ratio.
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var pad = 14; // hover box padding + border
+    var aspect = 88 / 63; // card height / width
+    var maxW = Math.min(750, vw - 16);
+    var maxH = Math.floor(vh * 0.9);
+    var w = Math.min(maxW, Math.floor((maxH - pad) / aspect) + pad);
+    var h = Math.floor((w - pad) * aspect) + pad;
+    hp.style.width = w + "px";
     var left;
-    if (r.left > window.innerWidth / 2) left = Math.max(8, r.left - w - 12);
-    else left = Math.min(window.innerWidth - w - 8, r.right + 12);
-    var top = Math.max(8, Math.min(window.innerHeight - 430, r.top - 40));
+    if (r.left > vw / 2) left = Math.max(8, r.left - w - 12);
+    else left = Math.min(vw - w - 8, r.right + 12);
+    var top = Math.max(8, Math.min(vh - h - 8, r.top - 40));
     hp.style.left = left + "px";
     hp.style.top = top + "px";
   }
@@ -543,7 +570,7 @@
       "<button data-a=\"+\" " + (chk.ok ? "" : "disabled title=\"" + esc(chk.why || "") + "\"") + ">+</button></div>" +
       (c.kind === "怒り" ? "<div class=\"muted\" style=\"text-align:center\">怒氣卡不放入牌組</div>" : "") +
       "</div>" +
-      "<div><div class='kv'>種類：<b>" + esc(c.kind_zh) + "</b>　顏色：<b>" + esc(c.color_zh) + "</b>　費用（等級）：<b>" + (c.grade == null ? "無" : c.grade) + "</b>" +
+      "<div><div class='kv'>種類：<b>" + esc(c.kind_zh) + "</b>　顏色：<b>" + esc(c.color_zh) + "</b>　等級：<b>" + (c.grade == null ? "無" : c.grade) + "</b>" +
       (c.threat != null ? "　威脅度：<b>" + c.threat + "</b>" : "") + (c.counter_power != null ? "　擊退力：<b>" + c.counter_power + "</b>" : "") +
       "　進攻圖示：<b>" + (c.advance_icon == null ? "—" : c.advance_icon) + "</b>" +
       "<br>特徵：" + (c.traits.length ? c.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") : "—") +

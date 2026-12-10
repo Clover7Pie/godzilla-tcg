@@ -57,10 +57,11 @@
   .deckpanel h3 { font-size:13px; margin:14px 0 6px; color:var(--mut); }
   .deckpanel input[type=text] { width:100%; }
   .deckpanel select { width:100%; max-width:none; }
-  .curve { width:100%; border-collapse:collapse; font-size:13px; }
-  .curve td, .curve th { border-bottom:1px solid #2c2320; padding:4px 6px; text-align:right; }
-  .curve td:first-child, .curve th:first-child { text-align:left; }
-  .bar { display:inline-block; height:10px; background:var(--red); border-radius:2px; vertical-align:middle; }
+  .curvechart { display:flex; gap:6px; align-items:stretch; padding:6px 2px 0; }
+  .curvebar { flex:1; min-width:22px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+  .curvecount { font-size:13px; font-weight:800; color:var(--txt); line-height:1.2; }
+  .curvebarfill { width:70%; max-width:34px; background:var(--red); border-radius:3px 3px 0 0; }
+  .curvelabel { font-size:12px; color:var(--mut); border-top:1px solid var(--line); width:100%; text-align:center; padding-top:3px; margin-top:2px; }
   .deckrow { display:flex; gap:8px; align-items:center; padding:4px 0; border-bottom:1px solid #2c2320; cursor:pointer; font-size:13px; }
   .deckrow img { width:32px; border-radius:4px; }
   .deckrow .n { margin-left:auto; font-weight:700; color:var(--gold); white-space:nowrap; }
@@ -104,7 +105,7 @@
   .opt-list button { text-align:left; padding:12px; }
   .kv { font-size:14px; line-height:1.9; }
   .kv b { color:var(--gold); }
-  #hoverPreview { position:fixed; z-index:90; width:300px; display:none; pointer-events:none; background:var(--panel); border:1px solid var(--gold); border-radius:10px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.6); }
+  #hoverPreview { position:fixed; z-index:90; display:none; pointer-events:none; background:var(--panel); border:1px solid var(--gold); border-radius:10px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.6); }
   #hoverPreview img { width:100%; border-radius:6px; display:block; }
   #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#0d0a09; border:1px solid var(--gold); color:#ffe9b0; padding:10px 18px; border-radius:8px; z-index:200; display:none; font-size:14px; box-shadow:0 4px 20px rgba(0,0,0,.5); }
   footer { text-align:center; color:var(--mut); font-size:12px; padding:18px; }
@@ -141,19 +142,21 @@
       <div>
         <h2 style="margin:4px 0">卡表（全部 564 組）</h2>
         <p class="muted">一進畫面就是卡表。同編號異圖放在一起，用 1 / 2 / 3 按鈕切換圖片。點圖片開大圖，滑鼠移上去會放大預覽。卡片下方的 - / + 直接調整右側牌組數量。</p>
-        <div class="filters" id="filters">
+        <div class="filters" id="filtersRow1">
           <label class="fld">卡名<input type="text" id="fName" placeholder="中文或日文卡名、卡號"></label>
           <label class="fld">效果<input type="text" id="fText" placeholder="中文或日文效果文字"></label>
-          <label class="fld" data-kinds="怪獣">特徵<select id="fTrait"><option value="">全部特徵</option></select></label>
           <label class="fld">卡片種類<select id="fKind"><option value="">全部種類</option><option value="怪獣">怪獸</option><option value="交戦">交戰</option><option value="戦略">戰略</option><option value="怒り">怒氣</option></select></label>
           <label class="fld">關鍵字效果<select id="fKeyword"><option value="">全部關鍵字</option></select></label>
           <label class="fld">彈數<select id="fExpansion"><option value="">全部彈數</option></select></label>
           <label class="fld">顏色<select id="fColor"><option value="">全部顏色</option><option value="赤">紅</option><option value="青">藍</option><option value="緑">綠</option><option value="白">白</option></select></label>
-          <label class="fld" data-kinds="怪獣,交戦,戦略">費用（等級）<select id="fCost"><option value="">全部</option><option value="1">1（等級 I）</option><option value="2">2（等級 II）</option><option value="3">3（等級 III）</option><option value="4">4（等級 IV）</option><option value="none">無費用</option></select></label>
+        </div>
+        <div class="filters" id="filtersRow2">
+          <label class="fld" data-kinds="怪獣">特徵<select id="fTrait"><option value="">全部特徵</option></select></label>
+          <label class="fld" data-kinds="怪獣,交戦,戦略">等級<select id="fCost"><option value="">全部</option><option value="1">等級 1</option><option value="2">等級 2</option><option value="3">等級 3</option><option value="4">等級 4</option><option value="5">等級 5</option><option value="6">等級 6</option><option value="7">等級 7</option><option value="8">等級 8</option><option value="23">等級 23</option><option value="none">無等級</option></select></label>
           <label class="fld" data-kinds="怪獣">威脅度 ≥<input type="number" id="fThreatMin" min="0" step="1000" placeholder="例如 10000"></label>
           <label class="fld" data-kinds="交戦">擊退力 ≥<input type="number" id="fCpMin" min="0" step="1000" placeholder="例如 3000"></label>
           <label class="fld" data-kinds="交戦">進攻圖示<select id="fAdv"><option value="">全部</option><option value="1">1</option><option value="2">2</option></select></label>
-          <label class="fld">排序<select id="fSort"><option value="number">卡號</option><option value="grade">費用（等級）</option><option value="threat">威脅度</option><option value="cp">擊退力</option></select></label>
+          <label class="fld">排序<select id="fSort"><option value="number">卡號</option><option value="grade">等級</option><option value="threat">威脅度</option><option value="cp">擊退力</option></select></label>
           <button id="btnClearFilters">清除搜尋</button>
         </div>
         <p class="muted" id="cardCount"></p>
@@ -173,8 +176,8 @@
         <label class="fld">牌組選擇<select id="deckSelect"></select></label>
         <div class="row"><button id="btnLoadDeck">讀檔</button></div>
         <div id="legalBox" class="muted"></div>
-        <h3>費用曲線（主牌組各費用張數／怪獸牌組）</h3>
-        <table class="curve" id="curveTable"></table>
+        <h3>等級曲線（主牌組各等級張數）</h3>
+        <div id="curveTable"></div>
         <h3 id="mainDeckTitle">主牌組 0 / 50</h3>
         <div id="mainDeckList"></div>
         <h3 id="monsterDeckTitle">怪獸牌組 0 / 4</h3>
@@ -221,7 +224,7 @@
       <p><b>目標：</b>進攻勝利——你的怪獸從區域 8 進攻，且對手區域 8 沒有交戰卡阻擋；或擊退勝利——擊退對手的等級 IV 怪獸，而對手無法叫出新怪獸。</p>
       <p><b>回合流程：</b>開始階段（抽牌＝對手怪獸等級張；捨棄上回合戰略卡；自身怒氣歸 0）→ 主要階段 → 擊退階段（你的交戰卡擊退力合計 ≥ 對手怪獸威脅度時擊退）→ 結束階段（怪獸在區域 ≤7 時前進 1 格；手牌補至 5 張）。</p>
       <p><b>組牌規則（1.07 第 6.1 節）：</b>主牌組正好 50 張；怪獸牌組正好 4 張，等級 I、II、III、IV 各 1 張；同卡號（+ 號忽略）合計最多 4 張；主牌組進攻圖示 2 的卡最多 10 張；牌組顏色必須與等級 I 怪獸相同或是白色；怒氣卡不能放入牌組；氧氣破壞者（BP01-077）為殿堂卡，最多 1 張。</p>
-      <p><b>費用：</b>本遊戲沒有費用，本站的「費用」就是等級：等級 I＝1、II＝2、III＝3、IV＝4，沒有等級的卡算無費用。</p>
+      <p><b>等級：</b>怪獸卡的等級是 I～IV（1～4）；交戰卡和戰略卡的等級可以更高，最高到 8，還有等級 23 的機械王者基多拉；沒有等級的卡只有怒氣卡，怒氣卡不放入牌組。</p>
       <p><b>Phase 2 範圍：</b>卡表為全部 564 組（1272 張異圖）。79 張起始牌組卡的效果已自動執行（手動繁中翻譯）；其餘卡片的效果目前只顯示文字，引擎尚未自動執行，翻譯為詞彙輔助翻譯、未經人工校對，日文原文並列供對照。卡片數值來自非官方模擬器 Godzilla Sim，僅抽驗過 8 張卡圖。</p>
     </div>
     <div class="row"><button data-nav="cards">回到卡表</button></div>
