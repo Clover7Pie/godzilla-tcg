@@ -1,0 +1,223 @@
+===== SD01 pool (17 distinct, incl rage) =====
+PR-004       戦略  白  step=1 | rank=1 threat=None cp=None inv=1 traits=[] | 放射熱線
+             JP: あなたの怪獣カードと同じ縦列にいる相手の交戦カードをすべて⁅破壊＠⁆する。
+Rage-GZ30    怒り     step= | NO SIM DATA | 
+             JP: 
+SD01-001     怪獣  赤  step=1 | rank=1 threat=6000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: 
+SD01-002     怪獣  赤  step=1 | rank=2 threat=8000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅進攻時＠⁆あなたの山札から⁅強襲＠⁆を持つ等級Ⅲの「ゴジラ(2023)」を１枚まで探して公開し、手札に加え、山札をシャッフルする。（２エリア進攻したら２回発動）
+SD01-003     怪獣  赤  step=1 | rank=3 threat=23000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: これの⁅怒り＠⁆が２以上なら、脅威度＋5000。
+SD01-004     怪獣  赤  step=2 | rank=4 threat=38000 cp=None inv=2 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅進攻時＠⁆これの⁅怒り＠⁆が２以上なら、相手は自分の手札を２枚になるよう捨てる。
+SD01-005     怪獣  赤  step=1 | rank=2 threat=12000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅強襲Ⅰ＠⁆(これは等級Ⅰから出現できる。そうしたら、そのターンのエンドフェイズ開始時にこのカード１枚を捨て札にする)
+⁅出現時＠⁆相手は自分の手札を4枚になるよう捨てる。
+SD01-006     怪獣  赤  step=1 | rank=3 threat=23000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅強襲Ⅱ＠⁆（これは等級Ⅱから出現できる。そうしたら、次のあなたのエンドフェイズ開始時にこのカード１枚を捨て札にする）
+⁅出現時＠⁆相手の等級４以下の交戦カードを１枚⁅破壊＠⁆する。
+SD01-007     怪獣  赤  step=2 | rank=4 threat=38000 cp=None inv=2 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅強襲Ⅲ＠⁆（これは等級Ⅲから出現できる。そうしたら、次のあなたのエンドフェイズ開始時にこのカード１枚を捨て札にする）
+⁅出現時＠⁆これと同じ縦列にいる相手の交戦カードをすべて⁅破壊＠⁆する。
+SD01-008     交戦  赤  step=1 | rank=2 threat=None cp=2000 inv=1 traits=['CardEnums.CardTrait.BOAT'] | 新生丸
+             JP: （手札の交戦カードは等級が相手の怪獣カードがいるエリアの数字以下なら使える）
+SD01-009     交戦  赤  step=1 | rank=4 threat=None cp=2000 inv=1 traits=['CardEnums.CardTrait.BOAT'] | 援軍
+             JP: ⁅覚醒４＠⁆これの撃退力＋3000。（あなたの怪獣カードがエリア４以降にいるなら有効）
+SD01-010     交戦  赤  step=1 | rank=6 threat=None cp=0 inv=1 traits=['CardEnums.CardTrait.CITY'] | 東京の街
+             JP: あなたの怪獣カードの⁅怒り＠⁆が２以上なら、あなたのエリア８にいる他の交戦カードの撃退力＋5000。
+⁅覚醒６＠⁆あなたのエリア８にいる他の交戦カードの撃退力＋5000。（どちらか片方だけでも有効。あなたの怪獣カードの⁅怒り＠⁆が２以上でエリア６以降にいるなら＋10000）
+SD01-011     交戦  赤  step=1 | rank=5 threat=None cp=3000 inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅出現時＠⁆あなたの怪獣カードの⁅怒り＠⁆が２以上なら、相手の⁅怒り＠⁆を１減らす。
+これが⁅破壊＠⁆される際、かわりにあなたの山札の下に置く。
+SD01-012     交戦  赤  step=2 | rank=7 threat=None cp=7000 inv=2 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅あなたのターン中＠⁆あなたの怪獣カードが出現した時、これを空いているエリアに移動させてよい。
+これがエリア８にいるなら、撃退力＋3000。
+これが⁅破壊＠⁆される際、かわりにあなたの山札の下に置く。
+SD01-013     戦略  赤  step=1 | rank=4 threat=None cp=None inv=1 traits=[] | 銀座壊滅
+             JP: ⁅あなたのターン中＠⁆あなたの怪獣カードの⁅怒り＠⁆が増えるたび、相手の等級６以下の交戦カードを１枚⁅破壊＠⁆する。
+SD01-014     戦略  赤  step=1 | rank=6 threat=None cp=None inv=1 traits=[] | ゴジラ出現
+             JP: あなたの怪獣カードの⁅怒り＠⁆が２以上なら、あなたの山札から「ゴジラ(2023)」の交戦カードを１枚まで探して出現させ、山札をシャッフルする。
+SD01-015     戦略  赤  step=1 | rank=7 threat=None cp=None inv=1 traits=[] | 海神作戦
+             JP: 相手は自分の手札を２枚になるよう捨てる。
+===== SD02 pool (17 distinct, incl rage) =====
+PR-004       戦略  白  step=1 | rank=1 threat=None cp=None inv=1 traits=[] | 放射熱線
+             JP: あなたの怪獣カードと同じ縦列にいる相手の交戦カードをすべて⁅破壊＠⁆する。
+Rage-GZ16    怒り     step= | NO SIM DATA | 
+             JP: 
+SD02-001     怪獣  青  step=1 | rank=1 threat=6000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(1984)
+             JP: 
+SD02-002     怪獣  青  step=2 | rank=2 threat=15000 cp=None inv=2 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(1989)
+             JP: ⁅出現時＠⁆相手の等級４以下の交戦カードを１枚⁅破壊＠⁆する。
+SD02-003     怪獣  青  step=1 | rank=3 threat=18000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(1992)
+             JP: ⁅出現時＠⁆あなたの捨て札から⁅進化＠⁆を持つ等級４以下の交戦カードを２枚、これの隣接エリアに出現させる。（例えばエリア７なら４、６、８が隣接）
+SD02-004     怪獣  青  step=1 | rank=4 threat=35000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(1994)
+             JP: ⁅進攻時＠⁆あなたの手札から交戦カードを１枚捨てることで、その捨てたカードの等級以下の、相手の交戦カードをすべて⁅破壊＠⁆する。
+SD02-005     怪獣  青  step=1 | rank=3 threat=20000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(1993)
+             JP: ⁅進攻時＠⁆相手の⁅怒り＠⁆を１減らす。（２エリア進攻したら２回発動）
+SD02-006     怪獣  青  step=1 | rank=4 threat=36000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(1995)
+             JP: 相手が置いている戦略カード１枚につき、これの脅威度＋5000。
+SD02-007     交戦  青  step=1 | rank=2 threat=None cp=1000 inv=1 traits=['CardEnums.CardTrait.MOTHRA'] | モスラ幼虫(1992)
+             JP: ⁅進化５＠⁆⁅《モスラ》＠⁆（あなたのメインフェイズ開始時、山札から⁅《モスラ》＠⁆を持つ等級５以下の交戦カードをこれの上に重ねて出現させてよい。→「モスラ成虫(1992)」等級５撃退力5000）
+SD02-008     交戦  青  step=1 | rank=3 threat=None cp=2000 inv=1 traits=['CardEnums.CardTrait.BATTRA'] | バトラ幼虫
+             JP: ⁅進化６＠⁆⁅《バトラ》＠⁆（あなたのメインフェイズ開始時、山札から⁅《バトラ》＠⁆を持つ等級６以下の交戦カードをこれの上に重ねて出現させてよい。→「バトラ成虫」等級６撃退力5000+）
+SD02-009     交戦  青  step=1 | rank=4 threat=None cp=3000 inv=1 traits=['CardEnums.CardTrait.SUPER_X', 'CardEnums.CardTrait.WEAPON'] | スーパーX
+             JP: ⁅覚醒４＠⁆⁅出現時＠⁆これがエリア８にいるなら、相手の⁅怒り＠⁆を１減らす。（あなたの怪獣カードがエリア４以降にいて、これがエリア８に出現したら有効）
+SD02-010     交戦  青  step=2 | rank=5 threat=None cp=5000 inv=2 traits=['CardEnums.CardTrait.MOTHRA'] | モスラ成虫(1992)
+             JP: ⁅出現時＠⁆進化で出現したら、あなたは１枚引く。
+SD02-011     交戦  青  step=1 | rank=6 threat=None cp=5000 inv=1 traits=['CardEnums.CardTrait.BATTRA'] | バトラ成虫
+             JP: ⁅覚醒６＠⁆これの撃退力＋3000。（あなたの怪獣カードがエリア６以降にいるなら有効）
+SD02-012     交戦  青  step=1 | rank=7 threat=None cp=5000 inv=1 traits=['CardEnums.CardTrait.MECHAGODZILLA', 'CardEnums.CardTrait.WEAPON'] | メカゴジラ(1993)
+             JP: 相手の怪獣カードが等級Ⅳ以上なら、これの撃退力＋5000。
+これが相手の怪獣カードと同じ縦列にいるなら、撃退力＋3000。
+（どちらか片方だけでも有効。両方有効なら＋8000）
+SD02-013     交戦  青  step=2 | rank=8 threat=None cp=13000 inv=2 traits=['CardEnums.CardTrait.DESTOROYAH'] | デストロイア完全体
+             JP: 
+SD02-014     戦略  青  step=2 | rank=5 threat=None cp=None inv=2 traits=[] | インファント島の伝説
+             JP: あなたの⁅進化＠⁆を持つ交戦カードを１枚進化させる。
+SD02-015     戦略  青  step=1 | rank=7 threat=None cp=None inv=1 traits=[] | バーニングゴジラ暴走
+             JP: 相手のエリア１つを指定し、そのエリアおよび隣接エリアにいる相手の交戦カードをすべて⁅破壊＠⁆する。
+（例えばエリア７を指定したら４、６、７、８にいる交戦カードを破壊）
+===== SD03 pool (18 distinct, incl rage) =====
+BP01-002     怪獣  赤  step=1 | rank=2 threat=13000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(1954)
+             JP: ⁅強襲Ⅰ＠⁆(これは等級Ⅰから出現できる。そうしたら、そのターンのエンドフェイズ開始時にこのカード１枚を捨て札にする)
+⁅進攻時＠⁆あなたの山札を上から１枚捨て札にする。それが怪獣カードなら、相手の等級５以下の交戦カードを１枚⁅破壊＠⁆する。(２エリア進攻したら２回発動)
+BP01-003     怪獣  赤  step=1 | rank=3 threat=23000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(1954)
+             JP: これの⁅怒り＠⁆が増えるたび、あなたの山札を上から１枚捨て札にする。それが怪獣カードなら、相手の等級６以下の交戦カードを１枚⁅破壊＠⁆する。
+BP01-009     怪獣  赤  step=1 | rank=3 threat=22000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅強襲Ⅱ＠⁆
+⁅進攻時＠⁆これの⁅怒り＠⁆が２以上なら、相手の等級６以下の交戦カードを１枚⁅破壊＠⁆する。
+BP01-029     戦略  赤  step=1 | rank=3 threat=None cp=None inv=1 traits=[] | 信じられない光景
+             JP: 相手のエリア１つを指定し、そのエリアおよび隣接エリアにいる相手の等級５以下の交戦カードをすべて⁅破壊＠⁆する。(例えばエリア７を指定したら４、６、７、８にいる交戦カードを破壊)
+BP01-030     戦略  赤  step=1 | rank=3 threat=None cp=None inv=1 traits=[] | ゴジラ上陸
+             JP: 相手の怪獣カードを１エリア前進させる。
+BP01-075     交戦  白  step=2 | rank=8 threat=None cp=5000 inv=2 traits=['CardEnums.CardTrait.GODZILLA'] | 怪獣王ゴジラ
+             JP: あなたの怪獣カードの⁅怒り＠⁆１につき、これの撃退力＋3000。
+あなたの怪獣カードの⁅怒り＠⁆が３以上で、これがエリア１～５にいるなら、これは相手の効果で⁅破壊＠⁆されない。
+⁅覚醒８＠⁆等級を－４して手札から出現できる。(あなたの怪獣がエリア８にいれば有効。出現後は等級８)
+PR-004       戦略  白  step=1 | rank=1 threat=None cp=None inv=1 traits=[] | 放射熱線
+             JP: あなたの怪獣カードと同じ縦列にいる相手の交戦カードをすべて⁅破壊＠⁆する。
+Rage-SD03    怒り     step= | NO SIM DATA | 
+             JP: 
+SD01-005     怪獣  赤  step=1 | rank=2 threat=12000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅強襲Ⅰ＠⁆(これは等級Ⅰから出現できる。そうしたら、そのターンのエンドフェイズ開始時にこのカード１枚を捨て札にする)
+⁅出現時＠⁆相手は自分の手札を4枚になるよう捨てる。
+SD01-012     交戦  赤  step=2 | rank=7 threat=None cp=7000 inv=2 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅あなたのターン中＠⁆あなたの怪獣カードが出現した時、これを空いているエリアに移動させてよい。
+これがエリア８にいるなら、撃退力＋3000。
+これが⁅破壊＠⁆される際、かわりにあなたの山札の下に置く。
+SD03-001     怪獣  赤  step=1 | rank=1 threat=5000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA', 'CardEnums.CardTrait.MINUS_ZERO'] | ゴジラ(2026)
+             JP: ⁅進攻時＠⁆これの進攻で怪獣カードを手札から捨てていたら、これの⁅怒り＠⁆を１増やす。(２エリア進攻したら２回発動)
+SD03-002     怪獣  赤  step=1 | rank=2 threat=13000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA', 'CardEnums.CardTrait.MINUS_ZERO'] | ゴジラ(2026)
+             JP: ⁅出現時＠⁆各プレイヤーの等級３以下の交戦カードをすべて⁅破壊＠⁆する。
+SD03-003     怪獣  赤  step=1 | rank=3 threat=21000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA', 'CardEnums.CardTrait.MINUS_ZERO'] | ゴジラ(2026)
+             JP: ⁅出現時＠⁆あなたの山札を上から１枚公開する。それが怪獣カードなら手札に加え、違うなら捨て札にする。
+⁅相手のターン中＠⁆⁅圧倒＠⁆撃退フェイズ開始時、これと同じ縦列にいる相手の等級６以下の交戦カードをすべて⁅破壊＠⁆する。(これが相手の怪獣と同じか、より先のエリアにいれば有効)
+SD03-004     怪獣  赤  step=1 | rank=4 threat=35000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA', 'CardEnums.CardTrait.MINUS_ZERO'] | ゴジラ(2026)
+             JP: ⁅出現時＠⁆あなたの山札の上から、これがいるエリアの数字と同じ枚数公開し、その中の⁅《ゴジラ》＠⁆を持つ赤の怪獣カードを１枚手札に加え、残りを山札に戻してシャッフルする。
+SD03-005     怪獣  赤  step=1 | rank=4 threat=30000 cp=None inv=1 traits=['CardEnums.CardTrait.GODZILLA', 'CardEnums.CardTrait.MINUS_ZERO'] | ゴジラ(2026)
+             JP: これの下に等級Ⅳの怪獣カードがあるなら、脅威度＋15000。
+あなたのエンドフェイズ開始時、これの⁅怒り＠⁆が３以上なら、これを１エリア前進させてよい。
+⁅覚醒８＠⁆これの脅威度＋15000。(これがエリア８にいれば有効)
+SD03-006     交戦  赤  step=2 | rank=3 threat=None cp=2000 inv=2 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(2023)
+             JP: ⁅出現時＠⁆相手の等級Ⅰの怪獣カードの⁅怒り＠⁆を１減らす。
+⁅圧倒＠⁆これの撃退力＋3000。(あなたの怪獣が相手の怪獣と同じか、より先のエリアにいれば有効)
+SD03-007     交戦  赤  step=1 | rank=6 threat=None cp=5000 inv=1 traits=['CardEnums.CardTrait.GODZILLA', 'CardEnums.CardTrait.MINUS_ZERO'] | ゴジラ(2026)
+             JP: ⁅覚醒６＠⁆これの撃退力＋3000。(あなたの怪獣がエリア６以降にいれば有効)
+⁅圧倒＠⁆このターンあなたの怪獣カードが進攻しているなら、これの等級を－１して手札から出現できる。(あなたの怪獣が相手の怪獣と同じか、より先のエリアにいれば有効。出現後は等級６)
+SD03-008     戦略  赤  step=1 | rank=7 threat=None cp=None inv=1 traits=['CardEnums.CardTrait.MINUS_ZERO'] | 人類の罪と罰。
+             JP: あなたの怪獣カードが等級Ⅲ以上なら、各プレイヤーは自分のエリアにいる交戦カードを1枚選び、それら以外の交戦カードをすべて⁅破壊＠⁆する。(先にあなたがエリアに残す交戦カードを宣言する)
+あなたの怪獣カードの⁅怒り＠⁆が３以上なら、相手は自分の手札を２枚になるよう捨てる。
+===== SD04 pool (19 distinct, incl rage) =====
+BP01-049     交戦  青  step=1 | rank=4 threat=None cp=3000 inv=1 traits=['CardEnums.CardTrait.DESTOROYAH'] | デストロイア集合体
+             JP: ⁅進化６＠⁆⁅《デストロイア》＠⁆(あなたのメインフェイズ開始時、山札から⁅《デストロイア》＠⁆を持つ等級６以下の交戦カードをこれの上に重ねて出現させてよい→「デストロイア飛翔体」等級６撃退力4000)
+BP01-054     交戦  青  step=1 | rank=6 threat=None cp=4000 inv=1 traits=['CardEnums.CardTrait.DESTOROYAH'] | デストロイア飛翔体
+             JP: ⁅進化８＠⁆⁅《デストロイア》＠⁆(あなたのメインフェイズ開始時、山札から⁅《デストロイア》＠⁆を持つ等級８以下の交戦カードをこれの上に重ねて出現させてよい)
+⁅出現時＠⁆進化で出現したら、あなたは２枚引いて手札を２枚捨てる。
+BP01-059     交戦  青  step=1 | rank=7 threat=None cp=6000 inv=1 traits=['CardEnums.CardTrait.RODAN'] | ファイヤーラドン
+             JP: 相手の効果でこれを手札から捨てた時、相手の怪獣カードがエリア４～８にいるなら、これを出現させてよい。
+これがエリア８にいるなら、撃退力＋3000。
+BP01-060     交戦  青  step=1 | rank=8 threat=None cp=10000 inv=1 traits=['CardEnums.CardTrait.DESTOROYAH'] | デストロイア完全体
+             JP: ⁅出現時＠⁆進化で出現したら、あなたの捨て札から「ゴジラVSデストロイア」の戦略カードを１枚まで選ぶ。あなたが置いている戦略カードが１枚以下なら、選んだカードを置いて発動させる。(等級は無視できる)
+BP01-062     戦略  青  step=2 | rank=3 threat=None cp=None inv=2 traits=[] | ゴジラVSデストロイア
+             JP: ⁅あなたのターン中＠⁆あなたのエリアに⁅《デストロイア》＠⁆を持つ交戦カードがいるなら、あなたの撃退力の合計を＋10000。(これを２枚置けば合計＋20000)
+BP01-064     戦略  青  step=1 | rank=5 threat=None cp=None inv=1 traits=[] | ゴジラ×メガギラス G消滅作戦
+             JP: 以下を１つ行う。
+・相手の等級４以下の交戦カードを１枚⁅破壊＠⁆する。
+・あなたのエリアに交戦カードが４枚以上いるなら、相手のエリア１つを指定し、そのエリアおよび隣接エリアにいる相手の交戦カードをすべて⁅破壊＠⁆する。
+BP01-065     戦略  青  step=1 | rank=6 threat=None cp=None inv=1 traits=[] | ゴジラVSデストロイア
+             JP: 相手のエリア１～５にいる交戦カードをすべて⁅破壊＠⁆する。
+BP01-077     戦略  白  step=1 | rank=4 threat=None cp=None inv=1 traits=[] | オキシジェン・デストロイヤー
+             JP: 相手の⁅怒り＠⁆が２以下なら、相手の怪獣カードを撃退したかのように移動させる。
+(これは殿堂入りカードであり、デッキに１枚しか入れられない)
+BP02-030     交戦  青  step=1 | rank=1 threat=None cp=0 inv=1 traits=['CardEnums.CardTrait.BABY_GODZILLA'] | ベビーゴジラ
+             JP: ⁅進化５＠⁆⁅《リトルゴジラ》＠⁆(あなたのメインフェイズ開始時、山札から⁅《リトルゴジラ》＠⁆を持つ等級５以下の交戦カードをこれの上に重ねて出現させてよい→「リトルゴジラ」等級５撃退力3000+)
+BP02-033     交戦  青  step=1 | rank=5 threat=None cp=3000 inv=1 traits=['CardEnums.CardTrait.LITTLE_GODZILLA'] | リトルゴジラ
+             JP: ⁅覚醒４＠⁆これの撃退力＋3000。(あなたの怪獣がエリア４以降にいれば有効)
+BP02-034     交戦  青  step=1 | rank=6 threat=None cp=5000 inv=1 traits=['CardEnums.CardTrait.SUPER_X', 'CardEnums.CardTrait.WEAPON'] | スーパーX3
+             JP: これがエリア８にいるなら、撃退力＋3000。
+BP02-037     交戦  青  step=1 | rank=8 threat=None cp=9000 inv=1 traits=['CardEnums.CardTrait.DESTOROYAH'] | デストロイア完全体
+             JP: ⁅出現時＠⁆あなたは２枚引いて手札を２枚捨てる。
+Rage-SD04    怒り     step= | NO SIM DATA | 
+             JP: 
+SD04-001     怪獣  青  step=1 | rank=1 threat=5000 cp=None inv=1 traits=['CardEnums.CardTrait.DESTOROYAH'] | デストロイア幼体
+             JP: ⁅圧倒＠⁆あなたのエンドフェイズ開始時、あなたの手札の交戦カードを１枚公開し山札の下に置くことで、１枚引く。(これが相手の怪獣と同じか、より先のエリアにいれば有効)
+SD04-002     怪獣  青  step=1 | rank=2 threat=10000 cp=None inv=1 traits=['CardEnums.CardTrait.DESTOROYAH'] | デストロイア集合体
+             JP: ⁅進攻時＠⁆あなたの⁅進化＠⁆を持つ等級６以下の交戦カードを１枚進化させる。(２エリア進攻したら２回発動)
+SD04-003     怪獣  青  step=1 | rank=3 threat=21000 cp=None inv=1 traits=['CardEnums.CardTrait.DESTOROYAH'] | デストロイア飛翔体
+             JP: ⁅出現時＠⁆あなたの捨て札の「ゴジラVSデストロイア」を１枚手札に戻す。
+⁅進攻時＠⁆あなたの捨て札の⁅《デストロイア》＠⁆を持つ交戦カードを1枚山札の下に置く。(２エリア進攻したら２回発動)
+SD04-004     怪獣  青  step=2 | rank=4 threat=35000 cp=None inv=2 traits=['CardEnums.CardTrait.DESTOROYAH'] | デストロイア完全体
+             JP: ⁅出現時＠⁆あなたの手札の戦略カードを１枚捨てることで、相手の⁅怒り＠⁆を１減らす。
+⁅圧倒＠⁆あなたが「ゴジラVSデストロイア」を置いているなら、あなたの撃退力の合計を＋10000。(これが相手の怪獣と同じか、より先のエリアにいれば有効)
+SD04-005     交戦  青  step=2 | rank=7 threat=None cp=12000 inv=2 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(1995)
+             JP: ⁅相手のターン中＠⁆撃退フェイズ開始時、あなたの戦略カード置き場にカードがないなら、あなたのエリアにいる交戦カードをすべて⁅破壊＠⁆する。(これも破壊される)
+SD04-006     戦略  青  step=2 | rank=5 threat=None cp=None inv=2 traits=[] | ゴジラVSデストロイア
+             JP: ⁅相手のターン中＠⁆あなたのエリアにいる⁅《デストロイア》＠⁆を持つ交戦カード１枚につき、あなたの怪獣カードの脅威度＋5000。(進化で重なっているカードはまとめて１枚として扱う)
+===== SD05 pool (17 distinct, incl rage) =====
+BP02-045     怪獣  緑  step=1 | rank=2 threat=11000 cp=None inv=1 traits=['CardEnums.CardTrait.KING_GHIDORAH'] | キングギドラ(1964)
+             JP: 相手の怪獣カードの等級Ⅰにつき、これの脅威度＋3000。
+BP02-046     怪獣  緑  step=1 | rank=3 threat=23000 cp=None inv=1 traits=['CardEnums.CardTrait.KING_GHIDORAH'] | キングギドラ(1965)
+             JP: ⁅出現時＠⁆あなたの捨て札から、これと同じカードをすべてこれの下に重ねて置く。
+これの下にあるこれと同じカード１枚につき、脅威度＋3000。
+BP02-047     怪獣  緑  step=1 | rank=1 threat=5000 cp=None inv=1 traits=['CardEnums.CardTrait.KING_GHIDORAH'] | キングギドラ(1991)
+             JP: これが前進するたび、あなたの山札を上から１枚捨て札にする。(進攻でも発動する。２エリア進んだら２枚捨て札にする)
+BP02-048     怪獣  緑  step=1 | rank=2 threat=11000 cp=None inv=1 traits=['CardEnums.CardTrait.KING_GHIDORAH'] | キングギドラ(1991)
+             JP: ⁅出現時＠⁆あなたの山札を上から３枚捨て札にする。
+⁅進攻時＠⁆相手の等級４以下の交戦カードを３枚⁅破壊＠⁆する。(２エリア進攻したら２回発動)
+BP02-049     怪獣  緑  step=1 | rank=3 threat=21000 cp=None inv=1 traits=['CardEnums.CardTrait.KING_GHIDORAH'] | キングギドラ(1991)
+             JP: ⁅出現時＠⁆これの下にカードが３枚以上あるなら、以下を１つ行う。
+・相手の等級５以下の交戦カードを３枚⁅破壊＠⁆する。
+・相手は自分の手札を３枚になるよう捨てる。
+・あなたの山札を上から３枚捨て札にする。
+BP02-058     交戦  緑  step=1 | rank=2 threat=None cp=1000 inv=1 traits=['CardEnums.CardTrait.DORAT'] | ドラット
+             JP: ⁅逆襲＠⁆あなたの捨て札の⁅《キングギドラ》＠⁆を持つ怪獣カードを１枚まで手札に戻す。
+BP02-065     交戦  緑  step=2 | rank=6 threat=None cp=5000 inv=2 traits=['CardEnums.CardTrait.GODZILLA'] | ゴジラ(1991)
+             JP: ⁅覚醒６＠⁆あなたの怪獣カードの下にカードが３枚以上あるなら、これの撃退力＋5000。５枚以上あるなら、さらに＋5000。(あなたの怪獣がエリア６以降にいれば有効)
+BP02-066     交戦  緑  step=2 | rank=7 threat=None cp=8000 inv=2 traits=['CardEnums.CardTrait.KING_GHIDORAH'] | キングギドラ(1964)
+             JP: ⁅覚醒６＠⁆これの撃退力＋3000。(あなたの怪獣がエリア６以降にいれば有効)
+BP02-068     交戦  緑  step=1 | rank=23 threat=None cp=7000 inv=1 traits=['CardEnums.CardTrait.KING_GHIDORAH', 'CardEnums.CardTrait.TWENTY_THIRD_CENTURY'] | メカキングギドラ
+             JP: あなたの捨て札の、等級㉓でない⁅《キングギドラ》＠⁆を持つカード１枚につき、等級を－２して手札から出現できる。(出現後は等級㉓)
+これが相手の怪獣カードと同じ縦列にいるなら、相手は進攻できず、これの撃退力＋3000。
+BP02-071     戦略  緑  step=1 | rank=4 threat=None cp=None inv=1 traits=[] | ゴジラVSキングギドラ
+             JP: 以下を１つ行う。
+・相手の等級４以下の交戦カードを３枚⁅破壊＠⁆する。
+・⁅覚醒６＠⁆相手の等級６以下の交戦カードを２枚⁅破壊＠⁆する。
+・⁅覚醒８＠⁆相手の交戦カードを１枚⁅破壊＠⁆する。
+PR-014       戦略  緑  step=1 | rank=1 threat=None cp=None inv=1 traits=[] | 反重力光線
+             JP: あなたの怪獣カードと同じ縦列にいる相手の交戦カードをすべて⁅破壊＠⁆する。
+Rage-SD05    怒り     step= | NO SIM DATA | 
+             JP: 
+SD05-001     怪獣  緑  step=1 | rank=3 threat=19000 cp=None inv=1 traits=['CardEnums.CardTrait.KING_GHIDORAH'] | キングギドラ(1991)
+             JP: ⁅出現時＠⁆あなたの山札を上から、これがいるエリアの数字と同じ枚数捨て札にする。
+SD05-002     怪獣  緑  step=2 | rank=4 threat=37000 cp=None inv=2 traits=['CardEnums.CardTrait.KING_GHIDORAH'] | キングギドラ(1991)
+             JP: ⁅出現時＠⁆あなたの山札を上から１枚捨て札にし、相手のエリアにいる交戦カードを、等級の合計が捨て札にしたカードの等級以下になるよう望む枚数選び、それらを⁅破壊＠⁆する。
+SD05-003     交戦  緑  step=1 | rank=3 threat=None cp=2000 inv=1 traits=['CardEnums.CardTrait.DORAT'] | ドラット
+             JP: ⁅圧倒＠⁆⁅出現時＠⁆あなたの山札を上から３枚捨て札にする。(あなたの怪獣が相手の怪獣と同じか、より先のエリアにいれば有効)
+SD05-004     交戦  緑  step=1 | rank=5 threat=None cp=3000 inv=1 traits=['CardEnums.CardTrait.GODZILLASAURUS'] | ゴジラザウルス
+             JP: あなたの怪獣カードの下にカードがあるなら、これの撃退力＋3000。
+SD05-005     戦略  白  step=2 | rank=6 threat=None cp=None inv=2 traits=[] | 仕組まれた未来
+             JP: あなたのエリアにいる交戦カードを、等級が低い順に３枚⁅破壊＠⁆する。３枚⁅破壊＠⁆したら、あなたの捨て札から最も等級が高い交戦カードを１枚出現させる。
+
+TOTAL distinct pool cards (all 5 decks, incl 5 rage): 84
+excl rage: 79
