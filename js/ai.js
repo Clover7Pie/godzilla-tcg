@@ -16,20 +16,15 @@
   AIChooser.prototype.choose = async function (req) {
     var game = this.game;
     switch (req.kind) {
-      case "discard-to": {
-        var hand = req.hand.slice().sort(function (a, b) { return (a.grade - b.grade) || ((a.counter_power || a.threat || 0) - (b.counter_power || b.threat || 0)); });
-        return { uid: hand[0].uid };
-      }
-      case "discard-one-battle":
-      case "discard-one-strategy": {
-        if (req.skippable && req.kind === "discard-one-strategy") return { skip: true };
-        var h = req.hand.slice().sort(function (a, b) { return a.grade - b.grade; });
-        return h.length ? { uid: h[0].uid } : { skip: true };
+      case "choose-card": {
+        var direction = req.lowestFirst ? 1 : -1;
+        var hand = req.hand.slice().sort(function (a, b) {
+          return direction * ((a.grade - b.grade) || ((a.counter_power || a.threat || 0) - (b.counter_power || b.threat || 0)));
+        });
+        return hand.length ? { uid: hand[0].uid } : { skip: true };
       }
       case "destroy-targets": {
-        var opts = req.options.slice().sort(function (a, b) {
-          var la = a.label, lb = b.label; return lb.length - la.length;
-        });
+        var opts = req.options.slice().sort(function (a, b) { return b.grade - a.grade; });
         var n = Math.min(req.max || 1, opts.length);
         return { areas: opts.slice(0, n).map(function (o) { return o.area; }) };
       }
@@ -42,8 +37,11 @@
         return { areas: areas };
       }
       case "choose-area": {
-        if (req.options) { // keep-one: keep the highest-grade own card
-          var best = req.options.slice().sort(function (a, b) { return b.label.localeCompare(a.label); })[0];
+        if (req.options) {
+          var best = req.options.slice().sort(function (a, b) {
+            if (req.placement) return a.grade - b.grade || b.area - a.area;
+            return b.grade - a.grade || b.area - a.area;
+          })[0];
           return { area: best.area };
         }
         // destroy area: pick the area whose neighbourhood has most enemy battle cards
@@ -65,10 +63,6 @@
         else if (req.options.some(function (o) { return o.id === "le4x3"; })) id = "le4x3";
         return { id: id };
       }
-      case "evolve": {
-        if (!req.options.length) return { skip: true };
-        return { area: req.options[0].area };
-      }
       case "yes-no": return { yes: true };
       default: return {};
     }
@@ -80,41 +74,41 @@
     while (!game.state.over && game.state.phase === "main" && game.state.current === idx && guard++ < 300) {
       var legal = game.legalActions(p);
       var acted = false;
-      // 1) evolve
-      if (legal.evolves.length) {
-        await game.evolve(p, legal.evolves[0]);
-        acted = true;
-      }
-      // 2) summon a better monster
+      // Summon a better monster.
       if (!acted && legal.monsters.length && !p.monsterPlayed) {
         var cur = game.monsterDef(p);
         var cands = legal.monsters.map(function (u) { return p.hand.filter(function (c) { return c.uid === u; })[0]; })
           .sort(function (a, b) { return (b.def.threat || 0) - (a.def.threat || 0); });
         var best = cands[0];
-        var curTop = topCard(p);
+        var curTop = p.monster.stack[p.monster.stack.length - 1];
         if (best && ((best.def.threat || 0) > (cur.threat || 0) || curTop.burstDiscard || (p.monster.rage < 2 && (best.def.threat || 0) >= (cur.threat || 0)))) {
           await game.playMonster(p, best.uid);
           acted = true;
         }
       }
-      // 3) play battle cards (highest CP first)
+      // Play battle cards with highest counter power first.
       if (!acted && legal.battles.length) {
         var battles = legal.battles.map(function (u) { return p.hand.filter(function (c) { return c.uid === u; })[0]; })
           .sort(function (a, b) { return (b.def.counter_power || 0) - (a.def.counter_power || 0); });
-        var card = battles[0];
-        var area = pickArea(game, p, card);
-        if (area) { await game.playBattle(p, card.uid, area); acted = true; }
+        for (var card of battles) {
+          var area = pickArea(game, p, card);
+          if (area) {
+            await game.playBattle(p, card.uid, area);
+            acted = true;
+            break;
+          }
+        }
       }
-      // 4) play a strategy
+      // Play a strategy.
       if (!acted && legal.strategies.length) {
         var strat = legal.strategies.map(function (u) { return p.hand.filter(function (c) { return c.uid === u; })[0]; })[0];
         var ok = true;
         if (strat.num === "BP01-030" && game.opp(p).monster.area !== 5) ok = false;
         if (strat.num === "SD01-014" && p.monster.rage < 2) ok = false;
-        if (strat.num === "SD02-014" && !legal.evolves.length) ok = false;
+        if (strat.num === "SD02-014" && !game.evolveOptions(p).length) ok = false;
         if (ok) { await game.playStrategy(p, strat.uid); acted = true; }
       }
-      // 5) gain rage with a spare monster
+      // Gain rage with a spare monster.
       if (!acted) {
         var monsters = p.hand.filter(function (c) { return c.def.kind === "怪獣"; });
         var playableMon = monsters.filter(function (c) { return legal.monsters.indexOf(c.uid) >= 0; });
@@ -130,7 +124,7 @@
           acted = true;
         }
       }
-      // 6) advance
+      // Advance.
       if (!acted && legal.canAdvance) {
         var areaNow = p.monster.area;
         var fodder = sortLowFirst(p.hand.filter(function (c) { return c.def.kind !== "怪獣"; }));
@@ -147,11 +141,13 @@
     }
     if (guard >= 300) game.logMsg("AI 回合行動次數達上限，強制結束主要階段。");
   }
-  function topCard(p) { return p.monster.stack[p.monster.stack.length - 1]; }
   function pickArea(game, p, card) {
-    var empty = [];
-    for (var a = 1; a <= 8; a++) if (!p.areas[a]) empty.push(a);
-    if (!empty.length) return null;
+    var areas = game.battleAreas(p);
+    var empty = areas.filter(function (area) { return !p.areas[area]; });
+    if (!empty.length) {
+      var weakest = areas.reduce(function (low, a) { return game.battleCP(p, a) < game.battleCP(p, low) ? a : low; });
+      return card.def.counter_power > game.battleCP(p, weakest) ? weakest : null;
+    }
     var def = card.def;
     var fx = def.effects || [];
     if (fx.indexOf("cp_area8_3000") >= 0 || fx.indexOf("cp_area8_aura") >= 0) {
@@ -164,7 +160,7 @@
         if (col.indexOf(o.monster.area) >= 0) return empty[i];
       }
     }
-    return empty[0];
+    return empty.find(function (area) { return area !== p.monster.area + 1; }) || empty[0];
   }
 
   root.GodzillaAI = { AIChooser: AIChooser, aiTakeTurn: aiTakeTurn, cardValue: cardValue };

@@ -6,11 +6,20 @@
   var CARDS = [], DECKS = [], byId = {}, byNum = {};
   var game = null, myIdx = 0, mode = null; // mode: 'ai' | 'p2p-host' | 'p2p-guest'
   var snap = null, aiChooser = null;
-  var pending = null;
+  var pending = null, finishChoice = null, resolvingGame = null, remoteBusy = false;
   var peer = null, conn = null, roomCode = null, choiceSeq = 0, pendingChoices = {};
   var guestDeckId = null, guestDeckDef = null;
   var logEl = document.getElementById("log");
   var RESTRICTED_1 = { "BP01-077": true }; // 殿堂卡：最多 1 張
+  var KEYWORD_ZH = {
+    "破壊": "破壞", "出現時": "出現時", "怒り": "怒氣",
+    "相手のターン中": "對手回合中", "あなたのターン中": "你的回合中", "進攻時": "進攻時",
+    "覚醒４": "覺醒4", "覚醒６": "覺醒6", "覚醒８": "覺醒8",
+    "逆襲": "逆襲", "進化": "進化", "拠点": "據點", "圧倒": "壓倒",
+    "強襲": "強襲", "強襲Ⅰ": "強襲Ⅰ", "強襲Ⅱ": "強襲Ⅱ", "強襲Ⅲ": "強襲Ⅲ", "強襲Ⅳ": "強襲Ⅳ",
+    "足１": "進攻圖示1", "足２": "進攻圖示2", "共鳴": "共鳴", "君臨": "君臨",
+    "進化５": "進化5", "進化６": "進化6", "進化７": "進化7", "進化８": "進化8"
+  };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -554,7 +563,7 @@
     var q = qtyIn(c, target);
     var chk = canAdd(c, target);
     var canM = c.kind === "怪獣";
-    var kwText = c.keywords.length ? c.keywords.map(function (k) { return LB + esc(k) + RB; }).join(" ") : "—";
+    var kwText = c.keywords.length ? c.keywords.map(function (k) { return LB + esc(KEYWORD_ZH[k] || k) + RB; }).join(" ") : "—";
     $("cardModal").innerHTML =
       "<h2>" + esc(c.name_zh || c.name_jp || "（怒氣卡）") + " <span class='muted'>" + esc(c.name_jp) + " · " + c.number + "</span></h2>" +
       "<div class='carddetail'><div>" + imgTag(v, c.name_zh || c.name_jp) +
@@ -577,9 +586,9 @@
       "<br>關鍵字效果：" + kwText +
       "<br>系列：" + esc(c.expansions.join("、")) + "　稀有度：" + esc(c.rarity) +
       "<br>卡號：" + esc(c.id) + (c.id !== c.number ? "（同卡號異名卡，4 張上限與 " + esc(c.number) + " 共用）" : "") +
-      "</div><h3>效果（繁中翻譯" + (c.text_status === "hand" ? "）" : c.text_status === "glossary" ? "，詞彙輔助翻譯，未校對）" : "）") + "</h3><p>" + esc(c.text_zh || "（無效果）") + "</p>" +
-      "<h3>日文原文</h3><p class='muted'>" + esc(c.text_jp || "—") + "</p>" +
-      "<p class='muted'>" + esc(c.source) + (c.name_status === "partial" ? " 卡名翻譯未完成。" : "") + "</p>" +
+      "</div><h3>效果（繁中翻譯）</h3><p class='card-text'>" + esc(c.text_zh || "（無效果）") + "</p>" +
+      "<h3>日文原文</h3><p class='card-text muted'>" + esc(c.text_jp || "—") + "</p>" +
+      "<p class='muted'>" + esc(c.source) + "</p>" +
       "<div class='row'><button id='btnCloseCard'>關閉</button></div></div></div>";
     $("cardModalBg").classList.add("open");
     $("cardModal").querySelectorAll("[data-v]").forEach(function (b) {
@@ -600,56 +609,95 @@
   }
   function closeCardModal() { $("cardModalBg").classList.remove("open"); }
   $("cardModalBg").addEventListener("click", function (e) { if (e.target === $("cardModalBg")) closeCardModal(); });
-  $("choiceModalBg").addEventListener("click", function (e) { if (e.target === $("choiceModalBg")) $("choiceModalBg").classList.remove("open"); });
+  function dismissChoice() {
+    if (finishChoice) {
+      if ($("choiceModal").querySelector("[data-skip]")) finishChoice({ skip: true });
+      return;
+    }
+    $("choiceModalBg").classList.remove("open");
+  }
+  $("choiceModalBg").addEventListener("click", function (e) {
+    if (e.target === $("choiceModalBg")) dismissChoice();
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
       closeCardModal();
-      $("choiceModalBg").classList.remove("open");
+      dismissChoice();
     }
   });
 
   // ---------- choice modal (engine chooser for humans) ----------
   function humanChoose(req) {
     return new Promise(function (resolve) {
-      var m = $("choiceModal");
-      var title = { "destroy-targets": "選擇破壞目標", "destroy-by-grade": "選擇破壞目標", "discard-to": "捨棄手牌",
-        "discard-one-battle": "捨棄 1 張交戰卡", "discard-one-strategy": "捨棄 1 張戰略卡",
-        "choose-area": "選擇區域", "choose-option": "選擇效果", "evolve": "進化",
-        "yes-no": "是否發動？" }[req.kind] || "請選擇";
-      var html = "<h2>" + esc(title) + "</h2><p>" + esc(req.prompt || "") + "</p><div class='opt-list'>";
-      function optBtn(label, val) {
-        return "<button data-val='" + esc(JSON.stringify(val)) + "'>" + esc(label) + "</button>";
+      var modal = $("choiceModal");
+      var bg = $("choiceModalBg");
+      var title = { "destroy-targets": "選擇破壞目標", "destroy-by-grade": "選擇破壞目標",
+        "choose-card": "選擇卡片", "choose-area": "選擇區域", "choose-option": "選擇效果",
+        "yes-no": "是否發動？" }[req.kind];
+      modal.innerHTML = "<h2>" + esc(title || "請選擇") + "</h2><p>" + esc(req.prompt || "") + "</p><div class='opt-list'></div>";
+      var list = modal.querySelector(".opt-list");
+      function finish(selection) {
+        finishChoice = null;
+        bg.classList.remove("open");
+        resolve(selection);
       }
-      if (req.kind === "destroy-targets") {
-        req.options.forEach(function (o) { html += optBtn(o.label, { areas: [o.area] }); });
-        if ((req.max || 1) > 1) html += optBtn("全選（最多 " + req.max + " 張）", { areas: req.options.slice(0, req.max).map(function (o) { return o.area; }) });
-        html += optBtn("跳過（不破壞）", { areas: [] });
-      } else if (req.kind === "destroy-by-grade") {
-        req.options.forEach(function (o) { html += optBtn(o.label, { areas: [o.area] }); });
-        html += optBtn("跳過", { areas: [] });
-      } else if (req.kind === "discard-to" || req.kind === "discard-one-battle" || req.kind === "discard-one-strategy") {
-        req.hand.forEach(function (c) { html += optBtn(c.name_zh + "（等級 " + c.grade + " · " + c.kind + "）", { uid: c.uid }); });
-        if (req.skippable) html += optBtn("跳過", { skip: true });
-      } else if (req.kind === "choose-area") {
-        if (req.options) req.options.forEach(function (o) { html += optBtn(o.label, { area: o.area }); });
-        else for (var a = 1; a <= 8; a++) html += optBtn("區域 " + a, { area: a });
-      } else if (req.kind === "choose-option") {
-        req.options.forEach(function (o) { html += optBtn(o.label, { id: o.id }); });
-      } else if (req.kind === "evolve") {
-        req.options.forEach(function (o) { html += optBtn(o.label, { area: o.area }); });
-        html += optBtn("跳過", { skip: true });
-      } else if (req.kind === "yes-no") {
-        html += optBtn("是，發動", { yes: true }) + optBtn("否", { yes: false });
+      function button(label, handler) {
+        var el = document.createElement("button");
+        el.type = "button";
+        el.textContent = label;
+        el.addEventListener("click", handler);
+        list.appendChild(el);
+        return el;
       }
-      html += "</div>";
-      m.innerHTML = html;
-      $("choiceModalBg").classList.add("open");
-      m.querySelectorAll("[data-val]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          $("choiceModalBg").classList.remove("open");
-          try { resolve(JSON.parse(b.getAttribute("data-val"))); } catch (e) { resolve({}); }
+      if (req.kind === "destroy-targets" || req.kind === "destroy-by-grade") {
+        var selected = new Set();
+        var budget = req.budget ?? Infinity;
+        var min = req.min ?? 0;
+        var max = req.max ?? req.options.length;
+        var buttons = req.options.map(function (o) {
+          var el = button(o.label, function () {
+            if (selected.has(o)) selected.delete(o);
+            else selected.add(o);
+            update();
+          });
+          return { choice: o, element: el };
         });
-      });
+        var confirmChoice = button("確認", function () {
+          finish({ areas: Array.from(selected, function (o) { return o.area; }) });
+        });
+        function update() {
+          var total = Array.from(selected).reduce(function (sum, o) { return sum + o.grade; }, 0);
+          for (var item of buttons) {
+            var checked = selected.has(item.choice);
+            item.element.setAttribute("aria-pressed", String(checked));
+            item.element.classList.toggle("sel", checked);
+            item.element.disabled = !checked && (selected.size >= max || total + item.choice.grade > budget);
+          }
+          confirmChoice.textContent = Number.isFinite(budget) ?
+            "確認（等級合計 " + total + "／" + budget + "）" :
+            "確認（已選 " + selected.size + "／" + max + "）";
+          confirmChoice.disabled = selected.size < min;
+        }
+        update();
+      } else if (req.kind === "choose-card") {
+        req.hand.forEach(function (c) {
+          button(c.name_zh + "（" + c.num + " · 等級 " + c.grade + "）", function () { finish({ uid: c.uid }); });
+        });
+      } else if (req.kind === "choose-area") {
+        var options = req.options || Array.from({ length: 8 }, function (_, i) { return { area: i + 1, label: "區域 " + (i + 1) }; });
+        options.forEach(function (o) { button(o.label, function () { finish({ area: o.area }); }); });
+      } else if (req.kind === "choose-option") {
+        req.options.forEach(function (o) { button(o.label, function () { finish({ id: o.id }); }); });
+      } else if (req.kind === "yes-no") {
+        button("發動", function () { finish({ yes: true }); });
+        button("略過", function () { finish({ yes: false }); });
+      }
+      if (req.skippable) {
+        button("略過", function () { finish({ skip: true }); }).setAttribute("data-skip", "");
+      }
+      finishChoice = finish;
+      bg.classList.add("open");
+      list.querySelector("button:not([disabled])")?.focus();
     });
   }
 
@@ -672,7 +720,7 @@
     for (var a = 1; a <= 8; a++) {
       var cell = p.areas[a - 1];
       var cls = "area" + (a === 8 && !isMe ? " opp8" : "");
-      if (isMe && pending && pending.kind === "battle") cls += " targetable";
+      if (isMe && pending && pending.kind === "battle" && a !== p.monster.area) cls += " targetable";
       html += "<div class='" + cls + "' data-area='" + a + "'><span class='num'>" + a + "</span>";
       if (cell) {
         html += "<div class='cardmini' data-num='" + cell.top.num + "'>" + imgTag(cell.top.image, cell.top.name_zh) +
@@ -733,18 +781,20 @@
     $("gameTitle").textContent = (mode === "ai" ? "單機對戰 AI" : mode === "p2p-host" ? "P2P 對戰（房主 · 房間 " + roomCode + "）" : "P2P 對戰（加入 · 房間 " + roomCode + "）") +
       " — 你：" + me.name + " vs " + opp.name;
     $("turnBadge").textContent = "第 " + snap.turn + " 回合 · " + (snap.current === myIdx ? "你的回合" : "對手回合");
-    var phaseName = { main: "主要階段", repel: "擊退階段", end: "結束階段" }[snap.phase] || snap.phase;
+    var phaseName = { main: "主要階段", "main-start": "主要階段開始", repel: "擊退階段", end: "結束階段" }[snap.phase] || snap.phase;
     $("phaseBadge").textContent = snap.over ? ("對戰結束：" + (snap.winner === myIdx ? "你獲勝！" : "你落敗") + "（" + snap.winReason + "）") : phaseName;
     renderSide($("oppSide"), opp, false);
     renderSide($("mySide"), me, true);
     renderLog();
-    var myTurn = !snap.over && snap.current === myIdx && snap.phase === "main";
-    ["btnAdvance", "btnRage", "btnEvolve", "btnEndMain"].forEach(function (id) { $(id).disabled = !myTurn; });
+    var busy = mode === "p2p-guest" ? remoteBusy : !!game && game === resolvingGame;
+    var myTurn = !busy && !snap.over && snap.current === myIdx && snap.phase === "main";
+    ["btnAdvance", "btnRage", "btnEndMain"].forEach(function (id) { $(id).disabled = !myTurn; });
+    $("btnSurrender").disabled = busy;
     $("btnSurrender").style.display = snap.over ? "none" : "";
     $("btnRematch").style.display = snap.over ? "" : "none";
     if (!myTurn && !snap.over) {
       if (pending) { pending = null; }
-      hint(snap.current === myIdx ? "處理中…" : "對手回合中，請稍候。");
+      hint(busy || snap.current === myIdx ? "處理中…" : "對手回合中，請稍候。");
     } else if (myTurn) {
       hint("你的主要階段：出牌、進攻或結束階段。");
     }
@@ -752,7 +802,8 @@
 
   // ---------- actions ----------
   function onHandCardClick(uid, kind) {
-    if (!snap || snap.over || snap.current !== myIdx || snap.phase !== "main") return;
+    if (!snap || snap.over || snap.current !== myIdx || snap.phase !== "main" ||
+        (mode === "p2p-guest" ? remoteBusy : game === resolvingGame)) return;
     if (pending && pending.kind === "advance") { doAction({ kind: "advance", uid: uid }); pending = null; render(); return; }
     if (pending && pending.kind === "rage") {
       if (kind !== "怪獸") { hint("請點一張怪獸卡捨棄得怒氣。"); return; }
@@ -761,8 +812,8 @@
     if (kind === "交戰") {
       if (pending && pending.uid === uid) { pending = null; render(); return; }
       pending = { kind: "battle", uid: uid };
-      hint("選擇一個空格區域出這張交戰卡（再點一次取消）。");
       render();
+      hint("選擇自己的怪獸所在區域以外的區域。若已有交戰卡，會破壞原卡。");
     } else if (kind === "戰略") {
       doAction({ kind: "playStrategy", uid: uid });
     } else if (kind === "怪獸") {
@@ -786,60 +837,75 @@
   }
   function doAction(action) {
     if (mode === "p2p-guest") {
-      if (conn && conn.open) conn.send({ type: "action", action: action });
+      if (remoteBusy) return;
+      if (conn && conn.open) {
+        conn.send({ type: "action", action: action });
+        remoteBusy = true;
+        render();
+      }
       else hint("尚未連線到房主。");
       return;
     }
+    if (mode === "p2p-host") { hostApplyAction(action); return; }
     applyLocalAction(action);
   }
-  async function applyLocalAction(action) {
-    if (!game) return;
-    var p = game.state.players[myIdx];
-    try {
-      if (action.kind === "playBattle") await game.playBattle(p, action.uid, action.area);
-      else if (action.kind === "playStrategy") await game.playStrategy(p, action.uid);
-      else if (action.kind === "rage") await game.discardMonsterForRage(p, action.uid);
-      else if (action.kind === "playMonster") await game.playMonster(p, action.uid);
-      else if (action.kind === "advance") await game.doAdvance(p, action.uid);
-      else if (action.kind === "evolve") await game.evolve(p, action.area);
-      else if (action.kind === "endMain") { pending = null; await game.endMainPhase(); afterLocalTurn(); return; }
-      else if (action.kind === "surrender") { game.surrender(myIdx); }
-      else if (action.kind === "rematch") {
-        if (mode === "p2p-host") { hostApplyAction({ kind: "rematch" }); return; }
-        startLocalGame(true); return;
-      }
-    } catch (e) {
-      hint("無法執行：" + e.message);
-    }
-    pending = null;
-    snap = game.snapshotFor(myIdx);
-    render();
-    if (mode === "p2p-host") broadcastState();
-    if (game.state.over) return;
-    if (mode === "ai" && game.state.current !== myIdx && game.state.phase === "main") runAITurn();
+  async function applyAction(activeGame, idx, action) {
+    var p = activeGame.state.players[idx];
+    if (action.kind === "playBattle") await activeGame.playBattle(p, action.uid, action.area);
+    else if (action.kind === "playStrategy") await activeGame.playStrategy(p, action.uid);
+    else if (action.kind === "rage") await activeGame.discardMonsterForRage(p, action.uid);
+    else if (action.kind === "playMonster") await activeGame.playMonster(p, action.uid);
+    else if (action.kind === "advance") await activeGame.doAdvance(p, action.uid);
+    else if (action.kind === "endMain") {
+      if (idx !== activeGame.state.current) throw new Error("不是你的回合");
+      await activeGame.endMainPhase();
+    } else if (action.kind === "surrender") activeGame.surrender(idx);
   }
-  async function afterLocalTurn() {
+  async function applyLocalAction(action) {
+    var activeGame = game;
+    if (!activeGame || resolvingGame === activeGame) return;
+    if (action.kind === "rematch") { startLocalGame(true); return; }
+    resolvingGame = activeGame;
     pending = null;
-    snap = game.snapshotFor(myIdx);
     render();
-    if (mode === "p2p-host") broadcastState();
-    if (game.state.over) return;
-    if (mode === "ai" && game.state.current !== myIdx) {
-      await runAITurn();
+    var error = null;
+    try {
+      await applyAction(activeGame, myIdx, action);
+    } catch (e) {
+      error = e;
+    } finally {
+      if (resolvingGame === activeGame) resolvingGame = null;
     }
+    if (game !== activeGame) return;
+    snap = activeGame.snapshotFor(myIdx);
+    render();
+    if (error) hint("無法執行：" + error.message);
+    else if (!activeGame.state.over && activeGame.state.current !== myIdx) await runAITurn();
   }
   async function runAITurn() {
-    if (!game || game.state.over) return;
-    var idx = game.state.current;
+    var activeGame = game;
+    if (!activeGame || activeGame.state.over || resolvingGame === activeGame) return;
+    var idx = activeGame.state.current;
     if (idx === myIdx) return;
+    resolvingGame = activeGame;
     hint("AI 思考中…");
-    await new Promise(function (r) { setTimeout(r, 350); });
-    await GodzillaAI.aiTakeTurn(game, idx);
-    if (!game.state.over && game.state.phase === "main" && game.state.current === idx) {
-      await game.endMainPhase();
+    var error = null;
+    try {
+      await new Promise(function (r) { setTimeout(r, 350); });
+      if (game !== activeGame) return;
+      await GodzillaAI.aiTakeTurn(activeGame, idx);
+      if (game === activeGame && !activeGame.state.over && activeGame.state.phase === "main" && activeGame.state.current === idx) {
+        await activeGame.endMainPhase();
+      }
+    } catch (e) {
+      error = e;
+    } finally {
+      if (resolvingGame === activeGame) resolvingGame = null;
     }
-    snap = game.snapshotFor(myIdx);
+    if (game !== activeGame) return;
+    snap = activeGame.snapshotFor(myIdx);
     render();
+    if (error) hint("無法完成 AI 回合：" + error.message);
   }
   $("btnAdvance").addEventListener("click", function () {
     if (pending && pending.kind === "advance") { pending = null; render(); return; }
@@ -853,49 +919,13 @@
     hint("點一張手牌怪獸卡捨棄，怒氣 +1。再點一次取消。");
     render();
   });
-  $("btnEvolve").addEventListener("click", function () {
-    if (mode === "p2p-guest") {
-      var areas = [];
-      var me = snap.players[myIdx];
-      for (var a = 1; a <= 8; a++) { var cell = me.areas[a - 1]; if (cell) areas.push(a); }
-      if (!areas.length) { hint("場上沒有交戰卡可進化。"); return; }
-      var m0 = $("choiceModal");
-      m0.innerHTML = "<h2>進化</h2><p>選擇要進化的區域（房主會驗證是否可進化）：</p><div class='opt-list'>" +
-        areas.map(function (ar) { return "<button data-area='" + ar + "'>區域 " + ar + "</button>"; }).join("") +
-        "<button data-area=''>取消</button></div>";
-      $("choiceModalBg").classList.add("open");
-      m0.querySelectorAll("[data-area]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          $("choiceModalBg").classList.remove("open");
-          var ar = b.getAttribute("data-area");
-          if (ar !== "") doAction({ kind: "evolve", area: parseInt(ar, 10) });
-        });
-      });
-      return;
-    }
-    if (!game) return;
-    var p = game.state.players[myIdx];
-    var opts = game.evolveOptions(p);
-    if (!opts.length) { hint("目前沒有可進化的交戰卡。"); return; }
-    var m = $("choiceModal");
-    m.innerHTML = "<h2>進化</h2><p>選擇要進化的交戰卡：</p><div class='opt-list'>" +
-      opts.map(function (o) { return "<button data-area='" + o.area + "'>區域 " + o.area + "「" + esc(o.base.name_zh) + "」→「" + esc(o.card.def.name_zh) + "」</button>"; }).join("") +
-      "<button data-area=''>取消</button></div>";
-    $("choiceModalBg").classList.add("open");
-    m.querySelectorAll("[data-area]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        $("choiceModalBg").classList.remove("open");
-        var a = b.getAttribute("data-area");
-        if (a !== "") doAction({ kind: "evolve", area: parseInt(a, 10) });
-      });
-    });
-  });
   $("btnEndMain").addEventListener("click", function () { doAction({ kind: "endMain" }); });
   $("btnSurrender").addEventListener("click", function () {
     if (confirm("確定投降嗎？")) doAction({ kind: "surrender" });
   });
   $("btnRematch").addEventListener("click", function () { doAction({ kind: "rematch" }); });
   $("btnQuitGame").addEventListener("click", function () {
+    if (finishChoice) finishChoice({});
     if (peer) { try { peer.destroy(); } catch (e) {} peer = null; conn = null; }
     game = null; mode = null; snap = null;
     showScreen("cards");
@@ -917,10 +947,16 @@
     var ids = DECKS.map(function (d) { return d.id; });
     var aiDeckId = ids[Math.floor(Math.random() * ids.length)];
     game = new GodzillaEngine.Game(CARDS, { decks: runtimeDecks() });
+    var activeGame = game;
     aiChooser = new GodzillaAI.AIChooser(game, 1);
     game.chooser = {
       choose: async function (req) {
-        if (req.player === 0) return await humanChoose(req);
+        if (game !== activeGame) return {};
+        if (req.player === 0) {
+          snap = activeGame.snapshotFor(0);
+          render();
+          return await humanChoose(req);
+        }
         return await aiChooser.choose(req);
       },
     };
@@ -941,63 +977,69 @@
 
   // ---------- P2P (PeerJS, host-authoritative) ----------
   function broadcastState() {
-    if (conn && conn.open && game) conn.send({ type: "state", snap: game.snapshotFor(1) });
+    if (conn && conn.open && game) conn.send({ type: "state", snap: game.snapshotFor(1), busy: game === resolvingGame });
   }
-  function hostChooser() {
+  function hostChooser(activeGame) {
     return {
       choose: async function (req) {
+        if (game !== activeGame) return {};
+        snap = activeGame.snapshotFor(0);
+        render();
+        broadcastState();
         if (req.player === 0) return await humanChoose(req);
+        var ai = new GodzillaAI.AIChooser(activeGame, req.player);
+        if (!conn || !conn.open) return await ai.choose(req);
         var id = ++choiceSeq;
         return await new Promise(function (resolve) {
-          var done = false;
-          pendingChoices[id] = function (sel) { if (!done) { done = true; resolve(sel); } };
-          if (conn && conn.open) conn.send({ type: "choice", id: id, req: req });
-          setTimeout(function () {
-            if (!done) {
-              done = true; delete pendingChoices[id];
-              game.logMsg("對手選擇逾時，改以 AI 選擇。");
-              new GodzillaAI.AIChooser(game, 1).choose(req).then(resolve);
-            }
+          var timer = setTimeout(function () {
+            delete pendingChoices[id];
+            activeGame.logMsg("對手選擇逾時，改以 AI 選擇。");
+            resolve(ai.choose(req));
           }, 120000);
+          pendingChoices[id] = function (sel) { clearTimeout(timer); resolve(sel); };
+          conn.send({ type: "choice", id: id, req: req });
         });
       },
     };
   }
-  function startHostGame(gDeckId) {
+  function startHostGame(gDeckId, first = 0) {
     game = new GodzillaEngine.Game(CARDS, { decks: runtimeDecks() });
-    game.chooser = hostChooser();
+    game.chooser = hostChooser(game);
     myIdx = 0; mode = "p2p-host";
-    game.start("CUSTOM", gDeckId, 0);
+    game.start("CUSTOM", gDeckId, first);
     snap = game.snapshotFor(0);
     showScreen("game");
     render();
     broadcastState();
   }
   async function hostApplyAction(action) {
-    if (!game) return;
-    var actorIdx = action.fromGuest ? 1 : 0;
-    var p = game.state.players[actorIdx];
-    try {
-      if (action.kind === "playBattle") await game.playBattle(p, action.uid, action.area);
-      else if (action.kind === "playStrategy") await game.playStrategy(p, action.uid);
-      else if (action.kind === "rage") await game.discardMonsterForRage(p, action.uid);
-      else if (action.kind === "playMonster") await game.playMonster(p, action.uid);
-      else if (action.kind === "advance") await game.doAdvance(p, action.uid);
-      else if (action.kind === "evolve") await game.evolve(p, action.area);
-      else if (action.kind === "endMain") { await game.endMainPhase(); }
-      else if (action.kind === "surrender") { game.surrender(actorIdx); }
-      else if (action.kind === "rematch") {
-        game = new GodzillaEngine.Game(CARDS, { decks: runtimeDecks() });
-        game.chooser = hostChooser();
-        game.start("CUSTOM", guestDeckId || "SD01", 1);
-      }
-    } catch (e) {
-      if (action.fromGuest && conn && conn.open) conn.send({ type: "error", message: e.message });
-      else hint("無法執行：" + e.message);
+    var activeGame = game;
+    if (!activeGame || resolvingGame === activeGame) return;
+    if (action.kind === "rematch") {
+      if (activeGame.state.over) startHostGame(guestDeckId || "SD01", 1);
+      else broadcastState();
+      return;
     }
-    snap = game.snapshotFor(0);
+    var actorIdx = action.fromGuest ? 1 : 0;
+    resolvingGame = activeGame;
+    pending = null;
+    render();
+    var error = null;
+    try {
+      await applyAction(activeGame, actorIdx, action);
+    } catch (e) {
+      error = e;
+    } finally {
+      if (resolvingGame === activeGame) resolvingGame = null;
+    }
+    if (game !== activeGame) return;
+    snap = activeGame.snapshotFor(0);
     render();
     broadcastState();
+    if (error) {
+      if (action.fromGuest && conn && conn.open) conn.send({ type: "error", message: error.message });
+      else hint("無法執行：" + error.message);
+    }
   }
   function setupHostConn(c) {
     conn = c;
@@ -1013,9 +1055,8 @@
         }
         $("hostStatus").textContent = "對手已加入（使用 " + (guestDeckDef ? guestDeckDef.name_zh : guestDeckId) + "）！對戰開始。";
         startHostGame(guestDeckId);
-      } else if (msg.type === "action") {
-        msg.action.fromGuest = true;
-        hostApplyAction(msg.action);
+      } else if (msg.type === "action" && msg.action) {
+        hostApplyAction({ ...msg.action, fromGuest: true });
       } else if (msg.type === "choice-answer") {
         var fn = pendingChoices[msg.id];
         if (fn) { delete pendingChoices[msg.id]; fn(msg.sel); }
@@ -1074,14 +1115,25 @@
       });
       conn.on("data", function (msg) {
         if (!msg) return;
-        if (msg.type === "state") { snap = msg.snap; showScreen("game"); render(); }
+        if (msg.type === "state") {
+          snap = msg.snap;
+          remoteBusy = !!msg.busy;
+          if (!remoteBusy && finishChoice) finishChoice({});
+          showScreen("game");
+          render();
+        }
         else if (msg.type === "choice") {
+          if (finishChoice) finishChoice({});
           humanChoose(msg.req).then(function (sel) {
             if (conn && conn.open) conn.send({ type: "choice-answer", id: msg.id, sel: sel });
           });
         } else if (msg.type === "error") { hint("房主回覆：" + msg.message); }
       });
-      conn.on("close", function () { hint("與房主的連線已中斷。"); });
+      conn.on("close", function () {
+        if (finishChoice) finishChoice({});
+        remoteBusy = false;
+        hint("與房主的連線已中斷。");
+      });
       conn.on("error", function (e) { $("joinStatus").textContent = "連線錯誤：" + (e && e.message ? e.message : e); });
     });
     peer.on("error", function (e) { $("joinStatus").textContent = "連線失敗（房間碼錯誤或房主未開房）：" + (e && e.type ? e.type : e); });
@@ -1097,16 +1149,16 @@
       c.keywords.forEach(function (k) { kws[k] = true; });
       c.expansions.forEach(function (e) { exps[e] = true; });
     });
-    function fill(id, items) {
+    function fill(id, items, labels) {
       var sel = $(id);
       items.sort().forEach(function (v) {
         var o = document.createElement("option");
-        o.value = v; o.textContent = v;
+        o.value = v; o.textContent = (labels && labels[v]) || v;
         sel.appendChild(o);
       });
     }
     fill("fTrait", Object.keys(traits));
-    fill("fKeyword", Object.keys(kws));
+    fill("fKeyword", Object.keys(kws), KEYWORD_ZH);
     fill("fExpansion", Object.keys(exps));
   }
   function initDeck() {

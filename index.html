@@ -101,8 +101,10 @@
   .modal h2 { margin-top:0; }
   .modal .carddetail { display:grid; grid-template-columns:260px 1fr; gap:16px; }
   .modal .carddetail img { width:100%; border-radius:8px; }
+  .modal .card-text { white-space:pre-line; }
   .opt-list { display:flex; flex-direction:column; gap:8px; margin:12px 0; }
   .opt-list button { text-align:left; padding:12px; }
+  .opt-list button[aria-pressed="true"] { background:var(--gold); border-color:var(--gold); color:#201400; }
   .kv { font-size:14px; line-height:1.9; }
   .kv b { color:var(--gold); }
   #hoverPreview { position:fixed; z-index:90; display:none; pointer-events:none; background:var(--panel); border:1px solid var(--gold); border-radius:10px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.6); }
@@ -205,7 +207,6 @@
         <div class="actionbar" id="actionBar">
           <button id="btnAdvance">進攻（捨 1 張手牌）</button>
           <button id="btnRage">捨怪獸卡得怒氣</button>
-          <button id="btnEvolve">進化</button>
           <button id="btnEndMain" class="primary">結束主要階段 → 擊退／結束</button>
         </div>
         <div id="hint" class="muted">點選手牌的卡出牌；出交戰卡後再點一個空格區域。點場上的卡查看詳情。</div>
@@ -225,7 +226,7 @@
       <p><b>回合流程：</b>開始階段（抽牌＝對手怪獸等級張；捨棄上回合戰略卡；自身怒氣歸 0）→ 主要階段 → 擊退階段（你的交戰卡擊退力合計 ≥ 對手怪獸威脅度時擊退）→ 結束階段（怪獸在區域 ≤7 時前進 1 格；手牌補至 5 張）。</p>
       <p><b>組牌規則（1.07 第 6.1 節）：</b>主牌組正好 50 張；怪獸牌組正好 4 張，等級 I、II、III、IV 各 1 張；同卡號（+ 號忽略）合計最多 4 張；主牌組進攻圖示 2 的卡最多 10 張；牌組顏色必須與等級 I 怪獸相同或是白色；怒氣卡不能放入牌組；氧氣破壞者（BP01-077）為殿堂卡，最多 1 張。</p>
       <p><b>等級：</b>怪獸卡的等級是 I～IV（1～4）；交戰卡和戰略卡的等級可以更高，最高到 8，還有等級 23 的機械王者基多拉；沒有等級的卡只有怒氣卡，怒氣卡不放入牌組。</p>
-      <p><b>Phase 2 範圍：</b>卡表為全部 564 組（1272 張異圖）。79 張起始牌組卡的效果已自動執行（手動繁中翻譯）；其餘卡片的效果目前只顯示文字，引擎尚未自動執行，翻譯為詞彙輔助翻譯、未經人工校對，日文原文並列供對照。卡片數值來自非官方模擬器 Godzilla Sim，僅抽驗過 8 張卡圖。</p>
+      <p>卡表收錄 564 組卡片及 1,272 個版本，提供繁中卡名及效果，並顯示日文原文。對戰引擎支援多數起始牌組效果。其他效果可在卡片詳情查閱。</p>
     </div>
     <div class="row"><button data-nav="cards">回到卡表</button></div>
   </section>

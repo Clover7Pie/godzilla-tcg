@@ -121,3 +121,19 @@
 
 - 8b5b2592 Phase 2: deck-builder card-list landing page (564 groups)
 - d92a10ff Phase 2.1: bigger hover preview, grade bar chart (1-8,23), deck-row hover, rename 費用 to 等級, fixed two-row search
+
+## 全卡表繁中校訂（2026-12-11）
+
+- 核對 564 組現行卡表與 79 組起始牌組資料。現行卡表有 497 組具卡名、483 組具日文效果。更新 68 組卡名及 483 組效果，統一特徵譯名及介面的關鍵字標籤。比對確認卡號、原文、數值、圖檔與卡片效果識別碼皆一致。
+- 卡效以專案收錄的日文、官方綜合規則、問答與勘誤為依據。BP05-048 的本地日文卡名仍為「？」。異圖切換沿用每組共用的譯文。[官方卡表](https://godzilla-cardgame.com/cardlist/) · [規則與問答](https://godzilla-cardgame.com/rules/) · [官方勘誤](https://godzilla-cardgame.com/errata/)
+- 專名採可查證的臺灣用語，例如戴斯特洛伊亞、噴射傑格、西薩王、《哥吉拉：最後戰役》和《哥吉拉·極限之乘：巨獸爭鋒》。[萬代商品](https://tamashiiweb.com/item/15524/?wovn=zh-CHT) · [Netflix 臺灣](https://www.netflix.com/tw/title/80234811) · [國影中心](https://www.tfai.org.tw/zh/program/movieDetail/2c9580828ab07611018b4b7474c200b9) · [臺灣上映資料](https://app2.atmovies.com.tw/film/fgjp70399102/) · [臺灣上映場館](https://i-ride.com.tw/tw/film/32-godzilla-the-ride-great-clash)
+- 兩個資料產生器共用 `data/card_translations.json`。以現有資料重建 1,272 筆輸入測試，兩份卡表的譯文與特徵均可重現。原始匯出檔未收錄於專案。
+- DOM 模擬確認卡表載入、繁中關鍵字篩選與雙語卡片詳情。無頭 Chrome 在本機啟動失敗。自訂牌組 AI 對戰 30 局通過，起始牌組固定亂數比較 360 局與修改前結果一致，其中 3 局在兩個版本均超過 200 回合。
+- BP02-045 與 BP02-046 的校訂卡文與現有引擎判定有差異，分別涉及對手怪獸等級乘數與同名卡判定。
+
+## 五副起始牌組卡效校正（2026-12-11）
+
+- 依綜合規則 1.07 處理前進、踩踏、擊退、重洗、強襲與主要階段開始時的進化。兩格進攻走完才結算觸發效果。BP01-077 只使符合條件的怪獸按擊退路線移動。[官方進攻問答](https://godzilla-cardgame.com/question/searchresults/?keyword=%E9%80%B2%E6%94%BB%E5%8B%9D%E5%88%A9&keyword_type%5B%5D=all) · [氧氣破壞者 Q217、Q218](https://godzilla-cardgame.com/cardlist/detail/?id=204)
+- 補上 SD01-012 的移動與 BP01-059 被對手棄置後出現。BP02-045 依對手等級加威脅度，BP02-046 依卡名疊牌與加威脅度。共用效果標記來源與兩份卡表的 79 組資料逐筆一致。
+- `node --test test/card-effects.test.js` 的 20 個固定盤面全數通過。以固定種子 46 執行起始牌組 100 局與自訂牌組 50 局，全數結束並通過卡片守恆檢查。
+- 無頭 Chrome 驗證了強制多選、非連續目標、覆蓋出牌、自動進化、抓牌及棄牌後恢復主要階段。以模擬 PeerJS 連線驗證房主發出遠端選擇、套用回傳目標與回合權限。雙裝置 WebRTC 實測仍待進行。
