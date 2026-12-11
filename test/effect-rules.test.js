@@ -1,0 +1,176 @@
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const { Game } = require("../js/engine");
+
+function fixture(effectRules) {
+  const main = Array.from({ length: 13 }, (_, i) => ({
+    id: `TEST-${i}`, number: `TEST-${i}`, name_zh: `測試卡 ${i}`, kind: "交戦",
+    color: "白", traits: [], grade: 1, counter_power: 0, advance_icon: i === 12 ? 2 : 1,
+  }));
+  Object.assign(main[10], { kind: "怪獣", traits: ["測試"], threat: 10000 });
+  Object.assign(main[11], { kind: "戦略" });
+  const monsters = Array.from({ length: 4 }, (_, i) => ({
+    id: `TEST-M${i}`, number: `TEST-M${i}`, name_zh: `測試怪獸 ${i}`, kind: "怪獣",
+    color: "白", traits: ["測試"], grade: i + 1, threat: 10000, advance_icon: 1,
+  }));
+  const deck = {
+    id: "TEST", name_zh: "測試牌組",
+    main_deck: Object.fromEntries(main.map((card, i) => [card.id, i === 12 ? 2 : 4])),
+    monster_deck: Object.fromEntries(monsters.map(card => [card.id, 1])),
+  };
+  return new Game([...main, ...monsters], { decks: [deck] }, { effectRules });
+}
+
+function putInHand(player, id) {
+  const held = player.hand.find(card => card.num === id);
+  if (held) return held;
+  const index = player.deck.findIndex(card => card.num === id);
+  assert.notEqual(index, -1);
+  const [card] = player.deck.splice(index, 1);
+  player.hand.push(card);
+  return card;
+}
+
+test("appearance effects check the event and use the existing card chooser before moving a card", async () => {
+  const game = fixture({
+    "TEST-0": [{
+      trigger: "battle-appeared",
+      when: ({ event }) => event.area === 3,
+      choose: ({ game, owner, card }) => game.chooseCard(owner,
+        owner.hand.filter(candidate => candidate.num === "TEST-1"), `為${card.def.name_zh}選擇一張牌`, true),
+      resolve: ({ game, owner }, selected) => game.takeCard(owner.hand, owner.discard, selected),
+    }],
+  });
+  const [owner] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  const target = putInHand(owner, "TEST-1");
+  const requests = [];
+  game.chooser = { choose: request => {
+    requests.push(request);
+    return { uid: target.uid };
+  } };
+
+  await game.playBattle(owner, putInHand(owner, "TEST-0").uid, 2);
+  assert.equal(requests.length, 0);
+  await game.playBattle(owner, putInHand(owner, "TEST-0").uid, 3);
+  assert.equal(requests.length, 1);
+  const [request] = requests;
+  assert.equal(request.kind, "choose-card");
+  assert.equal(request.player, owner.idx);
+  assert.ok(request.hand.every(card => card.num === "TEST-1"));
+  assert.ok(!owner.hand.includes(target));
+  assert.ok(owner.discard.includes(target));
+});
+
+test("phase effects from both seats settle in turn-player order and use existing game actions", async () => {
+  const trace = [];
+  const game = fixture({
+    "TEST-M0": [
+      { trigger: "main-start", when: ({ owner, event }) => owner === event.player,
+        resolve: ({ owner }) => trace.push(["main", owner.idx]) },
+      { trigger: "repel-start", resolve: ({ game, owner }) => {
+        trace.push(["repel", owner.idx]);
+        game.gainRage(owner, 1);
+      } },
+      { trigger: "end-start", when: ({ owner, event }) => owner === event.player,
+        resolve: ({ game, owner }) => {
+          trace.push(["end", owner.monster.area]);
+          game.drawCards(owner, 1);
+        } },
+    ],
+  });
+  const [opponent, first] = game.start("TEST", "TEST", 1).players;
+  await game.openingTurn;
+  const before = first.hand.length;
+  await game.endMainPhase();
+  assert.deepEqual(trace, [["main", 1], ["repel", 1], ["repel", 0], ["end", 1], ["main", 0]]);
+  assert.equal(first.hand.length, before + 1);
+  assert.equal(first.monster.rage, 1);
+  assert.equal(opponent.monster.rage, 0);
+});
+
+test("placement effects see the strategy slot and the new monster already on the board", async () => {
+  const seen = [];
+  const game = fixture({
+    "TEST-10": [{ trigger: "monster-appeared",
+      resolve: ({ owner, card, event }) => seen.push([owner.monster.stack.at(-1) === card, event.area]) }],
+    "TEST-11": [{ trigger: "strategy-placed",
+      resolve: ({ owner, card, event }) => seen.push([owner.strategies[event.slot].card === card, event.slot]) }],
+  });
+  const [owner] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  await game.playStrategy(owner, putInHand(owner, "TEST-11").uid);
+  await game.playMonster(owner, putInHand(owner, "TEST-10").uid);
+  assert.deepEqual(seen, [[true, 0], [true, 1]]);
+});
+
+test("destruction and movement effects share the queue and settle after a multi-step action", async () => {
+  const trace = [];
+  const game = fixture({
+    "TEST-0": [{ trigger: "battle-destroyed", label: "離場效果",
+      resolve: ({ owner, card, event }) => trace.push([event.cause, event.area, owner.discard.includes(card)]) }],
+    "TEST-M0": [{ trigger: "monster-advanced", label: "移動效果",
+      resolve: ({ owner, event }) => trace.push([event.from, event.to, owner.monster.area]) }],
+  });
+  const [owner] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  await game.playBattle(owner, putInHand(owner, "TEST-0").uid, 2);
+  assert.equal(await game.doAdvance(owner, putInHand(owner, "TEST-12").uid), true);
+  assert.deepEqual(trace, [["crush", 2, true], [1, 2, 3], [2, 3, 3]]);
+});
+
+test("skipped and late choices do not apply state changes", { timeout: 1000 }, async () => {
+  const game = fixture({
+    "TEST-0": [{ trigger: "battle-appeared",
+      choose: ({ game, owner }) => game.chooseCard(owner, owner.hand, "選擇一張測試手牌", true),
+      resolve: ({ game, owner }, selected) => game.takeCard(owner.hand, owner.discard, selected) }],
+  });
+  const [owner] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  const target = putInHand(owner, "TEST-1");
+  game.chooser = { choose: () => ({ skip: true }) };
+  await game.playBattle(owner, putInHand(owner, "TEST-0").uid, 2);
+  assert.deepEqual(owner.discard, []);
+
+  let answer;
+  const choiceOpened = new Promise(opened => {
+    game.chooser = { choose: request => new Promise(resolve => { answer = resolve; opened(request); }) };
+  });
+  const playing = game.playBattle(owner, putInHand(owner, "TEST-0").uid, 3);
+  assert.equal((await choiceOpened).kind, "choose-card");
+  game.surrender(owner.idx);
+  answer({ uid: target.uid });
+  await playing;
+  assert.ok(owner.hand.includes(target));
+  assert.deepEqual(owner.discard, []);
+});
+
+test("an earlier ability can invalidate a later ability without prompting for an unusable choice", async () => {
+  const game = fixture({
+    "TEST-0": [
+      { trigger: "battle-appeared", label: "移除來源",
+        resolve: ({ game, owner, event }) => game.destroyBattle(owner, event.area) },
+      { trigger: "battle-appeared", label: "來源在場才生效",
+        canResolve: ({ owner, card, event }) => owner.areas[event.area]?.at(-1) === card,
+        choose: ({ game, owner }) => game.chooseCard(owner, owner.hand, "選擇一張測試手牌"),
+        resolve: ({ game, owner }, selected) => game.takeCard(owner.hand, owner.discard, selected) },
+    ],
+  });
+  const [owner] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  const kinds = [];
+  game.chooser = { choose: request => {
+    kinds.push(request.kind);
+    return request.options?.find(option => option.label === "移除來源");
+  } };
+  const source = putInHand(owner, "TEST-0");
+  await game.playBattle(owner, source.uid, 3);
+  assert.deepEqual(kinds, ["choose-option"]);
+  assert.deepEqual(owner.discard, [source]);
+});
+
+test("invalid effect registration is rejected before opening the game", () => {
+  assert.throws(() => fixture({ "TEST-0": [{ trigger: "unknown", resolve() {} }] }), /TEST-0/);
+  assert.throws(() => fixture({ "TEST-0": [{ trigger: "main-start", choose: "invalid", resolve() {} }] }), /TEST-0/);
+  assert.throws(() => fixture({ MISSING: [{ trigger: "main-start", resolve() {} }] }), /MISSING/);
+});

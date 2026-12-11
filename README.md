@@ -58,7 +58,24 @@ GitHub Pages：https://clover7pie.github.io/godzilla-tcg/ （啟用後）
 ```sh
 python3 -m http.server 8000   # 開啟 http://localhost:8000/
 node test/simulate.js 30       # AI 對 AI 無頭測試（30 局）
-node --test test/card-effects.test.js test/expansion-effects.test.js  # 固定盤面回歸測試
+node --test "test/*.test.js"   # 固定盤面與共用效果回歸測試
 ```
 
 網頁讀取 `data/cards.json` 和 `data/decks.json`。`data/phase1_cards.json` 提供起始牌組測試資料，`data/card_translations.json` 是兩份卡表共用的譯文來源，`data/expansion_effects.json` 記錄對戰引擎已支援的額外卡效。取得同版本的日文官網匯出 JSON 後，依序執行 `python scripts/build_phase1_data.py <匯出檔>` 與 `python scripts/build_phase2_data.py <匯出檔>` 即可重建。
+
+### 共用效果註冊
+
+`new Game(cards, decks, { effectRules })` 接受以卡片 ID 為鍵的 JavaScript 效果清單。每條規則提供 `trigger` 和 `resolve(context, selection)`，可加上 `label`、`when(context)`、`canResolve(context)`、`choose(context)`。`context` 提供 `game`、`owner`、`card` 和 `event`。效果由應用程式註冊，卡表 JSON 繼續提供顯示資料。
+
+`when` 在觸發時檢查，`canResolve` 在結算前檢查，玩家回答後會再檢查一次。`choose` 可沿用 `game.chooseCard` 或 `game.chooseArea`，回傳 `null` 或 `undefined` 便略過結算。效果可用 `drawCards`、`takeCard`、`gainRage` 等既有方法修改盤面。多個效果共用對戰的結算順序，`label` 會顯示在排序選項中。
+
+| `trigger` | `event` 提供的資料 |
+| --- | --- |
+| `battle-appeared` | `area`、`evolved` |
+| `monster-appeared` | `area`，適用於對戰中的怪獸登場 |
+| `strategy-placed` | `slot`，從 0 開始 |
+| `battle-destroyed` | `area`、`source`、`cause`，於破壞成功時觸發 |
+| `monster-advanced` | `from`、`to`、`source`、`invasionCost`、`crushed`，每次成功前進一格各觸發一次 |
+| `main-start`、`repel-start`、`end-start` | `player` 為回合玩家。雙方場上頂層卡片皆可註冊 |
+
+可執行的範例見 `test/effect-rules.test.js`。

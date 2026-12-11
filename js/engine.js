@@ -42,6 +42,10 @@
         (hasFx(incoming, "over_monster_x") && hasTrait(existing, "怪獸X")));
   }
   var AREAS = [1, 2, 3, 4, 5, 6, 7, 8];
+  var EFFECT_TRIGGERS = new Set([
+    "battle-appeared", "monster-appeared", "strategy-placed", "battle-destroyed", "monster-advanced",
+    "main-start", "repel-start", "end-start",
+  ]);
   var VS_DESTOROYAH = "ゴジラVSデストロイア";
   var GODZILLA_2023 = "ゴジラ(2023)";
   var EVOLUTIONS = {
@@ -75,6 +79,16 @@
     this.rageArtPool = Array.from(rageImages.values());
     this.decks = decks; // {decks:[...]}
     this.opts = opts || {};
+    var definitions = this.opts.effectRules ?? {};
+    if (typeof definitions !== "object" || Array.isArray(definitions)) throw new TypeError("Invalid effect rules");
+    this.effectRules = new Map(Object.entries(definitions));
+    for (var [id, effects] of this.effectRules) {
+      if (!Object.hasOwn(this.cards, id) || !Array.isArray(effects) || Array.from(effects).some(effect =>
+        !EFFECT_TRIGGERS.has(effect?.trigger) || typeof effect.resolve !== "function" ||
+        [effect.when, effect.canResolve, effect.choose].some(handler => handler !== undefined && typeof handler !== "function"))) {
+        throw new TypeError("Invalid effect rules for " + id);
+      }
+    }
     this.logEntries = [];
     this.abilities = [];
     this.resolving = false;
@@ -233,8 +247,9 @@
         }
       });
     }
+    this.queueFieldEffects("main-start", p);
     if (!this.abilities.length) { s.phase = "main"; return; }
-    return this.resolveAbilities().then(function () { s.phase = "main"; });
+    return this.resolveAbilities().then(function () { if (!s.over) s.phase = "main"; });
   };
 
   // ---- stats ----
@@ -449,6 +464,33 @@
     this.abilities.push({ player: p.idx, label: label, resolve: resolve });
   };
 
+  Game.prototype.queueCardEffects = function (trigger, owner, card, event) {
+    var effects = this.effectRules.get(card.num);
+    if (!effects || this.state.over) return;
+    var state = this.state;
+    var context = { game: this, owner: owner, card: card, event: event };
+    for (let effect of effects) {
+      if (effect.trigger !== trigger || (effect.when && !effect.when(context))) continue;
+      this.queueAbility(owner, effect.label || card.def.name_zh || card.num, async () => {
+        if (this.state !== state || state.over || (effect.canResolve && !effect.canResolve(context))) return;
+        if (!effect.choose) return effect.resolve(context);
+        var selection = await effect.choose(context);
+        if (selection == null || this.state !== state || state.over ||
+            (effect.canResolve && !effect.canResolve(context))) return;
+        return effect.resolve(context, selection);
+      });
+    }
+  };
+
+  Game.prototype.queueFieldEffects = function (trigger, player) {
+    if (!this.effectRules.size) return;
+    var event = { player: player };
+    for (let owner of this.state.players) {
+      var sources = [top(owner.monster.stack), ...battleCards(owner), ...owner.strategies.filter(Boolean).map(slot => slot.card)];
+      for (let card of sources) this.queueCardEffects(trigger, owner, card, event);
+    }
+  };
+
   Game.prototype.resolveAbilities = async function () {
     this.resolving = true;
     try {
@@ -637,6 +679,7 @@
         if (rodan) this.takeCard(owner.discard, owner.hand, rodan);
       });
     }
+    this.queueCardEffects("battle-destroyed", owner, topCard, { area: area, source: source, cause: cause });
     return true;
   };
 
@@ -712,6 +755,9 @@
             () => this.onMonsterAdvanced(p, def, invasionCost, reached));
         }
       }
+      this.queueCardEffects("monster-advanced", p, top(p.monster.stack), {
+        from: area, to: reached, source: source, invasionCost: invasionCost, crushed: crushed,
+      });
     }
     return moved;
   };
@@ -1034,6 +1080,7 @@
     })) {
       this.queueAbility(p, "「" + card.def.name_zh + "」【出現時】", () => this.onBattleAppear(p, card, evolved));
     }
+    this.queueCardEffects("battle-appeared", p, card, { area: this.battleAreaOf(p, card), evolved: evolved });
   };
 
   Game.prototype.onBattleAppear = async function (p, card, evolved) {
@@ -1100,6 +1147,7 @@
     if (card.def.effects?.some(function (tag) { return tag.startsWith("appear_"); })) {
       this.queueAbility(p, "「" + card.def.name_zh + "」【出現時】", () => this.onMonsterAppear(p, card));
     }
+    this.queueCardEffects("monster-appeared", p, card, { area: p.monster.area });
     if (this.state.current !== p.idx) return;
     for (let area of AREAS) {
       let battle = p.areas[area] && top(p.areas[area]);
@@ -1290,6 +1338,7 @@
     if ((card.def.effects || []).some(function (fx) {
       return fx.startsWith("strat_") && !fx.startsWith("strat_repel_bonus_") && fx !== "strat_rage_trigger_destroy_le6";
     })) this.queueAbility(p, "發動「" + card.def.name_zh + "」", () => this.resolveStrategy(p, card));
+    this.queueCardEffects("strategy-placed", p, card, { slot: slot });
   };
 
   Game.prototype.destroyAdjacent = async function (p, o, maxGrade, allowed = AREAS) {
@@ -1622,6 +1671,7 @@
         });
       }
     }
+    this.queueFieldEffects("repel-start", p);
     await this.resolveAbilities();
     if (s.over) return;
     var total = this.repelTotal(p);
@@ -1689,6 +1739,7 @@
         });
       });
     }
+    this.queueFieldEffects("end-start", p);
     await this.resolveAbilities();
     if (s.over) return;
     if (p.monster.area <= 7) {
