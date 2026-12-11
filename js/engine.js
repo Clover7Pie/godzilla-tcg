@@ -42,10 +42,6 @@
         (hasFx(incoming, "over_monster_x") && hasTrait(existing, "怪獸X")));
   }
   var AREAS = [1, 2, 3, 4, 5, 6, 7, 8];
-  var EFFECT_TRIGGERS = new Set([
-    "battle-appeared", "monster-appeared", "strategy-placed", "battle-destroyed", "monster-advanced",
-    "main-start", "repel-start", "end-start",
-  ]);
   var VS_DESTOROYAH = "ゴジラVSデストロイア";
   var GODZILLA_2023 = "ゴジラ(2023)";
   var EVOLUTIONS = {
@@ -84,10 +80,16 @@
     this.effectRules = new Map(Object.entries(definitions));
     for (var [id, effects] of this.effectRules) {
       if (!Object.hasOwn(this.cards, id) || !Array.isArray(effects) || Array.from(effects).some(effect =>
-        !EFFECT_TRIGGERS.has(effect?.trigger) || typeof effect.resolve !== "function" ||
+        !rules.effectTriggers?.has(effect?.trigger) || typeof effect.resolve !== "function" ||
         [effect.when, effect.canResolve, effect.choose].some(handler => handler !== undefined && typeof handler !== "function"))) {
         throw new TypeError("Invalid effect rules for " + id);
       }
+    }
+    for (var card of cards) {
+      var compiled = rules.cardEffectRules?.(card);
+      if (!compiled?.rules) continue;
+      var id = card.id || card.number;
+      this.effectRules.set(id, [...(this.effectRules.get(id) ?? []), ...compiled.rules]);
     }
     this.logEntries = [];
     this.abilities = [];
@@ -612,21 +614,23 @@
       choices.splice(choices.indexOf(card), 1);
       discarded.push(card);
     }
-    for (let card of discarded) {
-      this.removeFromHand(p, card.uid);
-      p.discard.push(card);
-      this.logMsg(p.idx, "捨棄「" + card.def.name_zh + "」。");
-      if (source !== p && hasFx(card.def, "appear_when_opp_discards") && source.monster.area >= 4) {
-        this.queueAbility(p, "「" + card.def.name_zh + "」從棄牌區出現", async () => {
-          if (!p.discard.includes(card)) return;
-          var area = await this.chooseArea(p, this.battleAreas(p, card), "選擇火焰拉頓出現的區域（可跳過）", true, true);
-          if (area !== null) {
-            p.discard.splice(p.discard.indexOf(card), 1);
-            this.placeBattle(p, card, area);
-          }
-        });
-      }
+    for (let card of discarded) this.discardHandCard(p, card, source);
+  };
+
+  Game.prototype.discardHandCard = function (p, card, source = p) {
+    if (!this.takeCard(p.hand, p.discard, card)) return false;
+    this.logMsg(p.idx, "捨棄「" + card.def.name_zh + "」。");
+    if (source !== p && hasFx(card.def, "appear_when_opp_discards") && source.monster.area >= 4) {
+      this.queueAbility(p, "「" + card.def.name_zh + "」從棄牌區出現", async () => {
+        if (!p.discard.includes(card)) return;
+        var area = await this.chooseArea(p, this.battleAreas(p, card), "選擇火焰拉頓出現的區域（可跳過）", true, true);
+        if (area !== null) {
+          p.discard.splice(p.discard.indexOf(card), 1);
+          this.placeBattle(p, card, area);
+        }
+      });
     }
+    return true;
   };
 
   Game.prototype.mill = function (p, n) {

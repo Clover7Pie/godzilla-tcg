@@ -79,3 +79,13 @@ node --test "test/*.test.js"   # 固定盤面與共用效果回歸測試
 | `main-start`、`repel-start`、`end-start` | `player` 為回合玩家。雙方場上頂層卡片皆可註冊 |
 
 可執行的範例見 `test/effect-rules.test.js`。
+
+#### JSON 效果定義
+
+卡表可為個別卡片提供非空的 `effectDefinitions` 陣列，內容須涵蓋這張卡要執行的效果。建立對局時，引擎會將這些定義接到共用結算佇列。未知欄位、觸發、動作或不合法的數值會在開局檢查時列出卡號與欄位。
+
+每條定義包含 `trigger` 和依序執行的 `actions`，也可提供 `label`、`when`、`canResolve` 和 `select`。
+
+- `when` 和 `canResolve` 中的條件需全部成立。條件可指定 `player`（`owner` 或 `opponent`）、`metric`（`handSize`、`monsterArea` 或 `rage`）和包含上下限的 `range`。亦可用 `event` 指定觸發資料的數值欄位（例如 `area` 或 `to`），與 `range` 比較。
+- `select` 可指定 `hand-card` 或 `battle-area`，並依 `player` 和選填的 `grade` 篩選。手牌由持有者選擇。`optional: true` 時可略過。
+- 動作支援 `draw`、`gain-rage`、`lose-rage`，以 `player` 和正整數 `count` 指定對象及數量。選牌效果須以 `discard-selected` 或 `destroy-selected` 為第一個動作。略過、目標失效或第一個動作失敗時，後續動作停止結算。

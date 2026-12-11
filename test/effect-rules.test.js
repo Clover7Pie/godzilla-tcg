@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { Game } = require("../js/engine");
 
-function fixture(effectRules) {
+function fixture(effectRules, definitions = {}) {
   const main = Array.from({ length: 13 }, (_, i) => ({
     id: `TEST-${i}`, number: `TEST-${i}`, name_zh: `測試卡 ${i}`, kind: "交戦",
     color: "白", traits: [], grade: 1, counter_power: 0, advance_icon: i === 12 ? 2 : 1,
@@ -18,7 +18,14 @@ function fixture(effectRules) {
     main_deck: Object.fromEntries(main.map((card, i) => [card.id, i === 12 ? 2 : 4])),
     monster_deck: Object.fromEntries(monsters.map(card => [card.id, 1])),
   };
-  return new Game([...main, ...monsters], { decks: [deck] }, { effectRules });
+  const cards = [...main, ...monsters];
+  for (const entry of cards) {
+    if (Object.hasOwn(definitions, entry.id)) {
+      entry.text_jp = "測試說明";
+      entry.effectDefinitions = JSON.parse(JSON.stringify(definitions[entry.id]));
+    }
+  }
+  return new Game(cards, { decks: [deck] }, { effectRules });
 }
 
 function putInHand(player, id) {
@@ -173,4 +180,125 @@ test("invalid effect registration is rejected before opening the game", () => {
   assert.throws(() => fixture({ "TEST-0": [{ trigger: "unknown", resolve() {} }] }), /TEST-0/);
   assert.throws(() => fixture({ "TEST-0": [{ trigger: "main-start", choose: "invalid", resolve() {} }] }), /TEST-0/);
   assert.throws(() => fixture({ MISSING: [{ trigger: "main-start", resolve() {} }] }), /MISSING/);
+});
+
+test("structured data uses its conditions, target threshold, action sequence and exact numbers", async () => {
+  const game = fixture(undefined, {
+    "TEST-0": [{
+      trigger: "battle-appeared",
+      when: [
+        { event: "area", range: { min: 3, max: 3 } },
+        { player: "owner", metric: "rage", range: { min: 2 } },
+      ],
+      select: { kind: "hand-card", player: "owner", grade: { min: 1, max: 1 }, optional: true },
+      actions: [{ kind: "discard-selected" }, { kind: "draw", player: "owner", count: 2 },
+        { kind: "lose-rage", player: "owner", count: 1 }],
+    }],
+  });
+  const [owner] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  const cost = putInHand(owner, "TEST-1");
+  const requests = [];
+  game.chooser = { choose: request => {
+    requests.push(request);
+    return { uid: cost.uid };
+  } };
+  await game.playBattle(owner, putInHand(owner, "TEST-0").uid, 3);
+  assert.equal(requests.length, 0);
+  game.gainRage(owner, 2);
+  await game.playBattle(owner, putInHand(owner, "TEST-0").uid, 2);
+  assert.equal(requests.length, 0);
+
+  const source = putInHand(owner, "TEST-0");
+  const topTwo = owner.deck.slice(0, 2);
+  await game.playBattle(owner, source.uid, 3);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].player, 0);
+  assert.ok(requests[0].hand.every(card => card.grade === 1));
+  assert.deepEqual(owner.hand.slice(-2), topTwo);
+  assert.ok(owner.discard.includes(cost));
+  assert.equal(owner.monster.rage, 1);
+});
+
+test("a required selection uses the affected player's private hand", async () => {
+  const game = fixture(undefined, {
+    "TEST-11": [{ trigger: "strategy-placed", select: { kind: "hand-card", player: "opponent" },
+      actions: [{ kind: "discard-selected" }, { kind: "gain-rage", player: "owner", count: 2 }] }],
+  });
+  const [owner, opponent] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  const cost = putInHand(opponent, "TEST-1");
+  const requests = [];
+  game.chooser = { choose: request => { requests.push(request); return { uid: cost.uid }; } };
+  await game.playStrategy(owner, putInHand(owner, "TEST-11").uid);
+  assert.deepEqual(requests.map(request => request.player), [1]);
+  assert.deepEqual(opponent.discard, [cost]);
+  assert.equal(owner.monster.rage, 2);
+});
+
+test("structured conditions can be rechecked after the player chooses", async () => {
+  const game = fixture(undefined, {
+    "TEST-11": [{ trigger: "strategy-placed",
+      canResolve: [{ player: "owner", metric: "rage", range: { min: 2 } }],
+      select: { kind: "hand-card", player: "owner" },
+      actions: [{ kind: "discard-selected" }, { kind: "draw", player: "owner", count: 2 }] }],
+  });
+  const [owner] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  const cost = putInHand(owner, "TEST-1");
+  game.gainRage(owner, 2);
+  game.chooser = { choose() {
+    game.lowerRage(owner, 1, owner);
+    return { uid: cost.uid };
+  } };
+  const source = putInHand(owner, "TEST-11");
+  const deckCount = owner.deck.length;
+  await game.playStrategy(owner, source.uid);
+  assert.equal(owner.monster.rage, 1);
+  assert.ok(owner.hand.includes(cost));
+  assert.equal(owner.deck.length, deckCount);
+});
+
+test("an area selection cannot affect a replacement that enters the selected area during the choice", async () => {
+  const game = fixture(undefined, {
+    "TEST-11": [{ trigger: "strategy-placed", select: { kind: "battle-area", player: "opponent", grade: { max: 1 } },
+      actions: [{ kind: "destroy-selected" }, { kind: "gain-rage", player: "owner", count: 3 }] }],
+  });
+  const [owner, opponent] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  const original = putInHand(opponent, "TEST-1");
+  game.removeFromHand(opponent, original.uid);
+  game.placeBattle(opponent, original, 2);
+  const replacement = putInHand(opponent, "TEST-2");
+  const requests = [];
+  game.chooser = { choose(request) {
+    requests.push(request);
+    game.removeFromHand(opponent, replacement.uid);
+    game.placeBattle(opponent, replacement, 2);
+    return { area: 2 };
+  } };
+  await game.playStrategy(owner, putInHand(owner, "TEST-11").uid);
+  assert.deepEqual(requests.map(request => request.options.map(option => option.area)), [[2]]);
+  assert.deepEqual(opponent.areas[2], [replacement]);
+  assert.deepEqual(opponent.discard, [original]);
+  assert.equal(owner.monster.rage, 0);
+
+  game.chooser = { choose: () => ({ area: 2 }) };
+  await game.playStrategy(owner, putInHand(owner, "TEST-11").uid);
+  assert.equal(opponent.areas[2], null);
+  assert.deepEqual(opponent.discard, [original, replacement]);
+  assert.equal(owner.monster.rage, 3);
+});
+
+test("malformed data identifies the card and invalid field without disabling unrelated decks", () => {
+  const game = fixture(undefined, {
+    "TEST-0": [{ trigger: "main-start", actions: [{ kind: "draw", player: "owner", count: 1, typo: true }] }],
+  });
+  assert.throws(() => game.start("TEST", "TEST", 0), /TEST-0.*effectDefinitions\[0\]\.actions\[0\]\.typo/);
+  const original = game.decks.decks[0];
+  const alternate = { ...original, id: "ALT", main_deck: { ...original.main_deck, "TEST-12": 4, ALT: 2 } };
+  delete alternate.main_deck["TEST-0"];
+  game.cards.ALT = { ...game.cards["TEST-1"], id: "ALT", number: "ALT" };
+  game.decks.decks.push(alternate);
+  assert.doesNotThrow(() => game.start("ALT", "ALT", 0));
 });

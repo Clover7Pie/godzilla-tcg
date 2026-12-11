@@ -2,6 +2,9 @@
 (function (root) {
   "use strict";
 
+  const effectDefinitions = typeof module !== "undefined" && module.exports ?
+    require("./effect-definitions.js") : root.GodzillaEffectDefinitions;
+
   const RESONANCE = {
     "BP03-006": { colors: ["赤", "青"], monsters: ["武器", "機械"], battles: ["武器", "機械"] },
     "BP03-018": { colors: ["青", "緑"], monsters: ["摩斯拉"], minStrategies: 10 },
@@ -21,8 +24,20 @@
   }
 
   function isBattleReady(card) {
+    const compiled = cardEffectRules(card);
+    if (compiled) return !compiled.error;
     return !card.text_jp?.trim() || card.effects?.length > 0 ||
       (card.id || card.number) === "SD01-008";
+  }
+
+  function cardEffectRules(card) {
+    if (card.effectDefinitions === undefined) return null;
+    if (!effectDefinitions) return { error: "共用效果模組未載入" };
+    try {
+      return { rules: effectDefinitions.compile(card.effectDefinitions) };
+    } catch (error) {
+      return { error: error.message };
+    }
   }
 
   function deckPlacementProblem(card, isMonsterDeck) {
@@ -112,12 +127,16 @@
     const ids = new Set([...Object.keys(deck.main_deck || {}), ...Object.keys(deck.monster_deck || {})]);
     for (const id of ids) {
       const card = Object.hasOwn(catalog, id) && catalog[id];
-      if (card && !isToken(card) && !isBattleReady(card)) problems.push("卡效尚未完整支援（" + label(card) + "）");
+      if (!card || isToken(card)) continue;
+      const compiled = cardEffectRules(card);
+      if (compiled?.error) problems.push("卡效資料無效（" + label(card) + "） " + compiled.error);
+      else if (!compiled && !isBattleReady(card)) problems.push("卡效尚未完整支援（" + label(card) + "）");
     }
     return problems;
   }
 
-  const api = { isToken, hasReign, colorsOf, maxCopies, isBattleReady, deckPlacementProblem, validateDeck, battleDeckProblems };
+  const api = { isToken, hasReign, colorsOf, maxCopies, isBattleReady, deckPlacementProblem, validateDeck, battleDeckProblems,
+    cardEffectRules, effectTriggers: effectDefinitions?.triggers };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.GodzillaCardRules = api;
 })(typeof window !== "undefined" ? window : globalThis);
