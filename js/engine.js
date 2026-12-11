@@ -14,6 +14,10 @@
     }
     return a;
   }
+  function artworkRandom() {
+    if (!globalThis.crypto) return Math.random();
+    return globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 0x100000000;
+  }
   // same-column map: my area -> opponent areas in the same column (4.4.5.4)
   var COL = { 1: [5, 6], 2: [4, 7], 3: [3, 8], 8: [3, 8], 4: [2, 7], 5: [1, 6], 6: [1, 5], 7: [2, 4] };
   var FRONT_BACK = { 8: 3, 7: 4, 6: 5, 3: 8, 4: 7, 5: 6 }; // area -> area behind it (4.4.5.1)
@@ -59,7 +63,16 @@
 
   function Game(cards, decks, opts) {
     this.cards = {}; // number -> card def
-    cards.forEach(function (c) { this.cards[c.id || c.number] = c; }, this);
+    var rageImages = new Map();
+    cards.forEach(function (c) {
+      this.cards[c.id || c.number] = c;
+      if (c.kind !== "怒り") return;
+      for (var image of [c.image, ...(c.variants || [])]) {
+        var url = image?.official_url || image?.drive_url;
+        if (url) rageImages.set(url, image);
+      }
+    }, this);
+    this.rageArtPool = Array.from(rageImages.values());
     this.decks = decks; // {decks:[...]}
     this.opts = opts || {};
     this.logEntries = [];
@@ -104,7 +117,7 @@
       idx: idx, deckId: deckDef.id, name: deckDef.name_zh,
       deck: built.main, monsterDeck: built.monster, hand: [], discard: [],
       areas: { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null, 7: null, 8: null },
-      monster: { stack: [], area: 1, rage: 0 },
+      monster: { stack: [], area: 1, rage: 0, rageImages: [] },
       strategies: [null, null], // {card, placedTurn}
       monsterPlayed: false, advanced: false,
     };
@@ -134,7 +147,6 @@
       p.monsterDeck.splice(p.monsterDeck.indexOf(g1), 1);
       p.monster.stack = [g1];
       p.monster.area = hasFx(g1.def, "start_area5") ? 5 : 1;
-      p.monster.rage = 0;
     });
     this.logMsg("對戰開始！先攻：", this.state.current, "。");
     this.logMsg("雙方各抽 5 張手牌，等級Ⅰ怪獸分別在區域 " + p0.monster.area + "、" + p1.monster.area + " 登場。");
@@ -842,8 +854,18 @@
     return true;
   };
 
+  function syncRageImages(monster, pool) {
+    var images = monster.rageImages ??= [];
+    if (images.length > monster.rage) images.length = monster.rage;
+    if (pool.length) {
+      while (images.length < monster.rage) images.push(pool[Math.floor(artworkRandom() * pool.length)]);
+    }
+    return images;
+  }
+
   Game.prototype.gainRage = function (p, n) {
     p.monster.rage += n;
+    syncRageImages(p.monster, this.rageArtPool);
     this.logMsg(p.idx, "的怪獸怒氣 +" + n + "（現在 " + p.monster.rage + "）。");
     for (var i = 0; i < n; i++) {
       this.queueRageGain(p);
@@ -859,6 +881,7 @@
     p.monster.rage = Math.max(floor, before - n);
     var reduced = before - p.monster.rage;
     if (!reduced) return;
+    syncRageImages(p.monster, this.rageArtPool);
     this.logMsg(p.idx, "的怪獸怒氣 -" + reduced + "。");
     var counter = !otherTurn && p.strategies.find(slot => slot && hasFx(slot.card.def, "store_reduced_rage"));
     if (counter) {
@@ -1736,6 +1759,7 @@
         }),
         monster: {
           area: p.monster.area, rage: p.monster.rage, threat: game.monsterThreat(p),
+          rageImages: syncRageImages(p.monster, game.rageArtPool).slice(),
           top: stackView(top(p.monster.stack)), under: p.monster.stack.slice(0, -1).map(stackView),
         },
         strategies: p.strategies.map(function (x) { return x ? { ...stackView(x.card), rageStored: x.rageStored } : null; }),

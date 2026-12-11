@@ -101,6 +101,29 @@ test("battle logs identify either viewer even when both decks share a name", asy
   assert.ok(fromHost.log.every(line => !line.includes(host.name)));
 });
 
+test("both viewers see the same rage cards until rage is spent or cleared", async () => {
+  const [game, p] = scenario();
+  await game.discardMonsterForRage(p, give(p, "SD01-005"));
+  const first = game.snapshotFor(0).players[0].monster;
+  assert.equal(first.rage, 1);
+  assert.equal(first.rageImages.length, 1);
+  assert.ok(first.rageImages[0].official_url);
+
+  game.gainRage(p, 2);
+  const stacked = game.snapshotFor(0).players[0].monster;
+  assert.equal(stacked.rage, 3);
+  assert.equal(stacked.rageImages.length, 3);
+  assert.deepEqual(stacked.rageImages[0], first.rageImages[0]);
+  assert.deepEqual(game.snapshotFor(1).players[0].monster.rageImages, stacked.rageImages);
+
+  game.lowerRage(p, 1, p);
+  assert.deepEqual(game.snapshotFor(1).players[0].monster.rageImages, stacked.rageImages.slice(0, 2));
+  game.lowerRage(p, Infinity, p);
+  const cleared = game.snapshotFor(0).players[0].monster;
+  assert.equal(cleared.rage, 0);
+  assert.deepEqual(cleared.rageImages, []);
+});
+
 test("BP01-077 only retreats an eligible monster and crushes the destination", async () => {
   for (const [area, rage, destination] of [[5, 2, 5], [6, 2, 5], [7, 2, 4], [8, 2, 3], [8, 3, 8]]) {
     const [game, p, o] = scenario();
