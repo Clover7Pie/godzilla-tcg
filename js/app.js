@@ -3,13 +3,15 @@
   "use strict";
   var LB = "\u3010";
   var RB = "\u3011";
+  var AUTO_PHASE_PAUSE_MS = 500;
   var CARDS = [], DECKS = [], byId = {}, byNum = {};
   var game = null, myIdx = 0, mode = null; // mode: 'ai' | 'p2p-host' | 'p2p-guest'
-  var snap = null, aiChooser = null;
+  var snap = null;
   var pending = null, finishChoice = null, resolvingGame = null, remoteBusy = false;
   var peer = null, conn = null, roomCode = null, choiceSeq = 0, pendingChoices = {};
   var guestDeckId = null, guestDeckDef = null;
   var logEl = document.getElementById("log");
+  var phaseSteps = document.querySelectorAll(".phase-list [data-phase]");
   var rules = GodzillaCardRules;
   var KEYWORD_ZH = {
     "破壊": "破壞", "出現時": "出現時", "怒り": "怒氣",
@@ -678,8 +680,9 @@
     var m = p.monster;
     var def = byId[m.top.num] || byNum[m.top.num];
     var threat = m.threat ?? m.top.threat ?? 0;
-    summary.innerHTML = "<h2>" + (isMe ? "你" : "對手") + " · " + esc(p.name) + "（" + esc(p.deckId) + "）" +
-      (!isMe ? "<span class='muted hand-count'>手牌 " + p.handCount + " 張</span>" : "") + "</h2>" +
+    var heading = isMe ? "你 · " + esc(p.name) + "（" + esc(p.deckId) + "）" :
+      "對手<span class='muted'>手牌 " + p.handCount + " 張</span>";
+    summary.innerHTML = "<h2>" + heading + "</h2>" +
       "<div class='monster-summary stat'><button type='button' class='monster-name' data-num='" + esc(m.top.num) + "'>" + esc(m.top.name_zh) + "</button>" +
       "<span>等級 <b>" + m.top.grade + "</b> · 區域 <b>" + m.area + "</b> · 威脅 <b>" + threat + "</b>" +
       (m.under.length ? " · 疊 " + m.under.length + " 張" : "") + "</span>" +
@@ -750,8 +753,14 @@
     var me = snap.players[myIdx], opp = snap.players[1 - myIdx];
     $("gameTitle").textContent = mode === "ai" ? "單機對戰 AI" : mode === "p2p-host" ? "P2P 對戰（房主 · 房間 " + roomCode + "）" : "P2P 對戰（加入 · 房間 " + roomCode + "）";
     $("turnBadge").textContent = "第 " + snap.turn + " 回合 · " + (snap.current === myIdx ? "你的回合" : "對手回合");
-    var phaseName = { start: "開始階段", main: "主要階段", "main-start": "主要階段開始", repel: "擊退階段", end: "結束階段" }[snap.phase] || snap.phase;
-    $("phaseBadge").textContent = snap.over ? ("對戰結束：" + (snap.winner === myIdx ? "你獲勝！" : "你落敗") + "（" + snap.winReason + "）") : phaseName;
+    var phase = snap.phase === "main-start" ? "main" : snap.phase;
+    phaseSteps.forEach(function (step) {
+      if (!snap.over && step.dataset.phase === phase) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
+    var result = $("battleResult");
+    result.hidden = !snap.over;
+    result.textContent = snap.over ? ("對戰結束：" + (snap.winner === myIdx ? "你獲勝！" : "你落敗") + "（" + snap.winReason + "）") : "";
     renderSide($("oppSide"), $("oppPlaymat"), opp, false);
     $("oppHand").innerHTML = "<span class='card-back'></span>".repeat(opp.handCount);
     renderSide($("mySide"), $("myPlaymat"), me, true);
@@ -766,12 +775,26 @@
     $("btnSurrender").disabled = busy;
     $("btnSurrender").hidden = snap.over;
     $("btnRematch").hidden = !snap.over;
-    if (!myTurn && !snap.over) {
+    if (snap.over) {
+      hint("");
+    } else if (!myTurn) {
       if (pending) { pending = null; }
       hint(busy || snap.current === myIdx ? "處理中…" : "對手回合中，請稍候。");
-    } else if (myTurn) {
+    } else {
       hint("你的主要階段：出牌、進攻或結束階段。");
     }
+  }
+
+  function refreshBattle(activeGame) {
+    snap = activeGame.snapshotFor(myIdx);
+    render();
+    if (mode === "p2p-host") broadcastState();
+  }
+
+  function presentAutoPhase(activeGame) {
+    if (game !== activeGame) return;
+    refreshBattle(activeGame);
+    return new Promise(function (resolve) { setTimeout(resolve, AUTO_PHASE_PAUSE_MS); });
   }
 
   // ---------- actions ----------
@@ -855,8 +878,7 @@
       if (resolvingGame === activeGame) resolvingGame = null;
     }
     if (game !== activeGame) return;
-    snap = activeGame.snapshotFor(myIdx);
-    render();
+    refreshBattle(activeGame);
     if (error) hint("無法執行：" + error.message);
     else if (!activeGame.state.over && activeGame.state.current !== myIdx) await runAITurn();
   }
@@ -881,8 +903,7 @@
       if (resolvingGame === activeGame) resolvingGame = null;
     }
     if (game !== activeGame) return;
-    snap = activeGame.snapshotFor(myIdx);
-    render();
+    refreshBattle(activeGame);
     if (error) hint("無法完成 AI 回合：" + error.message);
   }
   $("btnAdvance").addEventListener("click", function () {
@@ -932,30 +953,46 @@
     el.style.display = "";
     el.textContent = msg;
   }
+  async function startBattle(activeGame, opponentDeckId, first) {
+    resolvingGame = activeGame;
+    pending = null;
+    showScreen("game");
+    try {
+      activeGame.start("CUSTOM", opponentDeckId, first);
+      await activeGame.openingTurn;
+    } catch (e) {
+      if (game !== activeGame) return;
+      if (mode === "p2p-host") closeRoom(e.message);
+      else {
+        returnToCards();
+        showBattleMsg(e.message);
+      }
+      return;
+    } finally {
+      if (resolvingGame === activeGame) resolvingGame = null;
+    }
+    if (game !== activeGame) return;
+    refreshBattle(activeGame);
+    if (mode === "ai" && first !== myIdx) await runAITurn();
+  }
   function startLocalGame(rematch) {
     var ids = DECKS.map(function (d) { return d.id; });
     var aiDeckId = ids[Math.floor(Math.random() * ids.length)];
-    game = new GodzillaEngine.Game(CARDS, { decks: runtimeDecks() });
+    game = new GodzillaEngine.Game(CARDS, { decks: runtimeDecks() }, { onAutoPhase: presentAutoPhase });
     var activeGame = game;
-    aiChooser = new GodzillaAI.AIChooser(game, 1);
-    game.chooser = {
+    var aiChooser = new GodzillaAI.AIChooser(activeGame, 1);
+    activeGame.chooser = {
       choose: async function (req) {
         if (game !== activeGame) return {};
         if (req.player === 0) {
-          snap = activeGame.snapshotFor(0);
-          render();
+          refreshBattle(activeGame);
           return await humanChoose(req);
         }
         return await aiChooser.choose(req);
       },
     };
     myIdx = 0; mode = "ai";
-    var first = rematch ? 1 : 0;
-    game.start("CUSTOM", aiDeckId, first);
-    snap = game.snapshotFor(0);
-    showScreen("game");
-    render();
-    if (first === 1) runAITurn();
+    return startBattle(activeGame, aiDeckId, rematch ? 1 : 0);
   }
   $("btnVsAI").addEventListener("click", function () {
     if (roomState !== "idle") return;
@@ -1049,9 +1086,7 @@
     return {
       choose: async function (req) {
         if (game !== activeGame) return {};
-        snap = activeGame.snapshotFor(0);
-        render();
-        broadcastState();
+        refreshBattle(activeGame);
         if (req.player === 0) return await humanChoose(req);
         var ai = new GodzillaAI.AIChooser(activeGame, req.player);
         if (!conn || !conn.open) return await ai.choose(req);
@@ -1069,14 +1104,10 @@
     };
   }
   function startHostGame(gDeckId, first = 0) {
-    game = new GodzillaEngine.Game(CARDS, { decks: runtimeDecks(hostDeckDef) });
+    game = new GodzillaEngine.Game(CARDS, { decks: runtimeDecks(hostDeckDef) }, { onAutoPhase: presentAutoPhase });
     game.chooser = hostChooser(game);
     myIdx = 0; mode = "p2p-host";
-    game.start("CUSTOM", gDeckId, first);
-    snap = game.snapshotFor(0);
-    showScreen("game");
-    render();
-    broadcastState();
+    return startBattle(game, gDeckId, first);
   }
   async function hostApplyAction(action) {
     var activeGame = game;
@@ -1099,9 +1130,7 @@
       if (resolvingGame === activeGame) resolvingGame = null;
     }
     if (game !== activeGame) return;
-    snap = activeGame.snapshotFor(0);
-    render();
-    broadcastState();
+    refreshBattle(activeGame);
     if (error) {
       if (action.fromGuest && conn && conn.open) conn.send({ type: "error", message: error.message });
       else hint("無法執行：" + error.message);

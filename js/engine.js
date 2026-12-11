@@ -130,7 +130,7 @@
     this.logMsg("對戰開始！先攻：" + this.state.players[this.state.current].name +
       "（" + (this.state.current === 0 ? "你" : "對手") + "）");
     this.logMsg("雙方各抽 5 張手牌，等級Ⅰ怪獸分別在區域 " + p0.monster.area + "、" + p1.monster.area + " 登場。");
-    this.beginTurn();
+    this.openingTurn = this.beginTurn();
     return this.state;
   };
 
@@ -153,9 +153,18 @@
   Game.prototype.beginTurn = function () {
     var s = this.state, p = s.players[s.current];
     s.phase = "start";
+    this.logMsg("— 第 " + s.turn + " 回合：" + p.name + " 的回合 —");
+    if (this.opts.onAutoPhase) {
+      return Promise.resolve(this.opts.onAutoPhase(this)).then(() => this.resolveStartPhase(p));
+    }
+    return this.resolveStartPhase(p);
+  };
+
+  Game.prototype.resolveStartPhase = function (p) {
+    var s = this.state;
+    if (s.over) return;
     // 7.2.2 draw = opponent monster grade
     var n = this.monsterGrade(this.opp(p));
-    this.logMsg("— 第 " + s.turn + " 回合：" + p.name + " 的回合 —");
     var drawn = this.drawCards(p, n);
     if (s.over) return;
     this.logMsg(p.name + " 抽 " + drawn + " 張牌（對手怪獸等級 " + n + "）。");
@@ -1559,6 +1568,8 @@
     this.requireMain(p);
     s.phase = "repel";
     this.logMsg("— 擊退階段 —");
+    if (this.opts.onAutoPhase) await this.opts.onAutoPhase(this);
+    if (s.over) return;
     this.queueRepelStart(p, o);
     var defender = this.monsterDef(o);
     if (hasFx(defender, "repel_start_destroy_same_col_le6") && o.monster.area >= p.monster.area) {
@@ -1605,6 +1616,8 @@
     if (s.over) return;
     s.phase = "end";
     this.logMsg("— 結束階段 —");
+    if (this.opts.onAutoPhase) await this.opts.onAutoPhase(this);
+    if (s.over) return;
     var def = this.monsterDef(p);
     for (let chibi of battleCards(p)) {
       if (!hasFx(chibi.def, "end_destroy_revive_chibi")) continue;

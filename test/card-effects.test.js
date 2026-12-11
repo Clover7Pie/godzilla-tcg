@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { EventEmitter, once } = require("node:events");
 const { test } = require("node:test");
 const cards = require("../data/cards.json");
 const decks = require("../data/decks.json");
@@ -36,6 +37,46 @@ function give(p, id) {
   p.hand.push(c);
   return c.uid;
 }
+
+test("automatic phases wait for the battle display before resolving", { timeout: 1000 }, async () => {
+  const phases = new EventEmitter();
+  const game = new Game(cards, decks, {
+    onAutoPhase: activeGame => new Promise(resolve => phases.emit("phase", activeGame.state.phase, resolve)),
+  });
+
+  let next = once(phases, "phase");
+  const state = game.start("SD01", "SD02", 0);
+  const [start, resumeStart] = await next;
+  assert.equal(start, "start");
+  assert.equal(state.players[0].hand.length, 5);
+  resumeStart();
+  await game.openingTurn;
+  assert.equal(state.phase, "main");
+  assert.equal(state.players[0].hand.length, 6);
+
+  next = once(phases, "phase");
+  const endTurn = game.endMainPhase();
+  const [repel, resumeRepel] = await next;
+  assert.equal(repel, "repel");
+  assert.equal(game.log.some(line => line.includes("擊退力合計")), false);
+
+  next = once(phases, "phase");
+  resumeRepel();
+  const [end, resumeEnd] = await next;
+  assert.equal(end, "end");
+  assert.equal(state.players[0].monster.area, 1);
+
+  next = once(phases, "phase");
+  resumeEnd();
+  const [nextStart, resumeNextStart] = await next;
+  assert.equal(nextStart, "start");
+  assert.equal(state.players[0].monster.area, 2);
+  assert.equal(state.turn, 2);
+  assert.equal(state.current, 1);
+  resumeNextStart();
+  await endTurn;
+  assert.equal(state.phase, "main");
+});
 
 test("BP01-077 only retreats an eligible monster and crushes the destination", async () => {
   for (const [area, rage, destination] of [[5, 2, 5], [6, 2, 5], [7, 2, 4], [8, 2, 3], [8, 3, 8]]) {
