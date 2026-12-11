@@ -13,6 +13,7 @@ const metrics = new Map([
 ["handSize", player => player.hand.length],
 ["monsterArea", player => player.monster.area],
 ["rage", player => player.monster.rage],
+["monsterGrade", player => player.monster.stack.at(-1)?.def.grade || 0],
 ]);
 const eventFields = new Map([
 ["battle-appeared", ["area"]], ["monster-appeared", ["area"]], ["battle-destroyed", ["area"]],
@@ -68,7 +69,7 @@ return a!== b && (Math.abs(a - b) === 1 || FRONT_BACK[a] === b);
 }
 function sameColumn(a, b) { return (COL[a] || []).includes(b);}
 function top(stack) { return stack?.at(-1);}
-function battleCards(player) { return AREAS.map(area => top(player.areas[area])).filter(Boolean);}
+function battleCards(player, areas) { return (areas || AREAS).map(area => top(player.areas[area])).filter(Boolean);}
 function colorsOf(card) { return card.colors || (card.color || "").split("/").filter(Boolean);}
 
 function cardFilter(def, path) {
@@ -113,10 +114,10 @@ function sourceArea(context) {
 const { game, owner, card, event} = context;
 return game.battleAreaOf(owner, card)?? (owner.monster.stack.includes(card)? owner.monster.area: event?.area);
 }
-function zoneCards(context, player, zone, excludeSource) {
+function zoneCards(context, player, zone, excludeSource, areas) {
 const { owner, card} = context;
 let cards;
-if (zone === "areas") cards = battleCards(player);
+if (zone === "areas") cards = battleCards(player, areas);
 else if (zone === "discard") cards = player.discard;
 else if (zone === "hand") cards = player.hand;
 else if (zone === "deck") cards = player.deck;
@@ -130,7 +131,7 @@ else throw new TypeError("未知區域 " + zone);
 return excludeSource? cards.filter(candidate => candidate!== card): cards.slice();
 }
 function compileCountSpec(def, path) {
-object(def, ["player", "zone", "filter", "excludeSource"], path);
+object(def, ["player", "zone", "filter", "excludeSource", "areas"], path);
 const getPlayer = playerFor(def.player?? "owner", path + ".player");
 const zone = text(def.zone, path + ".zone");
 const matches = cardFilter(def.filter, path + ".filter");
@@ -138,7 +139,9 @@ const excludeSource = bool(def.excludeSource, path + ".excludeSource", false);
 if (zone === "emptyAreas") {
 return context => AREAS.filter(area =>!getPlayer(context).areas[area]).length;
 }
-return context => zoneCards(context, getPlayer(context), zone, excludeSource).filter(matches).length;
+const areas = def.areas === undefined? null: def.areas;
+if (areas && (!Array.isArray(areas) || areas.some(a =>!AREAS.includes(a)))) throw new TypeError(path + ".areas 無效");
+return context => zoneCards(context, getPlayer(context), zone, excludeSource, areas).filter(matches).length;
 }
 
 function compileCondition(def, path, trigger) {
@@ -200,7 +203,24 @@ const getPlayer = playerFor(def.monsterThreat, path + ".monsterThreat");
 const matches = range(def.range, path + ".range");
 return context => matches(context.game.monsterThreat(getPlayer(context)));
 }
-const flags = ["sourceSameColumnOpponentMonster", "sourceAdjacentOwnMonster", "ownTurn",
+if (def.invadedSteps!== undefined) {
+object(def, ["invadedSteps", "range"], path);
+const getPlayer = playerFor(def.invadedSteps, path + ".invadedSteps");
+const matches = range(def.range, path + ".range");
+return context => matches(getPlayer(context).invadedSteps || 0);
+}
+if (def.monsterTrait!== undefined) {
+object(def, ["monsterTrait"], path);
+const getPlayer = playerFor(def.monsterTrait.player?? "owner", path + ".monsterTrait.player");
+const trait = text(def.monsterTrait.trait, path + ".monsterTrait.trait");
+return context => { const t = top(getPlayer(context).monster.stack); return!!t && (t.def.traits || []).includes(trait); };
+}
+if (def.invasionCostFilter!== undefined) {
+object(def, ["invasionCostFilter"], path);
+const matches = cardFilter(def.invasionCostFilter, path + ".invasionCostFilter");
+return context =>!!context.event?.invasionCost && matches(context.event.invasionCost);
+}
+const flags = ["sourceSameColumnOpponentMonster", "sourceAdjacentOwnMonster", "ownTurn", "opponentTurn",
 "invadedThisTurn", "eventInvasion", "eventInvasionStart"];
 const flag = flags.find(key => def[key]!== undefined);
 if (flag) {
@@ -213,6 +233,7 @@ if (flag === "sourceAdjacentOwnMonster") {
 return context => adjacent(sourceArea(context), context.owner.monster.area);
 }
 if (flag === "ownTurn") return context => context.game.state.current === context.owner.idx;
+if (flag === "opponentTurn") return context => context.game.state.current !== context.owner.idx;
 if (flag === "invadedThisTurn") return context =>!!context.owner.advanced;
 if (flag === "eventInvasionStart") return context =>!!context.event?.invasionCost && !!context.event?.invasionStart;
 return context =>!!context.event?.invasionCost;
@@ -285,7 +306,7 @@ return targets.has(area)? { area, card: targets.get(area)}: null;
 apply(context, { area, card}) {
 const player = getPlayer(context);
 return player.areas[area]?.at(-1) === card && matches(context.game.battleGrade(player, area)) &&
-context.game.destroyBattle(player, area, context.owner);
+context.game.destroyBattle(player, area, context.owner, "effect", context.card);
 },
 };
 }
@@ -306,6 +327,10 @@ if (action.sameColumnOpponentMonster) {
 const area = context.game.opp(context.owner).monster.area;
 allowed = allowed.filter(a => sameColumn(a, area));
 }
+if (action.sameColumnSource) allowed = allowed.filter(a => sameColumn(a, sourceArea(context)));
+if (action.sameColumnOwnMonster) allowed = allowed.filter(a => sameColumn(a, context.owner.monster.area));
+if (action.sameColumnEvent) allowed = allowed.filter(a => context.event?.area!= null && sameColumn(a, context.event.area));
+if (action.maxOwnMonsterArea) allowed = allowed.filter(a => a <= context.owner.monster.area);
 if (action.areaRange) {
 const matches = range(action.areaRange, path + ".areaRange");
 allowed = allowed.filter(matches);
@@ -405,7 +430,8 @@ return true;
 }
 if (kind === "destroy-battle") {
 object(action, ["kind", "player", "count", "filter", "optional", "all", "areas", "areaRange",
-"adjacentToSource", "adjacentToOpponentMonster", "sameColumnOpponentMonster", "totalGradeMax", "excludeSource"], path);
+"adjacentToSource", "adjacentToOpponentMonster", "sameColumnOpponentMonster", "sameColumnSource",
+"sameColumnOwnMonster", "sameColumnEvent", "maxOwnMonsterArea", "totalGradeMax", "excludeSource", "lowestGrade"], path);
 const getPlayer = playerFor(action.player, path + ".player");
 const matches = cardFilter(action.filter, path + ".filter");
 const optional = bool(action.optional, path + ".optional", false);
@@ -417,9 +443,10 @@ if (budget!== Infinity && (!Number.isSafeInteger(budget) || budget < 0)) {
 throw new TypeError(path + ".totalGradeMax 無效");
 }
 const allowedAreas = areaRestriction(action, path);
+const lowestGrade = bool(action.lowestGrade, path + ".lowestGrade", false);
 return async context => {
 const victim = getPlayer(context);
-const options = allowedAreas(context).filter(area => {
+let options = allowedAreas(context).filter(area => {
 const stack = victim.areas[area];
 if (!stack || (excludeSource && top(stack) === context.card)) return false;
 const card = top(stack);
@@ -430,15 +457,19 @@ area, grade: context.game.battleGrade(victim, area),
 label: "區域 " + area + "「" + top(victim.areas[area]).def.name_zh + "」（等級 " +
 context.game.battleGrade(victim, area) + "）",
 }));
+if (lowestGrade && options.length) {
+const min = Math.min(...options.map(option => option.grade));
+options = options.filter(option => option.grade === min);
+}
 if (all) {
-for (const option of options) context.game.destroyBattle(victim, option.area, context.owner);
+for (const option of options) context.game.destroyBattle(victim, option.area, context.owner, "effect", context.card);
 return true;
 }
 const max = Math.min(count, options.length);
 const min = optional? 0: max;
 const selected = await chooseDestroyTargets(context, victim, options, min, max, budget,
 "選擇要破壞的交戰卡");
-for (const area of selected) context.game.destroyBattle(victim, area, context.owner);
+for (const area of selected) context.game.destroyBattle(victim, area, context.owner, "effect", context.card);
 return true;
 };
 }
@@ -452,13 +483,13 @@ return async context => {
 const victim = getPlayer(context);
 let targets = victim.strategies.filter(Boolean).map(slot => slot.card);
 if (all) {
-for (const card of targets) context.game.destroyStrategy(victim, card);
+for (const card of targets) context.game.destroyStrategy(victim, card, context.owner, "effect", context.card);
 return true;
 }
 for (let i = 0; i < Math.min(count, targets.length); i++) {
 const card = await context.game.chooseCard(context.owner, targets, "選擇要破壞的戰略卡", optional);
 if (!card) break;
-context.game.destroyStrategy(victim, card);
+context.game.destroyStrategy(victim, card, context.owner, "effect", context.card);
 targets = targets.filter(candidate => candidate!== card);
 }
 return true;
@@ -486,10 +517,10 @@ const targets = options.map(area => ({ area, grade: game.battleGrade(owner, area
 label: "區域 " + area + "「" + top(owner.areas[area]).def.name_zh + "」"}));
 const selected = await chooseDestroyTargets(context, owner, targets, count, count, Infinity,
 "選擇要破壞的自己交戰卡");
-for (const area of selected) game.destroyBattle(owner, area, owner);
+for (const area of selected) game.destroyBattle(owner, area, owner, "effect", context.card);
 } else {
 const area = game.battleAreaOf(owner, card);
-if (area) game.destroyBattle(owner, area, owner);
+if (area) game.destroyBattle(owner, area, owner, "effect", context.card);
 }
 return true;
 };
@@ -819,15 +850,18 @@ object(action, ["kind", "options"], path);
 if (!Array.isArray(action.options) ||!action.options.length) throw new TypeError(path + ".options 須為非空陣列");
 const options = action.options.map((option, i) => {
 const at = path + ".options[" + i + "]";
-object(option, ["label", "actions"], at);
+object(option, ["label", "actions", "when"], at);
 return { id: String(i), label: text(option.label, at + ".label"),
+when: option.when === undefined? null: compileCondition(option.when, at + ".when", undefined),
 steps: compileActions(option.actions, at + ".actions")};
 });
 return async context => {
+const available = options.filter(option =>!option.when || option.when(context));
+if (!available.length) return true;
 const req = { kind: "choose-option", player: context.owner.idx, prompt: "選擇 1 項執行",
-options: options.map(({ id, label}) => ({ id, label}))};
+options: available.map(({ id, label}) => ({ id, label}))};
 const answer = await context.game.chooseOrDefault(req, req.options[0]);
-const selected = options.find(option => option.id === answer?.id) || options[0];
+const selected = available.find(option => option.id === answer?.id) || available[0];
 for (const step of selected.steps) if (await step(context) === false) break;
 return true;
 };
@@ -842,7 +876,7 @@ const opponent = context.game.opp(player);
 const milled = context.game.mill(player, count);
 const grades = new Set(milled.map(card => card.def.grade));
 for (const area of AREAS) {
-if (grades.has(area) && opponent.areas[area]) context.game.destroyBattle(opponent, area, context.owner);
+if (grades.has(area) && opponent.areas[area]) context.game.destroyBattle(opponent, area, context.owner, "effect", context.card);
 }
 if (grades.has(opponent.monster.area)) {
 context.game.moveMonsterBack(opponent, opponent.monster.area - 1, context.owner);
@@ -861,7 +895,7 @@ const colors = new Set(player.discard.filter(card => card.def.kind === "交戦")
 for (let i = 0; i < colors.size; i++) {
 const area = AREAS.find(candidate => opponent.areas[candidate]);
 if (!area) break;
-context.game.destroyBattle(opponent, area, context.owner);
+context.game.destroyBattle(opponent, area, context.owner, "effect", context.card);
 }
 return true;
 };
@@ -903,10 +937,10 @@ return async context => {
 const victim = getPlayer(context);
 const area = await context.game.chooseArea(context.owner, AREAS, "指定對手 1 個區域", false, false, victim);
 if (area === null) return true;
-for (const target of [area, area - 1, area + 1]) {
+for (const target of AREAS.filter(a => a === area || adjacent(a, area))) {
 if (target < 1 || target > 8 || !victim.areas[target]) continue;
 if (action.gradeMax === undefined || context.game.battleGrade(victim, target) <= action.gradeMax) {
-context.game.destroyBattle(victim, target, context.owner);
+context.game.destroyBattle(victim, target, context.owner, "effect", context.card);
 }
 }
 return true;
@@ -936,7 +970,68 @@ for (let i = player.deck.length - 1; i > 0; i--) {
 const j = Math.floor(Math.random() * (i + 1));
 [player.deck[i], player.deck[j]] = [player.deck[j], player.deck[i]];
 }
-for (const area of AREAS) if (player.areas[area]) context.game.destroyBattle(player, area, context.owner);
+for (const area of AREAS) if (player.areas[area]) context.game.destroyBattle(player, area, context.owner, "effect", context.card);
+return true;
+};
+}
+if (kind === "destroy-source") {
+object(action, ["kind"], path);
+return context => {
+const area = context.game.battleAreaOf(context.owner, context.card);
+if (area) context.game.destroyBattle(context.owner, area, context.owner, "effect", context.card);
+return true;
+};
+}
+if (kind === "mill-destroy-by-grade") {
+object(action, ["kind", "count"], path);
+const count = countOf(action, path);
+return async context => {
+const { game, owner} = context;
+const opponent = game.opp(owner);
+const milled = game.mill(owner, count);
+for (const card of milled) {
+const grade = card.def.grade;
+if (typeof grade!== "number") continue;
+const options = AREAS.filter(area => opponent.areas[area] &&
+game.battleGrade(opponent, area) <= grade).map(area => ({ area,
+grade: game.battleGrade(opponent, area),
+label: "區域 " + area + "「" + top(opponent.areas[area]).def.name_zh + "」"}));
+if (!options.length) continue;
+const selected = await chooseDestroyTargets(context, opponent, options, 0, 1, Infinity,
+"選擇要破壞的交戰卡（等級 " + grade + " 以下）");
+for (const area of selected) game.destroyBattle(opponent, area, owner, "effect", context.card);
+}
+return true;
+};
+}
+if (kind === "reveal-monster-deck-iv") {
+object(action, ["kind", "keywordsAny"], path);
+const keywords = textList(action.keywordsAny, path + ".keywordsAny");
+return context => {
+const { game, owner} = context;
+const iv = owner.monsterDeck.find(card => card.def.grade === 4);
+if (!iv) return true;
+game.logMsg(owner.idx, "公開怪獸牌組等級IV「" + iv.def.name_zh + "」。");
+if ((iv.def.keywords || []).some(k => keywords.includes(k))) game.drawCards(owner, 1);
+return true;
+};
+}
+if (kind === "destroy-same-column-chosen") {
+object(action, ["kind", "filter"], path);
+const matches = cardFilter(action.filter, path + ".filter");
+return async context => {
+const { game, owner} = context;
+const own = AREAS.filter(area => {
+const card = top(owner.areas[area]);
+return card && matches({ def: {...card.def, grade: game.battleGrade(owner, area)}});
+});
+if (!own.length) return true;
+const area = await game.chooseArea(owner, own, "選擇自己的交戰卡", false, true, owner);
+if (area === null) return true;
+const opponent = game.opp(owner);
+for (const target of AREAS.filter(a => sameColumn(a, area))) {
+if (opponent.areas[target]) game.destroyBattle(opponent, target, owner, "effect", context.card);
+}
 return true;
 };
 }

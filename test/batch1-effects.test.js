@@ -59,9 +59,9 @@ async function appearBattle(game, p, id, area, origin = "hand") {
 }
 
 test("batch 1 binds 88 appearance groups and all compile battle-ready", () => {
-  assert.equal(Object.keys(definitions).length, 88);
-  for (const id of Object.keys(definitions)) {
-    assert.ok(byId[id].keywords.includes("出現時"), id);
+  const batch1 = Object.keys(definitions).filter(id => byId[id].keywords.includes("出現時"));
+  assert.equal(batch1.length, 88);
+  for (const id of batch1) {
     assert.deepEqual(byId[id].effectDefinitions, definitions[id], id);
     assert.equal(rules.isBattleReady(byId[id]), true, id);
   }

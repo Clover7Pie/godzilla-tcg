@@ -425,5 +425,115 @@
  ],
  "BP05-039": [
   "cp_no_opp_strategy_5000"
+ ],
+ "BP01-010": [
+  "rage_gain_destroy_same_col_all"
+ ],
+ "BP01-033": [
+  "strategy_grade_minus1_per_invaded_step"
+ ],
+ "BP01-043": [
+  "on_repel_destroy_all_le6_if_discard_monsters5_awaken4"
+ ],
+ "BP01-052": [
+  "protect_opp_effect_awaken4_discard_monsters5"
+ ],
+ "BP01-071": [
+  "cp_same_col_opp_monster_5000",
+  "destroy_self_on_opp_rage_gain"
+ ],
+ "BP01-080": [
+  "strategy_grade_minus2_if_opp_strategy",
+  "protect_own_battle_le5_area15_opp_effect"
+ ],
+ "BP01-080#2": [
+  "strategy_grade_minus2_if_opp_strategy",
+  "protect_own_battle_le5_area15_opp_effect"
+ ],
+ "BP02-006": [
+  "threat_per_strategy_if_under_fourth_form"
+ ],
+ "BP02-073": [
+  "strat_destroy_same_col_le6_on_own_battle_appear"
+ ],
+ "BP03-029": [
+  "reduce_opp_battle_grade3_under5"
+ ],
+ "BP03-053": [
+  "protect_opp_effect_opp_rage0",
+  "cp_per_opp_rage_same_col_3000"
+ ],
+ "BP03-058": [
+  "end_move_left_right_then_destroy_if_adjacent_monster"
+ ],
+ "BP03-062": [
+  "destroy_self_on_opp_invasion",
+  "counterattack_return_hokokuseiju"
+ ],
+ "BP03-067": [
+  "appear_from_discard_destroy_lowest_if_2colors",
+  "cp_per_other_battle_color"
+ ],
+ "BP03-078": [
+  "strat_destroy_leftmost_rightmost_if_3"
+ ],
+ "BP04-002": [
+  "opp_battle_destroyed_same_col_discard_to2_if_strat1"
+ ],
+ "BP04-014": [
+  "discard_battle_destroy_le4_if_opp_rage0",
+  "repel_guard_discard_battle_awaken6"
+ ],
+ "BP04-015": [
+  "discard_battle_destroy_le6_if_opp_rage0"
+ ],
+ "BP04-022": [
+  "on_repelled_mill5_destroy_per_green_battle"
+ ],
+ "BP04-039": [
+  "move_adjacent_own_monster_on_own_nonred_destroyed"
+ ],
+ "BP04-048": [
+  "protect_own_strategies_opp_effect"
+ ],
+ "BP04-049": [
+  "repel_start_mill_branch_grade8"
+ ],
+ "BP04-064": [
+  "repel_start_destroy_self_opp_rage_minus3_if_discard_green10"
+ ],
+ "BP04-085": [
+  "return_to_hand_from_strategy_discard_if_2_green",
+  "protect_named_ghidorah_area15_opp_effect_opp_turn"
+ ],
+ "BP05-030": [
+  "cp_empty_hand_10000",
+  "to_bottom_on_destroy",
+  "play_grade_minus1_overwhelm"
+ ],
+ "BP05-034": [
+  "revive_same_from_deck_on_opp_effect_destroy"
+ ],
+ "BP05-036": [
+  "cp_overwhelm_5000",
+  "end_destroy_self_if_cp_ge5000"
+ ],
+ "BP05-040": [
+  "protect_opp_monster_effect_awaken6",
+  "protect_opp_effect_awaken8"
+ ],
+ "BP05-066": [
+  "strat_destroy_same_col_rage_if_2"
+ ],
+ "FC01-006": [
+  "protect_own_battle_opp_effect_opp_turn_opp_battles_le2"
+ ],
+ "PR-016": [
+  "repel_start_stack_trait_destroy_end",
+  "cp_if_under_5000"
+ ],
+ "SC01-004": [
+  "cp_rage3_5000",
+  "to_bottom_on_destroy"
  ]
 }

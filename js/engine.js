@@ -135,7 +135,7 @@
       areas: { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null, 7: null, 8: null },
       monster: { stack: [], area: 1, rage: 0, rageImages: [] },
       strategies: [null, null], // {card, placedTurn}
-      monsterPlayed: false, advanced: false,
+      monsterPlayed: false, advanced: false, invadedSteps: 0,
     };
   };
 
@@ -190,6 +190,7 @@
   Game.prototype.beginTurn = function () {
     var s = this.state, p = s.players[s.current];
     s.destroyedThisTurn = [0, 0];
+    for (var pl of s.players) pl.invadedSteps = 0;
     s.phase = "start";
     this.logMsg("— 第 " + s.turn + " 回合：", p.idx, "的回合 —");
     if (this.opts.onAutoPhase) {
@@ -211,8 +212,10 @@
       var slot = p.strategies[i];
       if (slot && slot.placedTurn < s.turn && !hasFx(slot.card.def, "base") && !hasFx(slot.card.def, "persistent_strategy")) {
         this.logMsg(p.idx, "捨棄上回合的戰略卡「" + p.strategies[i].card.def.name_zh + "」。");
-        p.discard.push(p.strategies[i].card);
+        var discardedStrategy = p.strategies[i].card;
+        p.discard.push(discardedStrategy);
         p.strategies[i] = null;
+        this.onStrategyToDiscard(p, discardedStrategy);
       }
     }
     // 7.2.4 rage -> 0
@@ -276,6 +279,9 @@
     var o = this.opp(p);
     if (hasFx(def, "threat_rage2_5000") && m.rage >= 2) t += 5000;
     if (hasFx(def, "threat_per_opp_strategy")) t += 5000 * o.strategies.filter(Boolean).length;
+    if (hasFx(def, "threat_per_strategy_if_under_fourth_form") &&
+        m.stack.slice(0, -1).some(c => hasTrait(c.def, "第四形態")))
+      t += 10000 * p.strategies.filter(Boolean).length;
     if (hasFx(def, "threat_under4_15000")) {
       var under = m.stack.slice(0, -1);
       if (under.some(function (c) { return c.def.grade === 4; })) t += 15000;
@@ -333,6 +339,12 @@
       if (sameColumn(area, o.monster.area)) cp += 3000;
     }
     if (hasFx(def, "cp_overwhelm_3000") && m.area >= o.monster.area) cp += 3000;
+    if (hasFx(def, "cp_overwhelm_5000") && m.area >= o.monster.area) cp += 5000;
+    if (hasFx(def, "cp_empty_hand_10000") && p.hand.length === 0) cp += 10000;
+    if (hasFx(def, "cp_rage3_5000") && m.rage >= 3) cp += 5000;
+    if (hasFx(def, "cp_per_opp_rage_same_col_3000") && sameColumn(area, o.monster.area)) cp += 3000 * o.monster.rage;
+    if (hasFx(def, "cp_same_col_opp_monster_5000") && sameColumn(area, o.monster.area)) cp += 5000;
+    if (hasFx(def, "cp_if_under_5000") && stack.length > 1) cp += 5000;
     if (hasFx(def, "cp_under_monster") && m.stack.length > 1) cp += 3000;
     if (hasFx(def, "cp_awaken6_under") && m.area >= 6) {
       var under = m.stack.length - 1;
@@ -429,6 +441,7 @@
     if (hasFx(def, "play_grade_minus1_if_advancing") && p.advanced &&
         this.state.current === p.idx && p.monster.area >= this.opp(p).monster.area) g -= 1;
     if (hasFx(def, "play_grade_minus4_if_area8") && p.monster.area === 8) g -= 4;
+    if (hasFx(def, "play_grade_minus1_overwhelm") && p.monster.area >= this.opp(p).monster.area) g -= 1;
     if (hasFx(def, "play_grade_minus2_if_discard_evolution_biollante") &&
         p.discard.some(c => (c.def.keywords || []).some(k => k.startsWith("進化")) && hasTrait(c.def, "碧奧蘭蒂"))) g -= 2;
     if (hasFx(def, "play_grade_minus2_if_opp_strategies2") && this.opp(p).strategies.filter(Boolean).length >= 2) g -= 2;
@@ -446,6 +459,8 @@
   Game.prototype.canPlayStrategy = function (p, card) {
     var grade = card.def.grade;
     if (hasFx(card.def, "strategy_grade_minus2_overwhelm") && p.monster.area >= this.opp(p).monster.area) grade -= 2;
+    if (hasFx(card.def, "strategy_grade_minus2_if_opp_strategy") && this.opp(p).strategies.some(Boolean)) grade -= 2;
+    if (hasFx(card.def, "strategy_grade_minus1_per_invaded_step")) grade -= (p.invadedSteps || 0);
     return Math.max(0, grade) <= p.monster.area && this.canPlaceStrategy(p);
   };
   Game.prototype.monsterPlayMode = function (p, card) {
@@ -673,6 +688,36 @@
         }
       });
     }
+    // Batch 2 discard watchers
+    if (card.def.kind === "交戦") {
+      var mdef = this.monsterDef(p), o = this.opp(p);
+      for (var spec of [["discard_battle_destroy_le4_if_opp_rage0", 4],
+                        ["discard_battle_destroy_le6_if_opp_rage0", 6]]) {
+        if (hasFx(mdef, spec[0]) && o.monster.rage === 0) {
+          let maxGrade = spec[1];
+          this.queueAbility(p, "「" + mdef.name_zh + "」捨棄交戰卡", () =>
+            this.destroyChoice(p, o, maxGrade, 1,
+              "選擇 1 張對手等級 " + maxGrade + " 以下的交戰卡破壞", AREAS,
+              { sourceCard: top(p.monster.stack) }));
+        }
+      }
+    }
+    if (this.state.current === p.idx && hasFx(card.def, "appear_from_discard_destroy_lowest_if_2colors")) {
+      this.queueAbility(p, "「" + card.def.name_zh + "」從棄牌區出現", async () => {
+        if (!p.discard.includes(card)) return;
+        if (battleColors(battleCards(p)).size < 2) return;
+        var area = await this.chooseArea(p, this.battleAreas(p, card), "選擇「" + card.def.name_zh + "」出現的區域", false, true);
+        if (area === null) return;
+        p.discard.splice(p.discard.indexOf(card), 1);
+        this.placeBattle(p, card, area, "discard");
+        var o = this.opp(p);
+        var occupied = AREAS.filter(a => o.areas[a]);
+        if (!occupied.length) return;
+        var lowest = Math.min(...occupied.map(a => this.battleGrade(o, a)));
+        await this.destroyChoice(p, o, Infinity, 1, "選擇 1 張對手等級最低的交戰卡破壞",
+          occupied.filter(a => this.battleGrade(o, a) === lowest), { sourceCard: card, optional: true });
+      });
+    }
     return true;
   };
 
@@ -687,12 +732,40 @@
     return milled;
   };
 
-  Game.prototype.destroyBattle = function (owner, area, source = owner, cause = "effect") {
+  // Batch 2: opponent-effect destroy protection. All protections below are
+  // opponent-effect only; crush/replace/own effects are never blocked.
+  Game.prototype.isBattleDestroyProtected = function (owner, area, source, cause, sourceCard) {
+    if (cause !== "effect" || !source || source === owner) return false;
+    var stack = owner.areas[area];
+    if (!stack) return false;
+    var def = top(stack).def, o = this.opp(owner);
+    if (hasFx(def, "indestructible_rage3") && owner.monster.rage >= 3 && area <= 5) return true;
+    if (hasFx(def, "protect_opp_effect_awaken4_discard_monsters5") && area <= 5 &&
+        owner.monster.area >= 4 &&
+        owner.discard.filter(c => c.def.kind === "怪獣").length >= 5) return true;
+    if (hasFx(def, "protect_opp_effect_opp_rage0") && o.monster.rage === 0) return true;
+    if (hasFx(def, "protect_opp_effect_awaken8") && owner.monster.area >= 8) return true;
+    if (hasFx(def, "protect_opp_monster_effect_awaken6") && owner.monster.area >= 6 &&
+        sourceCard && sourceCard.def.kind === "怪獣") return true;
+    for (var slot of owner.strategies) {
+      if (!slot) continue;
+      var sdef = slot.card.def;
+      if (hasFx(sdef, "protect_own_battle_le5_area15_opp_effect") && area <= 5 &&
+          this.battleGrade(owner, area) <= 5) return true;
+      if (hasFx(sdef, "protect_named_ghidorah_area15_opp_effect_opp_turn") &&
+          this.state.current !== owner.idx && area <= 5 &&
+          def.name_jp === "高次元怪獣ギドラ") return true;
+      if (hasFx(sdef, "protect_own_battle_opp_effect_opp_turn_opp_battles_le2") &&
+          this.state.current !== owner.idx && battleCards(o).length <= 2) return true;
+    }
+    return false;
+  };
+
+  Game.prototype.destroyBattle = function (owner, area, source = owner, cause = "effect", sourceCard = null) {
     var stack = owner.areas[area];
     if (!stack) return false;
     var topCard = top(stack);
-    if (cause === "effect" && source !== owner && hasFx(topCard.def, "indestructible_rage3") &&
-        owner.monster.rage >= 3 && area <= 5) {
+    if (this.isBattleDestroyProtected(owner, area, source, cause, sourceCard)) {
       this.logMsg(owner.idx, "的「" + topCard.def.name_zh + "」不受", source?.idx ?? this.opp(owner).idx, "效果破壞。");
       return false;
     }
@@ -721,7 +794,8 @@
       var destroyedGrade = topCard.def.grade;
       this.queueAbility(watcher, "「" + this.monsterDef(watcher).name_zh + "」連鎖破壞", () => {
         for (var a = 1; a <= 8; a++) {
-          if (owner.areas[a] && this.battleGrade(owner, a) <= destroyedGrade) this.destroyBattle(owner, a, watcher);
+          if (owner.areas[a] && this.battleGrade(owner, a) <= destroyedGrade)
+            this.destroyBattle(owner, a, watcher, "effect", top(watcher.monster.stack));
         }
       });
     }
@@ -745,20 +819,94 @@
         if (rodan) this.takeCard(owner.discard, owner.hand, rodan);
       });
     }
+    // Batch 2 destroy watchers
+    if (cause !== "replace" && sameColumn(area, watcher.monster.area) &&
+        hasFx(this.monsterDef(watcher), "opp_battle_destroyed_same_col_discard_to2_if_strat1") &&
+        watcher.strategies.some(slot => slot && slot.card.def.grade === 1)) {
+      this.queueAbility(watcher, "「" + this.monsterDef(watcher).name_zh + "」破壞連鎖",
+        () => this.discardTo(owner, 2, watcher));
+    }
+    if (cause !== "replace" && this.state.current !== owner.idx &&
+        !rules.colorsOf(topCard.def).includes("赤")) {
+      for (let battle of battleCards(owner)) {
+        if (!hasFx(battle.def, "move_adjacent_own_monster_on_own_nonred_destroyed")) continue;
+        this.queueAbility(owner, "「" + battle.def.name_zh + "」移動", async () => {
+          var from = this.battleAreaOf(owner, battle);
+          if (!from) return;
+          var dests = AREAS.filter(a => a !== owner.monster.area && adjacent(a, owner.monster.area));
+          var to = await this.chooseArea(owner, dests, "選擇「" + battle.def.name_zh + "」移動到的怪獸鄰接區域", false, true);
+          if (to !== null && to !== from) this.moveBattleTo(owner, from, to);
+        });
+      }
+    }
+    if (cause === "effect" && source !== owner &&
+        hasFx(topCard.def, "revive_same_from_deck_on_opp_effect_destroy")) {
+      this.queueAbility(owner, "「" + topCard.def.name_zh + "」從牌庫出現", async () => {
+        var same = owner.deck.filter(c => c.num === topCard.num);
+        var card = same.length ? await this.chooseCard(owner, same, "選擇同名卡在區域 1～5 出現", true) : null;
+        if (card) {
+          var areas = this.battleAreas(owner, card).filter(a => a <= 5);
+          var dest = areas.length ? await this.chooseArea(owner, areas, "選擇出現的區域（1～5）", false, true) : null;
+          if (dest !== null) {
+            owner.deck.splice(owner.deck.indexOf(card), 1);
+            this.placeBattle(owner, card, dest, "deck");
+          }
+        }
+        shuffle(owner.deck);
+      });
+    }
+    if ((cause === "effect" || cause === "crush") &&
+        hasFx(topCard.def, "counterattack_return_hokokuseiju")) {
+      this.queueAbility(owner, "「" + topCard.def.name_zh + "」【逆襲】", async () => {
+        var target = await this.chooseCard(owner, owner.discard.filter(c =>
+          c.def.kind === "怪獣" && hasTrait(c.def, "護國聖獸")),
+          "【逆襲】選擇最多 1 張《護國聖獸》怪獸卡返回手牌", true);
+        if (target) this.takeCard(owner.discard, owner.hand, target);
+      });
+    }
     this.queueCardEffects("battle-destroyed", owner, topCard, { area: area, source: source, cause: cause });
     return true;
+  };
+
+  // Move a battle stack, destroying any occupant of the destination (replace).
+  Game.prototype.moveBattleTo = function (p, from, to) {
+    if (!p.areas[from] || from === to) return;
+    if (p.areas[to]) this.destroyBattle(p, to, p, "replace");
+    this.moveBattle(p, from, to);
   };
 
   Game.prototype.blockedEffectMovement = function (p, source) {
     return source !== p && p.strategies.some(slot => slot && hasFx(slot.card.def, "block_opp_effect_movement"));
   };
 
-  Game.prototype.destroyStrategy = function (p, card) {
+  Game.prototype.isStrategyDestroyProtected = function (p, source, cause) {
+    if (cause !== "effect" || !source || source === p) return false;
+    return battleCards(p).some(c => hasFx(c.def, "protect_own_strategies_opp_effect"));
+  };
+
+  Game.prototype.onStrategyToDiscard = function (p, card) {
+    if (!hasFx(card.def, "return_to_hand_from_strategy_discard_if_2_green")) return;
+    if (battleCards(p).filter(c => rules.colorsOf(c.def).includes("緑")).length < 2) return;
+    this.queueAbility(p, "「" + card.def.name_zh + "」返回手牌", async () => {
+      if (!p.discard.includes(card)) return;
+      var req = { kind: "yes-no", player: p.idx, prompt: "要將「" + card.def.name_zh + "」從棄牌區返回手牌嗎？" };
+      if ((await this.chooseOrDefault(req, { yes: false }))?.yes && this.takeCard(p.discard, p.hand, card)) {
+        this.logMsg(p.idx, "將「" + card.def.name_zh + "」返回手牌。");
+      }
+    });
+  };
+
+  Game.prototype.destroyStrategy = function (p, card, source = p, cause = "effect", sourceCard = null) {
     var slot = p.strategies.findIndex(s => s?.card === card);
     if (slot < 0) return false;
+    if (this.isStrategyDestroyProtected(p, source, cause)) {
+      this.logMsg(p.idx, "的戰略卡「" + card.def.name_zh + "」不受", source?.idx ?? this.opp(p).idx, "效果破壞。");
+      return false;
+    }
     p.strategies[slot] = null;
     p.discard.push(card);
     this.logMsg(p.idx, "的「" + card.def.name_zh + "」被破壞。");
+    this.onStrategyToDiscard(p, card);
     return true;
   };
 
@@ -795,13 +943,26 @@
       let reached = area + 1;
       p.monster.area = reached;
       moved = true;
+      if (invasionCost) {
+        p.invadedSteps = (p.invadedSteps || 0) + 1;
+        if (i === 0) {
+          let defender = this.opp(p);
+          for (let battle of battleCards(defender)) {
+            if (!hasFx(battle.def, "destroy_self_on_opp_invasion")) continue;
+            this.queueAbility(defender, "「" + battle.def.name_zh + "」對手進攻", () => {
+              var at = this.battleAreaOf(defender, battle);
+              if (at) this.destroyBattle(defender, at, defender, "effect", battle);
+            });
+          }
+        }
+      }
       this.logMsg(p.idx, "的怪獸前進至區域 " + p.monster.area + "。");
       let crushed = this.destroyBattle(p, reached, p, "crush");
       if (reached === 8 && hasFx(def, "arrive_8_destroy_all")) {
         this.queueAbility(p, "「" + def.name_zh + "」抵達區域 8", () => {
           for (var a of AREAS) {
             this.destroyBattle(p, a);
-            this.destroyBattle(this.opp(p), a, p);
+            this.destroyBattle(this.opp(p), a, p, "effect", top(p.monster.stack));
           }
         });
       }
@@ -841,7 +1002,7 @@
     if (hasFx(def, "advance_discard_to_token_crystal")) {
       var paid = await this.chooseCard(p, p.hand, "可以捨棄 1 張手牌使「結晶體」出現", true, true);
       if (paid) {
-        this.takeCard(p.hand, p.discard, paid);
+        this.discardHandCard(p, paid, p);
         await this.summonTokens(p, "BP02-T03", 1);
       }
     }
@@ -850,7 +1011,7 @@
     if (hasFx(def, "advance_stack_minus_zero_destroy_revive_kg")) {
       var stack = p.monster.stack;
       if (await this.stackFromDiscard(p, top(stack), 3, c => hasTrait(c.def, "-0.0"))) {
-        await this.destroyChoice(p, o, Infinity, 3, "選擇 3 張對手交戰卡破壞");
+        await this.destroyChoice(p, o, Infinity, 3, "選擇 3 張對手交戰卡破壞", AREAS, { sourceCard: top(p.monster.stack) });
         this.mill(p, 3);
         await this.appearFrom(p, p.discard, c => hasTrait(c.def, "王者基多拉"), 3, true);
       }
@@ -862,15 +1023,15 @@
       this.lowerRage(o, 1);
     }
     if (hasFx(def, "advance_destroy_le6_if_rage2") && p.monster.rage >= 2) {
-      await this.destroyChoice(p, o, 6, 1, "選擇 1 張對手等級 6 以下的交戰卡破壞");
+      await this.destroyChoice(p, o, 6, 1, "選擇 1 張對手等級 6 以下的交戰卡破壞", AREAS, { sourceCard: top(p.monster.stack) });
     }
     if (hasFx(def, "advance_destroy3_le4")) {
-      await this.destroyChoice(p, o, 4, 3, "選擇最多 3 張對手等級 4 以下的交戰卡破壞");
+      await this.destroyChoice(p, o, 4, 3, "選擇最多 3 張對手等級 4 以下的交戰卡破壞", AREAS, { sourceCard: top(p.monster.stack) });
     }
     if (hasFx(def, "advance_mill_destroy_le5")) {
       var milled = this.mill(p, 1);
       if (milled.length && milled[0].def.kind === "怪獣") {
-        await this.destroyChoice(p, o, 5, 1, "磨到怪獸卡！選擇 1 張對手等級 5 以下的交戰卡破壞");
+        await this.destroyChoice(p, o, 5, 1, "磨到怪獸卡！選擇 1 張對手等級 5 以下的交戰卡破壞", AREAS, { sourceCard: top(p.monster.stack) });
       }
     }
     if (hasFx(def, "advance_rage_plus1_if_discarded") && invasionCost.def.kind === "怪獣") {
@@ -906,18 +1067,16 @@
       var battles = p.hand.filter(function (c) { return c.def.kind === "交戦"; });
       var dc = await this.chooseCard(p, battles, "可捨棄 1 張交戰卡，破壞所有等級在其以下的對手交戰卡", true);
       if (dc) {
-        this.removeFromHand(p, dc.uid);
-        p.discard.push(dc);
-        this.logMsg(p.idx, "捨棄「" + dc.def.name_zh + "」（等級 " + dc.def.grade + "）。");
+        this.discardHandCard(p, dc, p);
         for (var a = 1; a <= 8; a++) {
           var st = o.areas[a];
-          if (st && this.battleGrade(o, a) <= dc.def.grade) this.destroyBattle(o, a, p);
+          if (st && this.battleGrade(o, a) <= dc.def.grade) this.destroyBattle(o, a, p, "effect", top(p.monster.stack));
         }
       }
     }
   };
 
-  Game.prototype.destroyChoice = async function (actor, victim, maxGrade, maxCount, prompt, areas = AREAS) {
+  Game.prototype.destroyChoice = async function (actor, victim, maxGrade, maxCount, prompt, areas = AREAS, opts = {}) {
     if (maxCount <= 0) return;
     var options = [];
     for (var a of areas) {
@@ -926,16 +1085,18 @@
       var def = top(st).def;
       var grade = this.battleGrade(victim, a);
       if (grade > maxGrade) continue;
+      if (opts.maxCP !== undefined && this.battleCP(victim, a) > opts.maxCP) continue;
       options.push({ area: a, grade: grade, label: "區域 " + a + "「" + def.name_zh + "」（等級 " + grade + "）" });
     }
     if (!options.length) { this.logMsg("沒有可破壞的目標。"); return; }
     var count = Math.min(maxCount, options.length);
+    var min = opts.optional ? 0 : count;
     var defaults = options.slice(0, count).map(function (o) { return o.area; });
-    var req = { kind: "destroy-targets", player: actor.idx, options: options, min: count, max: count, prompt: prompt };
+    var req = { kind: "destroy-targets", player: actor.idx, options: options, min: min, max: count, prompt: prompt };
     var sel = await this.chooseOrDefault(req, { areas: defaults });
     var selected = Array.isArray(sel?.areas) ? [...new Set(sel.areas)] : [];
-    if (selected.length !== count || selected.some(a => !options.some(o => o.area === a))) selected = defaults;
-    for (var area of selected) this.destroyBattle(victim, area, actor);
+    if (selected.length < min || selected.length > count || selected.some(a => !options.some(o => o.area === a))) selected = defaults;
+    for (var area of selected) this.destroyBattle(victim, area, actor, "effect", opts.sourceCard || null);
   };
 
   Game.prototype.evolveChoice = async function (p, maxGrade) {
@@ -1016,7 +1177,7 @@
     slot.rageStored = before + reduced;
     this.logMsg(p.idx, "的「" + slot.card.def.name_zh + "」累積至 " + slot.rageStored + " 張怒氣卡。");
     if (before < 15 && slot.rageStored >= 15) {
-      for (var area of AREAS) this.destroyBattle(o, area, p);
+      for (var area of AREAS) this.destroyBattle(o, area, p, "effect", slot.card);
     }
     if (before < 22 && slot.rageStored >= 22) await this.discardTo(o, 0, p);
     if (before < 30 && slot.rageStored >= 30) this.endGame(p.idx, slot.card.def.name_zh);
@@ -1029,11 +1190,12 @@
     if (hasFx(def, "rage_gain_destroy_same_area_le6")) {
       this.queueAbility(p, label, () => {
         var stack = o.areas[p.monster.area];
-        if (stack && this.battleGrade(o, p.monster.area) <= 6) this.destroyBattle(o, p.monster.area, p);
+        if (stack && this.battleGrade(o, p.monster.area) <= 6)
+          this.destroyBattle(o, p.monster.area, p, "effect", top(p.monster.stack));
       });
     }
     if (hasFx(def, "rage_gain_destroy_per_crystal")) {
-      this.queueAbility(p, label, () => this.destroyChoice(p, o, 5, crystalCount(p), "依結晶體數量選擇對手等級 5 以下交戰卡"));
+      this.queueAbility(p, label, () => this.destroyChoice(p, o, 5, crystalCount(p), "依結晶體數量選擇對手等級 5 以下交戰卡", AREAS, { sourceCard: top(p.monster.stack) }));
     }
     if (hasFx(def, "rage_gain_token_crystals2")) {
       this.queueAbility(p, label, () => this.summonTokens(p, "BP02-T03", 2));
@@ -1043,15 +1205,30 @@
       this.queueAbility(p, "「" + this.monsterDef(p).name_zh + "」怒氣增加", async () => {
         var milled = this.mill(p, 1);
         if (milled[0]?.def.kind === "怪獣") {
-          await this.destroyChoice(p, o, 6, 1, "牌庫頂是怪獸卡。選擇 1 張對手等級 6 以下的交戰卡破壞");
+          await this.destroyChoice(p, o, 6, 1, "牌庫頂是怪獸卡。選擇 1 張對手等級 6 以下的交戰卡破壞", AREAS, { sourceCard: top(p.monster.stack) });
         }
+      });
+    }
+    if (hasFx(def, "rage_gain_destroy_same_col_all")) {
+      this.queueAbility(p, label, () => {
+        for (var area of COL[p.monster.area]) {
+          if (o.areas[area]) this.destroyBattle(o, area, p, "effect", top(p.monster.stack));
+        }
+      });
+    }
+    for (let battle of battleCards(o)) {
+      if (!hasFx(battle.def, "destroy_self_on_opp_rage_gain")) continue;
+      this.queueAbility(o, "「" + battle.def.name_zh + "」對手怒氣增加", () => {
+        var at = this.battleAreaOf(o, battle);
+        if (at) this.destroyBattle(o, at, o, "effect", battle);
       });
     }
     // SD01-013 strategy trigger
     var triggers = p.strategies.filter(s => this.state.current === p.idx && s && hasFx(s.card.def, "strat_rage_trigger_destroy_le6"));
     for (var i = 0; i < triggers.length; i++) {
+      let triggerCard = triggers[i].card;
       this.queueAbility(p, "「銀座毀滅」怒氣增加", () =>
-        this.destroyChoice(p, o, 6, 1, "【銀座毀滅】選擇 1 張對手等級 6 以下的交戰卡破壞"));
+        this.destroyChoice(p, o, 6, 1, "【銀座毀滅】選擇 1 張對手等級 6 以下的交戰卡破壞", AREAS, { sourceCard: triggerCard }));
     }
   };
 
@@ -1148,6 +1325,20 @@
       this.queueAbility(p, "「" + card.def.name_zh + "」【出現時】", () => this.onBattleAppear(p, card, evolved));
     }
     this.queueCardEffects("battle-appeared", p, card, { area: this.battleAreaOf(p, card), evolved: evolved, origin: origin });
+    if (this.state.current === p.idx) {
+      let appearedArea = this.battleAreaOf(p, card);
+      for (let slot of p.strategies) {
+        if (!slot || !hasFx(slot.card.def, "strat_destroy_same_col_le6_on_own_battle_appear")) continue;
+        let strategyCard = slot.card;
+        this.queueAbility(p, "「" + strategyCard.def.name_zh + "」交戰卡出現", () => {
+          var o = this.opp(p);
+          for (var area of AREAS) {
+            if (o.areas[area] && sameColumn(area, appearedArea) && this.battleGrade(o, area) <= 6)
+              this.destroyBattle(o, area, p, "effect", strategyCard);
+          }
+        });
+      }
+    }
   };
 
   Game.prototype.onBattleAppear = async function (p, card, evolved) {
@@ -1237,10 +1428,10 @@
     if (hasFx(def, "appear_opp_advance1")) this.advanceMonster(o, 1, null, p);
     if (hasFx(def, "appear_opp_rage_minus1_if_4_battles") && battleCards(p).length >= 4) this.lowerRage(o, 1);
     if (hasFx(def, "appear_strategy1_destroy_le6") && p.strategies.some(slot => slot?.card.def.grade === 1)) {
-      await this.destroyChoice(p, o, 6, 1, "選擇 1 張對手等級 6 以下的交戰卡破壞");
+      await this.destroyChoice(p, o, 6, 1, "選擇 1 張對手等級 6 以下的交戰卡破壞", AREAS, { sourceCard: top(p.monster.stack) });
     }
     if (hasFx(def, "appear_second_form_destroy_per_strategy") && p.monster.stack.slice(0, -1).some(c => hasTrait(c.def, "第二形態"))) {
-      await this.destroyChoice(p, o, 6, p.strategies.filter(Boolean).length, "按戰略卡張數選擇對手等級 6 以下的交戰卡");
+      await this.destroyChoice(p, o, 6, p.strategies.filter(Boolean).length, "按戰略卡張數選擇對手等級 6 以下的交戰卡", AREAS, { sourceCard: top(p.monster.stack) });
     }
     if (hasFx(def, "appear_unknown_life_discard_strategy_advance") &&
         p.monster.stack.slice(0, -1).some(c => c.def.name_jp === "巨大不明生物")) {
@@ -1262,14 +1453,14 @@
         c => c.def.kind === "交戦" && rules.colorsOf(c.def).includes(color)), "discard");
     }
     if (hasFx(def, "appear_blue_destroy_le5") && battleColors(battleCards(p)).has("青")) {
-      await this.destroyChoice(p, o, 5, 1, "選擇 1 張對手等級 5 以下交戰卡破壞");
+      await this.destroyChoice(p, o, 5, 1, "選擇 1 張對手等級 5 以下交戰卡破壞", AREAS, { sourceCard: top(p.monster.stack) });
     }
     if (hasFx(def, "appear_destroy_area_adj_same_col_le6")) {
-      await this.destroyAdjacent(p, o, 6, COL[p.monster.area]);
+      await this.destroyAdjacent(p, o, 6, COL[p.monster.area], top(p.monster.stack));
     }
     if (hasFx(def, "appear_three_discard_colors_rage_minus1") && battleColors(p.discard).size >= 3) this.lowerRage(o, 1);
     if (hasFx(def, "appear_three_discard_colors_destroy_le5") && battleColors(p.discard).size >= 3) {
-      await this.destroyChoice(p, o, 5, 1, "選擇 1 張對手等級 5 以下交戰卡破壞");
+      await this.destroyChoice(p, o, 5, 1, "選擇 1 張對手等級 5 以下交戰卡破壞", AREAS, { sourceCard: top(p.monster.stack) });
     }
     if (hasFx(def, "appear_token_tentacle") || hasFx(def, "appear_token_tentacles_all")) {
       var neighbors = AREAS.filter(a => adjacent(a, p.monster.area));
@@ -1291,18 +1482,18 @@
       this.lowerRage(o, 1);
     }
     if (hasFx(def, "appear_opp_discard_to_4")) await this.discardTo(o, 4, p);
-    if (hasFx(def, "appear_destroy_le4")) await this.destroyChoice(p, o, 4, 1, "選擇 1 張對手等級 4 以下的交戰卡破壞");
+    if (hasFx(def, "appear_destroy_le4")) await this.destroyChoice(p, o, 4, 1, "選擇 1 張對手等級 4 以下的交戰卡破壞", AREAS, { sourceCard: top(p.monster.stack) });
     if (hasFx(def, "appear_destroy_same_col")) {
       for (var a = 1; a <= 8; a++) {
         var st = o.areas[a];
-        if (st && sameColumn(a, p.monster.area)) this.destroyBattle(o, a, p);
+        if (st && sameColumn(a, p.monster.area)) this.destroyBattle(o, a, p, "effect", top(p.monster.stack));
       }
     }
     if (hasFx(def, "appear_destroy_all_le3")) {
       for (var a = 1; a <= 8; a++) {
         var s1 = p.areas[a], s2 = o.areas[a];
         if (s1 && this.battleGrade(p, a) <= 3) this.destroyBattle(p, a);
-        if (s2 && this.battleGrade(o, a) <= 3) this.destroyBattle(o, a, p);
+        if (s2 && this.battleGrade(o, a) <= 3) this.destroyBattle(o, a, p, "effect", top(p.monster.stack));
       }
     }
     if (hasFx(def, "appear_reveal_top")) {
@@ -1342,7 +1533,7 @@
           var sel = await this.chooseOrDefault(req, { areas: [] });
           var chosen = Array.isArray(sel?.areas) ? options.filter(function (o) { return sel.areas.includes(o.area); }) : [];
           if (chosen.reduce(function (sum, o) { return sum + o.grade; }, 0) <= budget) {
-            for (var target of chosen) this.destroyBattle(o, target.area, p);
+            for (var target of chosen) this.destroyBattle(o, target.area, p, "effect", top(p.monster.stack));
           }
         }
       }
@@ -1366,7 +1557,7 @@
         prompt: "【王者基多拉(1991)】選擇 1 項執行",
       };
       var sel2 = await this.choose(req2);
-      if (sel2.id === "destroy3") await this.destroyChoice(p, o, 5, 3, "選擇最多 3 張對手等級 5 以下的交戰卡破壞");
+      if (sel2.id === "destroy3") await this.destroyChoice(p, o, 5, 3, "選擇最多 3 張對手等級 5 以下的交戰卡破壞", AREAS, { sourceCard: top(p.monster.stack) });
       else if (sel2.id === "discard3") await this.discardTo(o, 3, p);
       else this.mill(p, 3);
     }
@@ -1389,9 +1580,7 @@
       var strats = p.hand.filter(function (c) { return c.def.kind === "戦略"; });
       var dc = await this.chooseCard(p, strats, "可捨棄 1 張戰略卡，使對手怒氣減少 1", true, true);
       if (dc) {
-        this.removeFromHand(p, dc.uid);
-        p.discard.push(dc);
-        this.logMsg(p.idx, "捨棄「" + dc.def.name_zh + "」。");
+        this.discardHandCard(p, dc, p);
         this.lowerRage(o, 1);
       }
     }
@@ -1403,19 +1592,21 @@
     p.strategies[slot] = { card: card, placedTurn: this.state.turn };
     this.logMsg(p.idx, "放置「" + card.def.name_zh + "」。");
     if ((card.def.effects || []).some(function (fx) {
-      return fx.startsWith("strat_") && !fx.startsWith("strat_repel_bonus_") && fx !== "strat_rage_trigger_destroy_le6";
+      return fx.startsWith("strat_") && !fx.startsWith("strat_repel_bonus_") &&
+        !["strat_rage_trigger_destroy_le6", "strat_destroy_same_col_le6_on_own_battle_appear"].includes(fx);
     })) this.queueAbility(p, "發動「" + card.def.name_zh + "」", () => this.resolveStrategy(p, card));
     this.queueCardEffects("strategy-placed", p, card, { slot: slot });
   };
 
-  Game.prototype.destroyAdjacent = async function (p, o, maxGrade, allowed = AREAS) {
+  Game.prototype.destroyAdjacent = async function (p, o, maxGrade, allowed = AREAS, sourceCard = null) {
     var req = { kind: "choose-area", player: p.idx, prompt: "指定要破壞交戰卡的對手區域（包含相鄰區域）" };
     if (allowed !== AREAS) req.options = allowed.map(a => ({ area: a, grade: this.battleGrade(o, a) || 0, label: "區域 " + a }));
     var sel = await this.chooseOrDefault(req, { area: allowed[0] });
     var target = allowed.includes(sel?.area) ? sel.area : allowed[0];
     for (var area of AREAS) {
       var stack = o.areas[area];
-      if (stack && (area === target || adjacent(area, target)) && this.battleGrade(o, area) <= maxGrade) this.destroyBattle(o, area, p);
+      if (stack && (area === target || adjacent(area, target)) && this.battleGrade(o, area) <= maxGrade)
+        this.destroyBattle(o, area, p, "effect", sourceCard);
     }
   };
 
@@ -1427,10 +1618,10 @@
     }
     if (hasFx(def, "strat_destroy_area68") || hasFx(def, "strat_destroy_up_to_own_area")) {
       var range = hasFx(def, "strat_destroy_area68") ? [6, 7, 8] : AREAS.filter(a => a <= p.monster.area);
-      for (var area of range) this.destroyBattle(o, area, p);
+      for (var area of range) this.destroyBattle(o, area, p, "effect", card);
     }
     if (hasFx(def, "strat_destroy_same_col")) {
-      for (var area of COL[p.monster.area]) this.destroyBattle(o, area, p);
+      for (var area of COL[p.monster.area]) this.destroyBattle(o, area, p, "effect", card);
     }
     if (hasFx(def, "strat_opp_discard_to_2")) await this.discardTo(o, 2, p);
     if (hasFx(def, "strat_search_godzilla_battle") && p.monster.rage >= 2) {
@@ -1438,11 +1629,11 @@
       shuffle(p.deck);
     }
     if (hasFx(def, "strat_evolve_one")) await this.evolveChoice(p);
-    if (hasFx(def, "strat_destroy_area_adj")) await this.destroyAdjacent(p, o, Infinity);
-    if (hasFx(def, "strat_destroy_area_adj_le5")) await this.destroyAdjacent(p, o, 5);
+    if (hasFx(def, "strat_destroy_area_adj")) await this.destroyAdjacent(p, o, Infinity, AREAS, card);
+    if (hasFx(def, "strat_destroy_area_adj_le5")) await this.destroyAdjacent(p, o, 5, AREAS, card);
     if (hasFx(def, "strat_opp_advance1")) this.advanceMonster(o, 1, null, p);
     if (hasFx(def, "strat_destroy_area15")) {
-      for (var a = 1; a <= 5; a++) this.destroyBattle(o, a, p);
+      for (var a = 1; a <= 5; a++) this.destroyBattle(o, a, p, "effect", card);
     }
     if (hasFx(def, "strat_repel_opp_if_rage_le2") && o.monster.rage <= 2) this.retreatMonster(o, p);
     if (hasFx(def, "strat_destroy_choice")) {
@@ -1452,8 +1643,8 @@
       }
       var req = { kind: "choose-option", player: p.idx, options: modes, prompt: "【哥吉拉大戰蝶龍】選擇 1 項" };
       var sel = modes.length > 1 ? await this.chooseOrDefault(req, modes[0]) : modes[0];
-      if (modes.length > 1 && sel?.id === "area") await this.destroyAdjacent(p, o, Infinity);
-      else await this.destroyChoice(p, o, 4, 1, "選擇 1 張對手等級 4 以下的交戰卡破壞");
+      if (modes.length > 1 && sel?.id === "area") await this.destroyAdjacent(p, o, Infinity, AREAS, card);
+      else await this.destroyChoice(p, o, 4, 1, "選擇 1 張對手等級 4 以下的交戰卡破壞", AREAS, { sourceCard: card });
     }
     if (hasFx(def, "strat_destroy_choice3")) {
       var choices = [{ id: "le4x3", label: "破壞 3 張對手等級 4 以下的交戰卡" }];
@@ -1461,9 +1652,9 @@
       if (p.monster.area >= 8) choices.push({ id: "any1", label: "【覺醒8】破壞 1 張對手交戰卡" });
       var req4 = { kind: "choose-option", player: p.idx, options: choices, prompt: "【哥吉拉VS王者基多拉】選擇 1 項" };
       var sel4 = choices.length > 1 ? await this.chooseOrDefault(req4, choices[0]) : choices[0];
-      if (sel4?.id === "any1" && p.monster.area >= 8) await this.destroyChoice(p, o, Infinity, 1, "選擇 1 張對手交戰卡破壞");
-      else if (sel4?.id === "le6x2" && p.monster.area >= 6) await this.destroyChoice(p, o, 6, 2, "選擇 2 張對手等級 6 以下的交戰卡破壞");
-      else await this.destroyChoice(p, o, 4, 3, "選擇 3 張對手等級 4 以下的交戰卡破壞");
+      if (sel4?.id === "any1" && p.monster.area >= 8) await this.destroyChoice(p, o, Infinity, 1, "選擇 1 張對手交戰卡破壞", AREAS, { sourceCard: card });
+      else if (sel4?.id === "le6x2" && p.monster.area >= 6) await this.destroyChoice(p, o, 6, 2, "選擇 2 張對手等級 6 以下的交戰卡破壞", AREAS, { sourceCard: card });
+      else await this.destroyChoice(p, o, 4, 3, "選擇 3 張對手等級 4 以下的交戰卡破壞", AREAS, { sourceCard: card });
     }
     if (hasFx(def, "strat_destroy3_revive")) {
       var mine = AREAS.filter(function (a) { return p.areas[a]; });
@@ -1483,13 +1674,36 @@
         await this.appearFrom(p, p.discard, c => c.def.grade === highest, 1);
       }
     }
+    if (hasFx(def, "strat_destroy_leftmost_rightmost_if_3")) {
+      var occupied = AREAS.filter(a => o.areas[a]);
+      if (occupied.length >= 3) {
+        // Viewer (p) left-to-right order of opponent area groups.
+        var groups = [[5, 6], [4, 7], [3, 8], [2], [1]];
+        var occupiedGroups = groups.map(g => g.filter(a => o.areas[a])).filter(g => g.length);
+        var picks = [];
+        for (var group of [occupiedGroups[0], occupiedGroups[occupiedGroups.length - 1]]) {
+          if (!group) continue;
+          var pick = group.length === 1 ? group[0] :
+            await this.chooseArea(p, group, "選擇要破壞的對手交戰卡（最左／最右）", false, false, o);
+          if (pick !== null && !picks.includes(pick)) picks.push(pick);
+        }
+        for (var targetArea of picks) this.destroyBattle(o, targetArea, p, "effect", card);
+      }
+    }
+    if (hasFx(def, "strat_destroy_same_col_rage_if_2")) {
+      var destroyedCount = 0;
+      for (var colArea of COL[p.monster.area]) {
+        if (o.areas[colArea] && this.destroyBattle(o, colArea, p, "effect", card)) destroyedCount++;
+      }
+      if (destroyedCount === 2) this.gainRage(p, 1);
+    }
     if (hasFx(def, "strat_keep1_destroy_rest")) {
       if (this.monsterGrade(p) >= 3) {
         var keepMe = await this.chooseKeepOne(p, "選擇 1 張要留在場上的交戰卡");
         var keepOpp = await this.chooseKeepOne(o, "選擇 1 張要留在場上的交戰卡");
         for (var ar of AREAS) {
           if (ar !== keepMe) this.destroyBattle(p, ar);
-          if (ar !== keepOpp) this.destroyBattle(o, ar, p);
+          if (ar !== keepOpp) this.destroyBattle(o, ar, p, "effect", card);
         }
       }
       if (p.monster.rage >= 3) await this.discardTo(o, 2, p);
@@ -1646,10 +1860,11 @@
           var cost = await this.chooseCard(p, p.hand.filter(c => c.def.kind === "交戦" && c.def.grade >= 5),
             "可以捨棄等級 5 以上交戰卡，以增加怒氣與破壞對手交戰卡", true, true);
           if (!cost) return;
-          this.takeCard(p.hand, p.discard, cost);
+          this.discardHandCard(p, cost, p);
           this.gainRage(p, stronger ? 3 : 2);
           for (var area of AREAS) {
-            if (o.areas[area] && this.battleGrade(o, area) <= (stronger ? 7 : 6)) this.destroyBattle(o, area, p);
+            if (o.areas[area] && this.battleGrade(o, area) <= (stronger ? 7 : 6))
+              this.destroyBattle(o, area, p, "effect", top(p.monster.stack));
           }
         });
       }
@@ -1665,7 +1880,8 @@
         for (var player of [p, o]) {
           for (var area of AREAS) {
             var stack = player.areas[area];
-            if (stack && !hasTrait(top(stack).def, "哥吉拉")) this.destroyBattle(player, area, p);
+            if (stack && !hasTrait(top(stack).def, "哥吉拉"))
+            this.destroyBattle(player, area, p, "effect", top(p.monster.stack));
           }
         }
         this.gainRage(p, 3);
@@ -1692,16 +1908,70 @@
     }
     if (hasFx(defender, "opp_repel_start_red_destroy_same_col_le5") && battleColors(battleCards(o)).has("赤")) {
       this.queueAbility(o, "「" + defender.name_zh + "」同縱列破壞", () =>
-        this.destroyChoice(o, p, 5, 1, "選擇同縱列的等級 5 以下交戰卡破壞", COL[o.monster.area]));
+        this.destroyChoice(o, p, 5, 1, "選擇同縱列的等級 5 以下交戰卡破壞", COL[o.monster.area],
+          { sourceCard: top(o.monster.stack) }));
     }
     if (hasFx(defender, "opp_repel_discard_strategy_rage1")) {
       this.queueAbility(o, "「" + defender.name_zh + "」增加怒氣", async () => {
         var cost = await this.chooseCard(o, o.hand.filter(c => c.def.kind === "戦略"),
           "可以捨棄 1 張戰略卡以增加怒氣", true, true);
         if (cost) {
-          this.takeCard(o.hand, o.discard, cost);
+          this.discardHandCard(o, cost, o);
           this.gainRage(o, 1);
         }
+      });
+    }
+    // Batch 2 repel-start battle effects (attacker side)
+    for (let battle of battleCards(p)) {
+      if (hasFx(battle.def, "repel_start_mill_branch_grade8")) {
+        this.queueAbility(p, "「" + battle.def.name_zh + "」擊退階段開始", async () => {
+          if (!AREAS.some(a => p.areas[a] && this.battleGrade(p, a) >= 8)) return;
+          var milled = this.mill(p, 1);
+          if (!milled.length) return;
+          if (rules.colorsOf(milled[0].def).includes("青")) {
+            await this.destroyChoice(p, p, Infinity, 1, "選擇 1 張自己等級 8 以上的交戰卡破壞",
+              AREAS.filter(a => p.areas[a] && this.battleGrade(p, a) >= 8), { sourceCard: battle });
+          } else {
+            this.lowerRage(o, 2, p);
+          }
+        });
+      }
+      if (hasFx(battle.def, "repel_start_destroy_self_opp_rage_minus3_if_discard_green10")) {
+        this.queueAbility(p, "「" + battle.def.name_zh + "」擊退階段開始", async () => {
+          if (p.discard.filter(c => c.def.kind === "交戦" && rules.colorsOf(c.def).includes("緑")).length < 10) return;
+          var req = { kind: "yes-no", player: p.idx, prompt: "要破壞「" + battle.def.name_zh + "」使對手怒氣減少 3 嗎？" };
+          if (!(await this.chooseOrDefault(req, { yes: false }))?.yes) return;
+          var at = this.battleAreaOf(p, battle);
+          if (at && this.destroyBattle(p, at, p, "effect", battle)) this.lowerRage(o, 3, p);
+        });
+      }
+      if (hasFx(battle.def, "repel_start_stack_trait_destroy_end")) {
+        this.queueAbility(p, "「" + battle.def.name_zh + "」擊退階段開始", async () => {
+          var at = this.battleAreaOf(p, battle);
+          if (!at) return;
+          var candidates = p.hand.filter(c => c.def.kind === "交戦" &&
+            ["機械", "武器", "哥吉拉·極限之乘"].some(t => hasTrait(c.def, t)));
+          var card = candidates.length ? await this.chooseCard(p, candidates,
+            "選擇最多 1 張《機械》／《武器》／《哥吉拉·極限之乘》交戰卡疊於「" + battle.def.name_zh + "」下方", true, true) : null;
+          if (!card) return;
+          p.hand.splice(p.hand.indexOf(card), 1);
+          var stack = p.areas[at];
+          stack.splice(stack.indexOf(battle), 0, card);
+          battle.destroyAtEndStart = true;
+          this.logMsg(p.idx, "將「" + card.def.name_zh + "」疊於「" + battle.def.name_zh + "」下方。");
+        });
+      }
+    }
+    // BP04-014 repel guard (defender monster, awaken 6, own battles >= 2)
+    if (hasFx(defender, "repel_guard_discard_battle_awaken6") && o.monster.area >= 6 &&
+        battleCards(o).length >= 2) {
+      this.queueAbility(o, "「" + defender.name_zh + "」【覺醒6】擊退防護", async () => {
+        if (battleCards(o).length < 2) return;
+        var cost = await this.chooseCard(o, o.hand.filter(c => c.def.kind === "交戦"),
+          "可以捨棄 1 張交戰卡，使本回合擊退力 30000 以下無法擊退或使其後退", true, true);
+        if (!cost) return;
+        this.discardHandCard(o, cost, o);
+        this.state.repelGuard = { player: o.idx, maxCP: 30000 };
       });
     }
     if (hasFx(defender, "opp_repel_stack3_destroy_area15_le5")) {
@@ -1709,7 +1979,8 @@
       this.queueAbility(o, "「" + defender.name_zh + "」區域 1 到 5 破壞", async () => {
         if (!await this.stackFromDiscard(o, source, 3, c => c.def.kind === "怪獣")) return;
         for (var area of [1, 2, 3, 4, 5]) {
-          if (p.areas[area] && this.battleGrade(p, area) <= 5) this.destroyBattle(p, area, o);
+          if (p.areas[area] && this.battleGrade(p, area) <= 5)
+            this.destroyBattle(p, area, o, "effect", source);
         }
       });
     }
@@ -1730,7 +2001,8 @@
       this.queueAbility(o, "「" + defender.name_zh + "」【壓倒】", () => {
         for (var area of COL[o.monster.area]) {
           var stack = p.areas[area];
-          if (stack && this.battleGrade(p, area) <= 6) this.destroyBattle(p, area, o);
+          if (stack && this.battleGrade(p, area) <= 6)
+            this.destroyBattle(p, area, o, "effect", top(o.monster.stack));
         }
       });
     }
@@ -1750,7 +2022,11 @@
     var threat = this.monsterThreat(o);
     this.logMsg(p.idx, "擊退力合計 " + total + " vs ", o.idx, "怪獸威脅度 " + threat + "。");
     defender = this.monsterDef(o);
-    if (total >= threat && hasFx(defender, "repel_protection_attacker_one_battle") && battleCards(p).length <= 1) {
+    var repelGuard = s.repelGuard && s.repelGuard.player === o.idx ? s.repelGuard : null;
+    s.repelGuard = null;
+    if (total >= threat && repelGuard && total <= repelGuard.maxCP) {
+      this.logMsg(o.idx, "的「" + defender.name_zh + "」以擊退防護抵擋擊退（擊退力 " + total + " ≤ " + repelGuard.maxCP + "），也不後退。");
+    } else if (total >= threat && hasFx(defender, "repel_protection_attacker_one_battle") && battleCards(p).length <= 1) {
       this.logMsg(o.idx, "的「" + defender.name_zh + "」不會被擊退。");
     } else if (total >= threat && hasFx(defender, "repel_retreat_only_40000") &&
                o.monster.area >= 6 && p.strategies.some(Boolean) && total <= 40000) {
@@ -1758,11 +2034,31 @@
       await this.resolveAbilities();
     } else if (total >= threat) {
       var def = this.monsterDef(p);
+      var attackerCard = top(p.monster.stack), defenderCard = top(o.monster.stack);
       this.repelMonster(o);
+      if (!s.over && hasFx(def, "on_repel_destroy_all_le6_if_discard_monsters5_awaken4") &&
+          p.monster.area >= 4 && p.discard.filter(c => c.def.kind === "怪獣").length >= 5) {
+        this.queueAbility(p, "「" + def.name_zh + "」擊退成功", () => {
+          for (var area of AREAS) {
+            if (o.areas[area] && this.battleGrade(o, area) <= 6)
+              this.destroyBattle(o, area, p, "effect", attackerCard);
+          }
+        });
+      }
+      if (!s.over && hasFx(defenderCard.def, "on_repelled_mill5_destroy_per_green_battle")) {
+        this.queueAbility(o, "「" + defenderCard.def.name_zh + "」被擊退", async () => {
+          var milled = this.mill(o, 5);
+          var green = milled.filter(c => c.def.kind === "交戦" && rules.colorsOf(c.def).includes("緑")).length;
+          if (green) await this.destroyChoice(o, p, Infinity, green,
+            "依公開的綠色交戰卡張數，選擇對手區域 1～5 擊退力 6000 以下的交戰卡破壞",
+            [1, 2, 3, 4, 5], { maxCP: 6000, sourceCard: defenderCard });
+        });
+      }
       if (!s.over && hasBase(p)) {
         if (hasFx(def, "on_repel_base_rage2")) this.queueAbility(p, "「" + def.name_zh + "」擊退後增加怒氣", () => this.gainRage(p, 2));
         if (hasFx(def, "on_repel_base_destroy_le7")) this.queueAbility(p, "「" + def.name_zh + "」擊退後破壞", () =>
-          this.destroyChoice(p, o, 7, 1, "選擇 1 張對手等級 7 以下交戰卡破壞"));
+          this.destroyChoice(p, o, 7, 1, "選擇 1 張對手等級 7 以下交戰卡破壞", AREAS,
+            { sourceCard: top(p.monster.stack) }));
         if (hasFx(def, "repel_retreat_to1_if_base")) this.queueAbility(p, "「" + def.name_zh + "」擊退後退回", () =>
           this.moveMonsterBack(o, 1, p));
       }
@@ -1812,6 +2108,36 @@
           if (this.takeCard(p.discard, p.hand, burst)) this.logMsg(p.idx, "的「" + burst.def.name_zh + "」返回手牌。");
         });
       });
+    }
+    // Batch 2 end-start battle effects
+    for (let battle of battleCards(p)) {
+      if (hasFx(battle.def, "end_destroy_self_if_cp_ge5000")) {
+        this.queueAbility(p, "「" + battle.def.name_zh + "」結束階段", () => {
+          var at = this.battleAreaOf(p, battle);
+          if (at && this.battleCP(p, at) >= 5000) this.destroyBattle(p, at, p, "effect", battle);
+        });
+      }
+      if (battle.destroyAtEndStart) {
+        this.queueAbility(p, "「" + battle.def.name_zh + "」結束階段破壞", () => {
+          delete battle.destroyAtEndStart;
+          var at = this.battleAreaOf(p, battle);
+          if (at) this.destroyBattle(p, at, p, "effect", battle);
+        });
+      }
+      if (hasFx(battle.def, "end_move_left_right_then_destroy_if_adjacent_monster")) {
+        this.queueAbility(p, "「" + battle.def.name_zh + "」結束階段移動", async () => {
+          var from = this.battleAreaOf(p, battle);
+          if (!from) return;
+          var row = from <= 5 ? [1, 2, 3, 4, 5] : [6, 7, 8];
+          var dests = [from - 1, from + 1].filter(a => row.includes(a) && a !== p.monster.area);
+          if (dests.length) {
+            var to = await this.chooseArea(p, dests, "選擇「" + battle.def.name_zh + "」向左或右移動的區域", false, true);
+            if (to !== null) this.moveBattleTo(p, from, to);
+          }
+          var at = this.battleAreaOf(p, battle);
+          if (at && adjacent(at, p.monster.area)) this.destroyBattle(p, at, p, "effect", battle);
+        });
+      }
     }
     this.queueFieldEffects("end-start", p);
     await this.resolveAbilities();
