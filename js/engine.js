@@ -62,16 +62,25 @@
     cards.forEach(function (c) { this.cards[c.id || c.number] = c; }, this);
     this.decks = decks; // {decks:[...]}
     this.opts = opts || {};
-    this.log = [];
+    this.logEntries = [];
     this.abilities = [];
     this.resolving = false;
     this.chooser = null; // {choose(req)->Promise<selection>}
     this.state = null;
   }
 
-  Game.prototype.logMsg = function (msg) {
-    this.log.push(msg);
-    if (this.opts.onLog) this.opts.onLog(msg);
+  function logText(entry, viewerIdx) {
+    return entry.map(part => typeof part === "number" ? (part === viewerIdx ? "我方" : "敵方") : part).join("");
+  }
+
+  Object.defineProperty(Game.prototype, "log", {
+    get: function () { return this.logEntries.map(entry => logText(entry, 0)); },
+  });
+
+  // A numeric part identifies a player seat independently of card and deck names.
+  Game.prototype.logMsg = function (...entry) {
+    this.logEntries.push(entry);
+    if (this.opts.onLog) this.opts.onLog(logText(entry, 0));
   };
 
   Game.prototype.buildDeckInstances = function (deckDef) {
@@ -127,8 +136,7 @@
       p.monster.area = hasFx(g1.def, "start_area5") ? 5 : 1;
       p.monster.rage = 0;
     });
-    this.logMsg("對戰開始！先攻：" + this.state.players[this.state.current].name +
-      "（" + (this.state.current === 0 ? "你" : "對手") + "）");
+    this.logMsg("對戰開始！先攻：", this.state.current, "。");
     this.logMsg("雙方各抽 5 張手牌，等級Ⅰ怪獸分別在區域 " + p0.monster.area + "、" + p1.monster.area + " 登場。");
     this.openingTurn = this.beginTurn();
     return this.state;
@@ -143,7 +151,7 @@
       if (!p.deck.length) {
         if (!p.discard.length) break;
         p.deck = shuffle(p.discard.splice(0));
-        this.logMsg(p.name + " 將棄牌重洗為牌庫。");
+        this.logMsg(p.idx, "將棄牌重洗為牌庫。");
       }
       p.hand.push(p.deck.shift());
     }
@@ -153,7 +161,7 @@
   Game.prototype.beginTurn = function () {
     var s = this.state, p = s.players[s.current];
     s.phase = "start";
-    this.logMsg("— 第 " + s.turn + " 回合：" + p.name + " 的回合 —");
+    this.logMsg("— 第 " + s.turn + " 回合：", p.idx, "的回合 —");
     if (this.opts.onAutoPhase) {
       return Promise.resolve(this.opts.onAutoPhase(this)).then(() => this.resolveStartPhase(p));
     }
@@ -167,12 +175,12 @@
     var n = this.monsterGrade(this.opp(p));
     var drawn = this.drawCards(p, n);
     if (s.over) return;
-    this.logMsg(p.name + " 抽 " + drawn + " 張牌（對手怪獸等級 " + n + "）。");
+    this.logMsg(p.idx, "抽 " + drawn + " 張牌（", this.opp(p).idx, "怪獸等級 " + n + "）。");
     // 7.2.3 discard strategies placed before this turn
     for (var i = 0; i < p.strategies.length; i++) {
       var slot = p.strategies[i];
       if (slot && slot.placedTurn < s.turn && !hasFx(slot.card.def, "base") && !hasFx(slot.card.def, "persistent_strategy")) {
-        this.logMsg(p.name + " 捨棄上回合的戰略卡「" + p.strategies[i].card.def.name_zh + "」。");
+        this.logMsg(p.idx, "捨棄上回合的戰略卡「" + p.strategies[i].card.def.name_zh + "」。");
         p.discard.push(p.strategies[i].card);
         p.strategies[i] = null;
       }
@@ -515,14 +523,14 @@
     var card = await this.chooseCard(p, p.deck.filter(matches), prompt, true);
     if (card) {
       this.takeCard(p.deck, p.hand, card);
-      this.logMsg(p.name + " 公開「" + card.def.name_zh + "」（" + card.num + "）並加入手牌。");
+      this.logMsg(p.idx, "公開「" + card.def.name_zh + "」（" + card.num + "）並加入手牌。");
     }
     shuffle(p.deck);
   };
 
   Game.prototype.resolveReveal = async function (p, count, filters, remainder) {
     var revealed = p.deck.slice(0, count);
-    if (revealed.length) this.logMsg(p.name + " 公開牌庫頂：" + revealed.map(c => c.def.name_zh + "（" + c.num + "）").join("、") + "。");
+    if (revealed.length) this.logMsg(p.idx, "公開牌庫頂：" + revealed.map(c => c.def.name_zh + "（" + c.num + "）").join("、") + "。");
     for (var i = 0; i < filters.length; i++) {
       var candidates = revealed.filter(filters[i]);
       var nextFilter = filters[i + 1];
@@ -553,7 +561,7 @@
     for (let card of discarded) {
       this.removeFromHand(p, card.uid);
       p.discard.push(card);
-      this.logMsg(p.name + " 捨棄「" + card.def.name_zh + "」。");
+      this.logMsg(p.idx, "捨棄「" + card.def.name_zh + "」。");
       if (source !== p && hasFx(card.def, "appear_when_opp_discards") && source.monster.area >= 4) {
         this.queueAbility(p, "「" + card.def.name_zh + "」從棄牌區出現", async () => {
           if (!p.discard.includes(card)) return;
@@ -574,7 +582,7 @@
       var c = p.deck.shift();
       p.discard.push(c); milled.push(c);
     }
-    if (milled.length) this.logMsg(p.name + " 將牌庫頂 " + milled.length + " 張置入棄牌區。");
+    if (milled.length) this.logMsg(p.idx, "將牌庫頂 " + milled.length + " 張置入棄牌區。");
     return milled;
   };
 
@@ -584,7 +592,7 @@
     var topCard = top(stack);
     if (cause === "effect" && source !== owner && hasFx(topCard.def, "indestructible_rage3") &&
         owner.monster.rage >= 3 && area <= 5) {
-      this.logMsg("「" + topCard.def.name_zh + "」不受對手效果破壞。");
+      this.logMsg(owner.idx, "的「" + topCard.def.name_zh + "」不受", source?.idx ?? this.opp(owner).idx, "效果破壞。");
       return false;
     }
     owner.areas[area] = null;
@@ -592,11 +600,11 @@
     var movable = stack.filter(c => !rules.isToken(c.def));
     if (hasFx(topCard.def, "to_bottom_on_destroy")) {
       owner.deck.push(...movable);
-      this.logMsg("區域 " + area + " 的「" + topCard.def.name_zh + "」改為置於牌庫底。");
+      this.logMsg(owner.idx, "區域 " + area + " 的「" + topCard.def.name_zh + "」改為置於牌庫底。");
       return false;
     }
     owner.discard.push(...movable);
-    this.logMsg(owner.name + " 區域 " + area + " 的「" + topCard.def.name_zh + "」被破壞。");
+    this.logMsg(owner.idx, "區域 " + area + " 的「" + topCard.def.name_zh + "」被破壞。");
     if (cause !== "replace" && hasFx(topCard.def, "counterattack_return_kg")) {
       this.queueAbility(owner, "區域 " + area + "「" + topCard.def.name_zh + "」【逆襲】", async () => {
         var kg = await this.chooseCard(owner, owner.discard.filter(function (c) {
@@ -605,7 +613,7 @@
         if (kg) {
           owner.discard.splice(owner.discard.indexOf(kg), 1);
           owner.hand.push(kg);
-          this.logMsg(owner.name + " 將棄牌區的「" + kg.def.name_zh + "」返回手牌。");
+          this.logMsg(owner.idx, "將棄牌區的「" + kg.def.name_zh + "」返回手牌。");
         }
       });
     }
@@ -629,7 +637,7 @@
     if (slot < 0) return false;
     p.strategies[slot] = null;
     p.discard.push(card);
-    this.logMsg("「" + card.def.name_zh + "」被破壞。");
+    this.logMsg(p.idx, "的「" + card.def.name_zh + "」被破壞。");
     return true;
   };
 
@@ -654,17 +662,19 @@
         var o = this.opp(p);
         var blocked = !!o.areas[8];
         if (!invasionCost || blocked) {
-          this.logMsg(p.name + " 的怪獸在區域 8，無法再前進" + (blocked ? "（對手區域 8 有交戰卡阻擋）" : "（非進攻前進）") + "。");
+          var message = "的怪獸在區域 8，無法再前進";
+          if (blocked) this.logMsg(p.idx, message + "（", o.idx, "區域 8 有交戰卡阻擋）。");
+          else this.logMsg(p.idx, message + "（非進攻前進）。");
           break;
         }
-        this.logMsg(p.name + " 的怪獸從區域 8 進攻！");
+        this.logMsg(p.idx, "的怪獸從區域 8 進攻！");
         this.endGame(p.idx, "advance");
         return true;
       }
       let reached = area + 1;
       p.monster.area = reached;
       moved = true;
-      this.logMsg(p.name + " 的怪獸前進至區域 " + p.monster.area + "。");
+      this.logMsg(p.idx, "的怪獸前進至區域 " + p.monster.area + "。");
       let crushed = this.destroyBattle(p, reached, p, "crush");
       if (reached === 8 && hasFx(def, "arrive_8_destroy_all")) {
         this.queueAbility(p, "「" + def.name_zh + "」抵達區域 8", () => {
@@ -752,7 +762,7 @@
       if (d) {
         p.discard.splice(p.discard.indexOf(d), 1);
         p.deck.push(d);
-        this.logMsg(p.name + " 將棄牌區的「" + d.def.name_zh + "」置於牌庫底。");
+        this.logMsg(p.idx, "將棄牌區的「" + d.def.name_zh + "」置於牌庫底。");
       }
     }
     if (hasFx(def, "advance_search_burst3")) {
@@ -764,7 +774,7 @@
       if (t) {
         p.deck.splice(p.deck.indexOf(t), 1);
         p.hand.push(t);
-        this.logMsg(p.name + " 公開「" + t.def.name_zh + "」（" + t.num + "）並加入手牌。");
+        this.logMsg(p.idx, "公開「" + t.def.name_zh + "」（" + t.num + "）並加入手牌。");
       }
       shuffle(p.deck);
     }
@@ -774,7 +784,7 @@
       if (dc) {
         this.removeFromHand(p, dc.uid);
         p.discard.push(dc);
-        this.logMsg(p.name + " 捨棄「" + dc.def.name_zh + "」（等級 " + dc.def.grade + "）。");
+        this.logMsg(p.idx, "捨棄「" + dc.def.name_zh + "」（等級 " + dc.def.grade + "）。");
         for (var a = 1; a <= 8; a++) {
           var st = o.areas[a];
           if (st && this.battleGrade(o, a) <= dc.def.grade) this.destroyBattle(o, a, p);
@@ -827,14 +837,14 @@
     if (!target) return false;
     stack.push(target);
     this.breakBattlePair(p, previous);
-    this.logMsg(p.name + " 公開「" + target.def.name_zh + "」（" + target.num + "），使區域 " + area + " 的「" + base.name_zh + "」進化。");
+    this.logMsg(p.idx, "公開「" + target.def.name_zh + "」（" + target.num + "），使區域 " + area + " 的「" + base.name_zh + "」進化。");
     this.queueBattleAppear(p, target, true);
     return true;
   };
 
   Game.prototype.gainRage = function (p, n) {
     p.monster.rage += n;
-    this.logMsg(p.name + " 的怪獸怒氣 +" + n + "（現在 " + p.monster.rage + "）。");
+    this.logMsg(p.idx, "的怪獸怒氣 +" + n + "（現在 " + p.monster.rage + "）。");
     for (var i = 0; i < n; i++) {
       this.queueRageGain(p);
     }
@@ -849,7 +859,7 @@
     p.monster.rage = Math.max(floor, before - n);
     var reduced = before - p.monster.rage;
     if (!reduced) return;
-    this.logMsg(p.name + " 的怪獸怒氣 -" + reduced + "。");
+    this.logMsg(p.idx, "的怪獸怒氣 -" + reduced + "。");
     var counter = !otherTurn && p.strategies.find(slot => slot && hasFx(slot.card.def, "store_reduced_rage"));
     if (counter) {
       this.queueAbility(p, "「" + counter.card.def.name_zh + "」累積怒氣", () => this.storeReducedRage(p, reduced));
@@ -869,7 +879,7 @@
     var slot = p.strategies[selected.id], o = this.opp(p);
     var before = slot.rageStored || 0;
     slot.rageStored = before + reduced;
-    this.logMsg("「" + slot.card.def.name_zh + "」累積至 " + slot.rageStored + " 張怒氣卡。");
+    this.logMsg(p.idx, "的「" + slot.card.def.name_zh + "」累積至 " + slot.rageStored + " 張怒氣卡。");
     if (before < 15 && slot.rageStored >= 15) {
       for (var area of AREAS) this.destroyBattle(o, area, p);
     }
@@ -940,7 +950,7 @@
     var card = top(p.areas[from]);
     p.areas[to] = p.areas[from];
     p.areas[from] = null;
-    this.logMsg("「" + card.def.name_zh + "」移至區域 " + to + "。");
+    this.logMsg(p.idx, "的「" + card.def.name_zh + "」移至區域 " + to + "。");
     if (card.pairedUid) this.destroyBattle(p, to);
   };
 
@@ -982,7 +992,7 @@
   Game.prototype.placeBattle = function (p, card, area) {
     this.destroyBattle(p, area, p, "replace");
     p.areas[area] = [card];
-    this.logMsg(p.name + " 在區域 " + area + " 使「" + card.def.name_zh + "」出現。");
+    this.logMsg(p.idx, "在區域 " + area + " 使「" + card.def.name_zh + "」出現。");
     this.queueBattleAppear(p, card, false);
   };
 
@@ -1013,7 +1023,7 @@
         options: [{ id: "keep", label: "放回牌庫頂" }, { id: "discard", label: "置入棄牌區" }] };
       if ((await this.chooseOrDefault(req, req.options[0]))?.id === "discard") {
         this.takeCard(p.deck, p.discard, looked);
-        this.logMsg(p.name + " 將牌庫頂的「" + looked.def.name_zh + "」置入棄牌區。");
+        this.logMsg(p.idx, "將牌庫頂的「" + looked.def.name_zh + "」置入棄牌區。");
       }
     }
     if (hasFx(def, "appear_base_retreat_opp_20000") && hasBase(p) && this.monsterThreat(o) <= 20000 && o.monster.area > 1) {
@@ -1044,10 +1054,10 @@
       this.lowerRage(o, 1);
     }
     if (hasFx(def, "appear_draw1_if_evolved") && evolved) {
-      this.logMsg(p.name + " 抽 " + this.drawCards(p, 1) + " 張牌。");
+      this.logMsg(p.idx, "抽 " + this.drawCards(p, 1) + " 張牌。");
     }
     if (hasFx(def, "appear_draw2_discard2") || (hasFx(def, "appear_draw2_discard2_if_evolved") && evolved)) {
-      this.logMsg(p.name + " 抽 " + this.drawCards(p, 2) + " 張牌。");
+      this.logMsg(p.idx, "抽 " + this.drawCards(p, 2) + " 張牌。");
       await this.discardTo(p, p.hand.length - 2);
     }
     if (hasFx(def, "appear_mill3_overwhelm") && p.monster.area >= o.monster.area) this.mill(p, 3);
@@ -1160,20 +1170,20 @@
     if (hasFx(def, "appear_reveal_top")) {
       if (p.deck.length) {
         var c = p.deck.shift();
-        if (c.def.kind === "怪獣") { p.hand.push(c); this.logMsg(p.name + " 公開牌庫頂是怪獸卡「" + c.def.name_zh + "」，加入手牌。"); }
-        else { p.discard.push(c); this.logMsg(p.name + " 公開牌庫頂「" + c.def.name_zh + "」，置入棄牌區。"); }
+        if (c.def.kind === "怪獣") { p.hand.push(c); this.logMsg(p.idx, "公開牌庫頂是怪獸卡「" + c.def.name_zh + "」，加入手牌。"); }
+        else { p.discard.push(c); this.logMsg(p.idx, "公開牌庫頂「" + c.def.name_zh + "」，置入棄牌區。"); }
       }
     }
     if (hasFx(def, "appear_search_red_godzilla")) {
       var revealed = p.deck.slice(0, p.monster.area);
-      if (revealed.length) this.logMsg(p.name + " 公開牌庫頂：" + revealed.map(c => c.def.name_zh + "（" + c.num + "）").join("、") + "。");
+      if (revealed.length) this.logMsg(p.idx, "公開牌庫頂：" + revealed.map(c => c.def.name_zh + "（" + c.num + "）").join("、") + "。");
       var pick = await this.chooseCard(p, revealed.filter(function (c) {
         return c.def.kind === "怪獣" && hasTrait(c.def, "哥吉拉") && (c.def.colors || [c.def.color]).includes("赤");
       }), "選擇 1 張已公開的紅色《哥吉拉》怪獸卡加入手牌");
       if (pick) {
         p.deck.splice(p.deck.indexOf(pick), 1);
         p.hand.push(pick);
-        this.logMsg(p.name + " 從牌庫頂找到「" + pick.def.name_zh + "」加入手牌。");
+        this.logMsg(p.idx, "從牌庫頂找到「" + pick.def.name_zh + "」加入手牌。");
       }
       shuffle(p.deck);
     }
@@ -1205,7 +1215,7 @@
         p.discard.splice(p.discard.indexOf(c), 1);
         p.monster.stack.splice(p.monster.stack.indexOf(card), 0, c);
       });
-      if (same.length) this.logMsg(p.name + " 將棄牌區 " + same.length + " 張「" + def.name_zh + "」疊於怪獸下方。");
+      if (same.length) this.logMsg(p.idx, "將棄牌區 " + same.length + " 張「" + def.name_zh + "」疊於怪獸下方。");
     }
     if (hasFx(def, "appear_under3_choice") && p.monster.stack.length - 1 >= 3) {
       var req2 = {
@@ -1234,7 +1244,7 @@
       if (vs) {
         p.discard.splice(p.discard.indexOf(vs), 1);
         p.hand.push(vs);
-        this.logMsg(p.name + " 將棄牌區的「" + vs.def.name_zh + "」返回手牌。");
+        this.logMsg(p.idx, "將棄牌區的「" + vs.def.name_zh + "」返回手牌。");
       }
     }
     if (hasFx(def, "appear_discard_strategy_rage_minus1")) {
@@ -1243,7 +1253,7 @@
       if (dc) {
         this.removeFromHand(p, dc.uid);
         p.discard.push(dc);
-        this.logMsg(p.name + " 捨棄「" + dc.def.name_zh + "」。");
+        this.logMsg(p.idx, "捨棄「" + dc.def.name_zh + "」。");
         this.lowerRage(o, 1);
       }
     }
@@ -1253,7 +1263,7 @@
     if (!this.canPlaceStrategy(p)) return false;
     var slot = p.strategies.findIndex(function (s) { return !s; });
     p.strategies[slot] = { card: card, placedTurn: this.state.turn };
-    this.logMsg(p.name + " 放置「" + card.def.name_zh + "」。");
+    this.logMsg(p.idx, "放置「" + card.def.name_zh + "」。");
     if ((card.def.effects || []).some(function (fx) {
       return fx.startsWith("strat_") && !fx.startsWith("strat_repel_bonus_") && fx !== "strat_rage_trigger_destroy_le6";
     })) this.queueAbility(p, "發動「" + card.def.name_zh + "」", () => this.resolveStrategy(p, card));
@@ -1272,7 +1282,7 @@
 
   Game.prototype.resolveStrategy = async function (p, card) {
     var def = card.def, o = this.opp(p);
-    if (hasFx(def, "strat_draw2")) this.logMsg(p.name + " 抽 " + this.drawCards(p, 2) + " 張牌。");
+    if (hasFx(def, "strat_draw2")) this.logMsg(p.idx, "抽 " + this.drawCards(p, 2) + " 張牌。");
     if (hasFx(def, "strat_token_train") && p.discard.filter(c => c.def.kind === "戦略").length >= 5) {
       await this.summonTokens(p, "BP02-T01", 7, AREAS.filter(a => !p.areas[a]));
     }
@@ -1397,7 +1407,7 @@
     if (card.def.kind !== "怪獣") throw new Error("只有怪獸卡能捨棄獲得怒氣");
     this.removeFromHand(p, uid);
     p.discard.push(card);
-    this.logMsg(p.name + " 捨棄怪獸卡「" + card.def.name_zh + "」獲得怒氣。");
+    this.logMsg(p.idx, "捨棄怪獸卡「" + card.def.name_zh + "」獲得怒氣。");
     this.gainRage(p, 1);
     await this.resolveAbilities();
     return true;
@@ -1420,7 +1430,7 @@
     p.monsterPlayed = true;
     p.monster.stack.push(card);
     if (mode === "burst") card.burstDiscard = true;
-    this.logMsg(p.name + " 使「" + card.def.name_zh + "」" + (mode === "burst" ? "以【強襲】" : "") + "成為新的進攻怪獸。");
+    this.logMsg(p.idx, "使「" + card.def.name_zh + "」" + (mode === "burst" ? "以【強襲】" : "") + "成為新的進攻怪獸。");
     this.gainRage(p, 1);
     this.queueMonsterAppear(p, card);
     await this.resolveAbilities();
@@ -1437,7 +1447,7 @@
     if (!card) throw new Error("手牌中沒有這張卡");
     p.advanced = true;
     p.discard.push(card);
-    this.logMsg(p.name + " 從" + (fromDeck ? "牌庫頂" : "手牌") + "捨棄「" + card.def.name_zh + "」發動進攻（進攻圖示 " + card.def.advance_icon + "）。");
+    this.logMsg(p.idx, "從" + (fromDeck ? "牌庫頂" : "手牌") + "捨棄「" + card.def.name_zh + "」發動進攻（進攻圖示 " + card.def.advance_icon + "）。");
     var steps = hasFx(this.monsterDef(p), "advance_icon1_as2") && card.def.advance_icon === 1 ? 2 : card.def.advance_icon;
     var moved = this.advanceMonster(p, steps, card);
     if (moved && !this.state.over) {
@@ -1458,7 +1468,7 @@
   Game.prototype.moveMonsterBack = function (p, area, source = p) {
     if (!area || area >= p.monster.area || this.blockedEffectMovement(p, source)) return;
     p.monster.area = area;
-    this.logMsg(p.name + " 的怪獸退至區域 " + area + "。");
+    this.logMsg(p.idx, "的怪獸退至區域 " + area + "。");
     this.destroyBattle(p, area, p, "crush");
   };
 
@@ -1469,17 +1479,17 @@
 
   Game.prototype.repelMonster = function (victim) {
     var cur = this.monsterDef(victim);
-    this.logMsg(victim.name + " 的怪獸被擊退！");
+    this.logMsg(victim.idx, "的怪獸被擊退！");
     this.retreatMonster(victim);
     var next = victim.monsterDeck.find(c => c.def.grade === cur.grade + 1 && compatibleMonster(c.def, cur));
     if (!next) {
-      this.logMsg(victim.name + " 無法從怪獸牌組叫出等級 " + (cur.grade + 1) + " 的怪獸。");
+      this.logMsg(victim.idx, "無法從怪獸牌組叫出等級 " + (cur.grade + 1) + " 的怪獸。");
       this.endGame(this.opp(victim).idx, "repel");
       return;
     }
     victim.monsterDeck.splice(victim.monsterDeck.indexOf(next), 1);
     victim.monster.stack.push(next);
-    this.logMsg(victim.name + " 叫出新的進攻怪獸「" + next.def.name_zh + "」。");
+    this.logMsg(victim.idx, "叫出新的進攻怪獸「" + next.def.name_zh + "」。");
     this.queueMonsterAppear(victim, next);
   };
 
@@ -1534,7 +1544,7 @@
     }
     if (hasFx(defender, "opp_repel_start_lose_without_strategy") && !o.strategies.some(Boolean)) {
       this.queueAbility(o, "「" + defender.name_zh + "」敗北條件", () =>
-        this.endGame(p.idx, "對手的戰略卡放置區沒有卡"));
+        this.endGame(p.idx, "對手的戰略卡放置區沒有卡", [o.idx, "的戰略卡放置區沒有卡"]));
     }
     if (hasFx(defender, "opp_repel_start_red_destroy_same_col_le5") && battleColors(battleCards(o)).has("赤")) {
       this.queueAbility(o, "「" + defender.name_zh + "」同縱列破壞", () =>
@@ -1584,7 +1594,7 @@
       var stack = o.areas[area];
       if (stack && hasFx(top(stack).def, "repel_start_self_destruct_if_no_strategy") && !o.strategies.some(Boolean)) {
         this.queueAbility(o, "區域 " + area + "「哥吉拉（1995）」", () => {
-          this.logMsg(o.name + " 的戰略卡放置區沒有卡，自己的交戰卡全被破壞。");
+          this.logMsg(o.idx, "的戰略卡放置區沒有卡，自己的交戰卡全被破壞。");
           for (var target of AREAS) this.destroyBattle(o, target);
         });
       }
@@ -1593,10 +1603,10 @@
     if (s.over) return;
     var total = this.repelTotal(p);
     var threat = this.monsterThreat(o);
-    this.logMsg(p.name + " 擊退力合計 " + total + " vs " + o.name + " 怪獸威脅度 " + threat + "。");
+    this.logMsg(p.idx, "擊退力合計 " + total + " vs ", o.idx, "怪獸威脅度 " + threat + "。");
     defender = this.monsterDef(o);
     if (total >= threat && hasFx(defender, "repel_protection_attacker_one_battle") && battleCards(p).length <= 1) {
-      this.logMsg("「" + defender.name_zh + "」不會被擊退。");
+      this.logMsg(o.idx, "的「" + defender.name_zh + "」不會被擊退。");
     } else if (total >= threat && hasFx(defender, "repel_retreat_only_40000") &&
                o.monster.area >= 6 && p.strategies.some(Boolean) && total <= 40000) {
       this.retreatMonster(o);
@@ -1611,7 +1621,7 @@
       }
       await this.resolveAbilities();
     } else {
-      this.logMsg("擊退力不足，怪獸未被擊退。");
+      this.logMsg(p.idx, "擊退力不足，", o.idx, "怪獸未被擊退。");
     }
     if (s.over) return;
     s.phase = "end";
@@ -1640,8 +1650,8 @@
         if (card) {
           this.removeFromHand(p, card.uid);
           p.deck.push(card);
-          this.logMsg(p.name + " 公開「" + card.def.name_zh + "」並置於牌庫底。");
-          this.logMsg(p.name + " 抽 " + this.drawCards(p, 1) + " 張牌。");
+          this.logMsg(p.idx, "公開「" + card.def.name_zh + "」並置於牌庫底。");
+          this.logMsg(p.idx, "抽 " + this.drawCards(p, 1) + " 張牌。");
         }
       });
     }
@@ -1650,9 +1660,9 @@
         p.monster.stack.splice(p.monster.stack.indexOf(burst), 1);
         delete burst.burstDiscard;
         p.discard.push(burst);
-        this.logMsg("【強襲】「" + burst.def.name_zh + "」在結束階段被捨棄。");
+        this.logMsg("【強襲】", p.idx, "的「" + burst.def.name_zh + "」在結束階段被捨棄。");
         if (hasFx(burst.def, "burst_expiry_return")) this.queueAbility(p, "「" + burst.def.name_zh + "」返回手牌", () => {
-          if (this.takeCard(p.discard, p.hand, burst)) this.logMsg("「" + burst.def.name_zh + "」返回手牌。");
+          if (this.takeCard(p.discard, p.hand, burst)) this.logMsg(p.idx, "的「" + burst.def.name_zh + "」返回手牌。");
         });
       });
     }
@@ -1666,7 +1676,7 @@
     if (s.over) return;
     if (p.hand.length < 5) {
       var drawn = this.drawCards(p, 5 - p.hand.length);
-      this.logMsg(p.name + " 補抽 " + drawn + " 張牌，手牌剩 " + p.hand.length + " 張。");
+      this.logMsg(p.idx, "補抽 " + drawn + " 張牌，手牌剩 " + p.hand.length + " 張。");
     }
     s.turn++;
     s.current = o.idx;
@@ -1676,17 +1686,18 @@
   Game.prototype.surrender = function (idx) {
     if (this.state.over) return;
     this.state.surrendered = idx;
-    this.logMsg(this.state.players[idx].name + " 投降！");
+    this.logMsg(idx, "投降！");
     this.endGame(idx === 0 ? 1 : 0, "surrender");
   };
 
-  Game.prototype.endGame = function (winnerIdx, reason) {
+  Game.prototype.endGame = function (winnerIdx, reason, logReason) {
     var s = this.state;
     if (s.over) return;
     s.over = true; s.winner = winnerIdx;
     s.winReason = reason === "advance" ? "進攻勝利" : reason === "repel" ? "擊退勝利" :
       reason === "surrender" ? "對手投降" : reason;
-    this.logMsg("★ " + s.players[winnerIdx].name + " 獲勝（" + s.winReason + "）！");
+    var reasonParts = reason === "surrender" ? [1 - winnerIdx, "投降"] : (logReason || [s.winReason]);
+    this.logMsg("★ ", winnerIdx, "獲勝（", ...reasonParts, "）！");
   };
 
   // legal action summary for UI/AI
@@ -1734,11 +1745,12 @@
     function stackView(c) {
       return { uid: c.uid, num: c.num, name_zh: c.def.name_zh, name_jp: c.def.name_jp, kind: c.def.kind_zh, grade: c.def.grade, advance_icon: c.def.advance_icon, threat: c.def.threat, counter_power: c.def.counter_power, color_zh: c.def.color_zh, text_zh: c.def.text_zh, text_jp: c.def.text_jp, image: c.def.image };
     }
+    var logEntries = this.logEntries.slice(-120).map(entry => entry.slice());
     return {
       turn: s.turn, current: s.current, phase: s.phase, over: s.over,
       winner: s.winner, winReason: s.winReason,
       players: [pubPlayer(s.players[0], viewerIdx === 0), pubPlayer(s.players[1], viewerIdx === 1)],
-      log: this.log.slice(-120),
+      log: logEntries.map(entry => logText(entry, viewerIdx)), logEntries: logEntries,
     };
   };
 

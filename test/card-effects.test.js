@@ -78,6 +78,29 @@ test("automatic phases wait for the battle display before resolving", { timeout:
   assert.equal(state.phase, "main");
 });
 
+test("battle logs identify either viewer even when both decks share a name", async () => {
+  const game = new Game(cards, decks);
+  const [host, guest] = game.start("SD01", "SD01", 1).players;
+  const placed = battle(host, 3, "SD01-008");
+  game.destroyBattle(host, 3, guest);
+  await game.endMainPhase();
+  game.surrender(1);
+
+  const fromHost = game.snapshotFor(0);
+  const fromGuest = game.snapshotFor(1);
+  assert.deepEqual(fromHost.logEntries, fromGuest.logEntries);
+  assert.deepEqual(fromHost.logEntries[0], ["對戰開始！先攻：", 1, "。"]);
+  assert.equal(fromHost.log[0], "對戰開始！先攻：敵方。");
+  assert.equal(fromGuest.log[0], "對戰開始！先攻：我方。");
+  assert.ok(fromHost.log.includes(`我方區域 3 的「${placed.def.name_zh}」被破壞。`));
+  assert.ok(fromGuest.log.includes(`敵方區域 3 的「${placed.def.name_zh}」被破壞。`));
+  assert.ok(fromHost.log.includes("敵方擊退力合計 0 vs 我方怪獸威脅度 6000。"));
+  assert.ok(fromGuest.log.includes("我方擊退力合計 0 vs 敵方怪獸威脅度 6000。"));
+  assert.equal(fromHost.log.at(-1), "★ 我方獲勝（敵方投降）！");
+  assert.equal(fromGuest.log.at(-1), "★ 敵方獲勝（我方投降）！");
+  assert.ok(fromHost.log.every(line => !line.includes(host.name)));
+});
+
 test("BP01-077 only retreats an eligible monster and crushes the destination", async () => {
   for (const [area, rage, destination] of [[5, 2, 5], [6, 2, 5], [7, 2, 4], [8, 2, 3], [8, 3, 8]]) {
     const [game, p, o] = scenario();

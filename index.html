@@ -74,6 +74,10 @@
   /* Battle board */
   body:has(#screen-game.active) > header { display:none; }
   main:has(#screen-game.active) { max-width:none; padding:6px; }
+  #screen-game { --enemy-mark:#ffde00; --ally-mark:var(--red); }
+  .enemy-mark { background:var(--enemy-mark); color:#14100f; }
+  .ally-mark { background:var(--ally-mark); color:#fff; }
+  .number-mark { display:grid; place-items:center; position:absolute; border-radius:50%; width:var(--mark-size); height:var(--mark-size); font-weight:800; line-height:1; pointer-events:none; }
   .board {
     --mat-height-ratio:calc(558 / 1024);
     --mat-trim:calc(var(--mat-height-ratio) * .1);
@@ -133,6 +137,7 @@
   .mat-label { left:50%; bottom:3px; width:max-content; transform:translateX(-50%); }
   .mat-label b { color:var(--gold); }
   .area-number { top:2px; bottom:auto; left:2px; transform:none; z-index:2; pointer-events:none; }
+  .monster-area-mark { --mark-size:clamp(16px,3.3cqw,29px); top:clamp(1px,.5cqw,4px); left:50%; transform:translateX(-50%); z-index:2; font-size:clamp(12px,2.2cqw,19px); }
   .mat-card { position:absolute; inset:2px; display:block; overflow:hidden; padding:0; border:0; border-radius:clamp(2px,.5cqw,6px); background:none; }
   .mat-card:hover:not(:disabled), .mat-card:focus-visible { background:#0004; outline:2px solid var(--gold); outline-offset:-2px; }
   .mat-card img { width:100%; height:100%; object-fit:contain; display:block; }
@@ -149,7 +154,12 @@
   .hand .cardmini { width:clamp(72px,calc((100% - 40px) / 6),104px); padding:0; overflow-wrap:anywhere; }
   .hand .cardmini.playable { outline:2px solid var(--green); }
   .hand .cardmini.sel { outline-color:var(--gold); }
-  .hand .cardmini.unplayable { opacity:.55; }
+  .hand .cardmini.unplayable img, .hand .cardmini.unplayable .cap { opacity:.55; }
+  .hand-card-art { display:block; position:relative; }
+  .hand-card-art img { aspect-ratio:auto 63 / 88; }
+  .hand .cardmini[data-kind="戰略"] img { aspect-ratio:auto 88 / 63; }
+  .hand-grade-mark { --mark-size:27px; top:2px; left:2px; font-size:17px; }
+  .hand .cardmini[data-kind="戰略"] .hand-grade-mark { top:auto; bottom:2px; }
   .stat { font-size:13px; }
   .stat b { color:var(--gold); }
   .battle-log { grid-area:log; display:grid; grid-template-rows:auto minmax(0,1fr); gap:4px; min-width:0; min-height:0; }
@@ -164,6 +174,7 @@
   .battle-menu-panel button { text-align:left; }
   #log { background:#0d0a09; border:1px solid var(--line); border-radius:10px; padding:8px 10px; min-height:0; contain:size; overflow-y:auto; overflow-wrap:anywhere; font-size:13px; line-height:1.6; }
   #log div { border-bottom:1px solid #221a17; padding:2px 0; }
+  .log-player { display:inline-block; padding:0 5px; border-radius:4px; font-weight:700; white-space:nowrap; }
   .actionbar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
   .phase-list { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; margin:0; padding:0; list-style:none; }
   .phase-badge { border-radius:20px; padding:2px 8px; background:var(--panel); color:var(--mut); font-size:13px; white-space:nowrap; }
@@ -202,7 +213,7 @@
 </head>
 <body>
 <header>
-  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.1.3</span></h1>
+  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.1.4</span></h1>
   <nav>
     <button id="btnVsAI" class="primary">AI 對戰</button>
     <button id="btnHost" class="gold">開房間</button>
@@ -347,8 +358,8 @@
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="js/card-rules.js"></script>
-<script src="js/engine.js?v=0.1.3"></script>
-<script src="js/ai.js"></script>
-<script src="js/app.js?v=0.1.3"></script>
+<script src="js/engine.js?v=0.1.4"></script>
+<script src="js/ai.js?v=0.1.4"></script>
+<script src="js/app.js?v=0.1.4"></script>
 </body>
 </html>

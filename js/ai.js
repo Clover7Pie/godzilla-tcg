@@ -143,7 +143,7 @@
       }
       if (!acted) break;
     }
-    if (guard >= 300) game.logMsg("AI 回合行動次數達上限，強制結束主要階段。");
+    if (guard >= 300) game.logMsg(p.idx, "的 AI 行動次數達上限，強制結束主要階段。");
   }
   function pickArea(game, p, card) {
     var areas = game.battleAreas(p, card);

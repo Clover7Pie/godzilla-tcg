@@ -12,6 +12,7 @@
   var guestDeckId = null, guestDeckDef = null;
   var logEl = document.getElementById("log");
   var phaseSteps = document.querySelectorAll(".phase-list [data-phase]");
+  var monsterMarkColors = new Map([["紅", "#bd1930"], ["藍", "#195c9c"], ["綠", "#137145"]]);
   var rules = GodzillaCardRules;
   var KEYWORD_ZH = {
     "破壊": "破壞", "出現時": "出現時", "怒り": "怒氣",
@@ -666,6 +667,20 @@
   }
 
   // ---------- board rendering ----------
+  function monsterMarkBackground(monster) {
+    var colors = (monster.color_zh || "").split("/").map(function (color) {
+      return monsterMarkColors.get(color);
+    }).filter(Boolean);
+    if (colors.length < 2) return colors[0] || "#595959";
+    var stops = colors.map(function (color, i) {
+      return color + " " + (i * 100 / colors.length) + "% " + ((i + 1) * 100 / colors.length) + "%";
+    });
+    return "linear-gradient(90deg, " + stops.join(", ") + ")";
+  }
+  function sideMarkClass(isMe) { return isMe ? "ally-mark" : "enemy-mark"; }
+  function numberMark(value, positionClass, isMe) {
+    return "<span class='number-mark " + positionClass + " " + sideMarkClass(isMe) + "' aria-hidden='true'>" + esc(value) + "</span>";
+  }
   function matCardHtml(card, details, caption, extraClass) {
     var description = esc(card.name_zh + (details ? " · " + details : ""));
     return "<button type='button' class='mat-card" + (extraClass ? " " + extraClass : "") + "' data-num='" + esc(card.num) +
@@ -692,6 +707,7 @@
     var areaHtml = p.areas.map(function (cell, i) {
       var area = i + 1;
       var targetable = placements?.includes(area);
+      var hasMonster = m.area === area;
       var cards = "";
       if (cell) {
         var grade = cell.grade ?? cell.top.grade;
@@ -699,11 +715,13 @@
         var stacked = cell.under ? " · 疊 " + cell.under + " 張" : "";
         cards += matCardHtml(cell.top, "等級 " + grade + " · 擊退 " + power + stacked, grade + " · " + power);
       }
-      if (m.area === area) {
-        cards += matCardHtml(m.top, "進攻怪獸 · 威脅 " + threat, "怪獸", cell ? "mat-monster shared-area" : "mat-monster");
+      if (hasMonster) {
+        cards += matCardHtml(m.top, "進攻怪獸 · 區域 " + area + " · 威脅 " + threat, "怪獸", cell ? "mat-monster shared-area" : "mat-monster");
       }
+      var marker = hasMonster ? numberMark(area, "monster-area-mark", isMe) :
+        "<span class='mat-label area-number' aria-hidden='true'>" + area + "</span>";
       return "<div class='mat-slot battle-area' data-area='" + area + "'><div class='mat-slot-content'" + (targetable ? " inert" : "") + ">" +
-        "<span class='mat-label area-number' aria-hidden='true'>" + area + "</span>" + cards + "</div>" +
+        cards + marker + "</div>" +
         (targetable ? "<button type='button' class='area-target' aria-label='出牌到區域 " + area + "'></button>" : "") + "</div>";
     }).join("");
     var strategyHtml = p.strategies.map(function (card, i) {
@@ -733,8 +751,9 @@
       var legal = p.legal;
       var playable = legal && (legal.battles.includes(c.uid) || legal.strategies.includes(c.uid) || legal.monsters.includes(c.uid));
       var sel = pending?.uid === c.uid ? " sel" : "";
+      var gradeMark = c.grade != null && (c.kind === "交戰" || c.kind === "戰略") ? numberMark(c.grade, "hand-grade-mark", c.kind === "戰略") : "";
       return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + sel + "' data-uid='" + c.uid + "' data-kind='" + c.kind + "'>" +
-        imgTag(c.image, c.name_zh) + "<span class='cap'><b>" + esc(c.name_zh) + "</b><br>" + c.num + " · 等級 " + c.grade +
+        "<span class='hand-card-art'>" + imgTag(c.image, c.name_zh) + gradeMark + "</span><span class='cap'><b>" + esc(c.name_zh) + "</b><br>" + c.num + " · 等級 " + c.grade +
         (c.kind === "怪獸" ? " · 威脅 " + (c.threat || 0) : c.kind === "交戰" ? " · 擊退 " + (c.counter_power || 0) : "") +
         " · 進攻 " + c.advance_icon + "</span></button>";
     }).join("");
@@ -745,12 +764,21 @@
   }
   function renderLog() {
     if (!snap) return;
-    logEl.innerHTML = snap.log.map(function (l) { return "<div>" + esc(l) + "</div>"; }).join("");
+    var entries = snap.logEntries || snap.log.map(function (line) { return [line]; });
+    logEl.innerHTML = entries.map(function (entry) {
+      var line = entry.map(function (part) {
+        if (part !== 0 && part !== 1) return esc(part);
+        var isMe = part === myIdx;
+        return "<span class='log-player " + sideMarkClass(isMe) + "'>" + (isMe ? "我方" : "敵方") + "</span>";
+      }).join("");
+      return "<div>" + line + "</div>";
+    }).join("");
     logEl.scrollTop = logEl.scrollHeight;
   }
   function render() {
     if (!snap) return;
     var me = snap.players[myIdx], opp = snap.players[1 - myIdx];
+    $("screen-game").style.setProperty("--ally-mark", monsterMarkBackground(me.monster.top));
     $("gameTitle").textContent = mode === "ai" ? "單機對戰 AI" : mode === "p2p-host" ? "P2P 對戰（房主 · 房間 " + roomCode + "）" : "P2P 對戰（加入 · 房間 " + roomCode + "）";
     $("turnBadge").textContent = "第 " + snap.turn + " 回合 · " + (snap.current === myIdx ? "你的回合" : "對手回合");
     var phase = snap.phase === "main-start" ? "main" : snap.phase;
@@ -1094,7 +1122,7 @@
         return await new Promise(function (resolve) {
           var timer = setTimeout(function () {
             delete pendingChoices[id];
-            activeGame.logMsg("對手選擇逾時，改以 AI 選擇。");
+            activeGame.logMsg(req.player, "選擇逾時，改以 AI 選擇。");
             resolve(ai.choose(req));
           }, 120000);
           pendingChoices[id] = function (sel) { clearTimeout(timer); resolve(sel); };
