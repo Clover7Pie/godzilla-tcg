@@ -12,6 +12,7 @@ from build_phase1_data import (
 PHASE1 = DATA_DIR / "phase1_cards.json"
 DECKS = DATA_DIR / "decks.json"
 OUT = DATA_DIR / "cards.json"
+EXPANSION_EFFECTS = DATA_DIR / "expansion_effects.json"
 
 TRAIT_ZH = dict(PHASE1_TRAIT_ZH)
 TRAIT_ZH.update({
@@ -55,6 +56,7 @@ def main(cards_path=OFFICIAL):
     sim = read_json(DATA_DIR / "sim_stats.json")
     drive_files = read_json(DATA_DIR / "drive_mapping.json")["files"]
     translations = read_json(TRANSLATIONS)
+    expansion_effects = read_json(EXPANSION_EFFECTS)
     phase1_by_num = {c["number"]: c for c in read_json(PHASE1)}
     groups = {}
     for c in official:
@@ -133,6 +135,8 @@ def main(cards_path=OFFICIAL):
             cp = s["counter_power"]
             adv = int(first["step_icon"]) if str(first.get("step_icon") or "").isdigit() else s["invasion_icon"]
             traits = [TRAIT_ZH.get(re.sub(r"CardEnums\.CardTrait\.", "", t), t) for t in s["traits"]]
+            if b == "BP04-T01":
+                traits = ["衍生物", "哥吉拉"]  # Comprehensive rules 1.07, Appendix A.
             sstatus = "sim"
         elif kind == "怒り":
             grade = threat = cp = adv = None
@@ -144,7 +148,8 @@ def main(cards_path=OFFICIAL):
             sstatus = "missing"
         stats_status[sstatus] += 1
         p1 = phase1_by_num.get(b)
-        fx = EFFECTS.get(b, []) if p1 and p1["name_jp"] == name_jp else []
+        gid = group_id[(b, name_jp)]
+        fx = EFFECTS.get(b, []) if p1 and p1["name_jp"] == name_jp else expansion_effects.get(gid, [])
         name_zh = translations["names"][name_jp] if name_jp else ""
         text_zh = translations["effects"][text_jp] if text_jp else None
         nstatus = "hand" if name_zh else "none"
@@ -174,6 +179,7 @@ def main(cards_path=OFFICIAL):
             "stats_status": sstatus, "source": source,
         })
     cards.sort(key=lambda c: (exp_order.get(c["expansion"], 99), c["number"], c["name_jp"]))
+    assert {*expansion_effects}.issubset({c["id"] for c in cards})
     write_json(OUT, cards)
     return cards, group_id, kw_counts, stats_status, name_status, text_status, drive_primary, drive_any, no_text
 

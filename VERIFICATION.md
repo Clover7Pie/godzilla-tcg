@@ -137,3 +137,10 @@
 - 補上 SD01-012 的移動與 BP01-059 被對手棄置後出現。BP02-045 依對手等級加威脅度，BP02-046 依卡名疊牌與加威脅度。共用效果標記來源與兩份卡表的 79 組資料逐筆一致。
 - `node --test test/card-effects.test.js` 的 20 個固定盤面全數通過。以固定種子 46 執行起始牌組 100 局與自訂牌組 50 局，全數結束並通過卡片守恆檢查。
 - 無頭 Chrome 驗證了強制多選、非連續目標、覆蓋出牌、自動進化、抓牌及棄牌後恢復主要階段。以模擬 PeerJS 連線驗證房主發出遠端選擇、套用回傳目標與回合權限。雙裝置 WebRTC 實測仍待進行。
+
+## 擴充卡效與開局檢查（2026-12-11）
+
+- 新增 96 組可入牌組的卡效，其中 9 組沿用相同卡文的起始牌組效果。支援 18 組【強襲】、8 組【進化】、7 組【據點】，並接入 11 組可生成衍生物的卡。5 種衍生物的場上計數、離場消失與自身效果已接入。[官方遊戲用語](https://godzilla-cardgame.com/keywords/) · [區域與衍生物問答](https://godzilla-cardgame.com/question/searchresults/?keyword=%E3%82%A8%E3%83%AA%E3%82%A2&keyword_type%5B%5D=all)
+- 核對怪獸 X 的威脅度和擊退保護、機械王者基多拉的手牌等級、進攻後結算以及「傳承下來的生命」對開始階段怒氣歸零的處理。306 組有專屬效果文的卡仍待接入，開局時會按卡號與卡名列出。[等級與強襲問答](https://godzilla-cardgame.com/question/searchresults/?keyword=%E7%AD%89%E7%B4%9A&keyword_type%5B%5D=all) · [怒氣問答 Q541](https://godzilla-cardgame.com/question/searchresults/?keyword=%E6%80%92%E3%82%8A&keyword_type%5B%5D=all)
+- 37 個固定盤面測試、100 局起始牌組、50 局自訂牌組和 20 局【共鳴】牌組模擬全數通過。由現有 1,272 筆異圖資料重建 564 組卡片，卡效與特徵一致。
+- 無頭 Chrome 驗證卡片詳情、AI 開局限制、房主拒絕牌組後的重新連線、交戰區域提示和覆蓋出牌。連線流程使用模擬 PeerJS，雙裝置 WebRTC 實測仍待進行。

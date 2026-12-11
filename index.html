@@ -125,7 +125,7 @@
   </nav>
 </header>
 <main>
-  <div id="battleMsg" class="warn" style="display:none"></div>
+  <div id="battleMsg" class="warn" style="display:none;white-space:pre-line"></div>
   <div id="hostBox" class="row" style="display:none">
     <span>房間碼：</span><span id="roomCode" class="code-big">----</span>
     <button id="btnCopyCode">複製邀請碼</button>
@@ -206,6 +206,7 @@
         <div class="side" id="mySide" style="margin-top:12px"></div>
         <div class="actionbar" id="actionBar">
           <button id="btnAdvance">進攻（捨 1 張手牌）</button>
+          <button id="btnAdvanceFromDeck" hidden>進攻（捨棄牌庫頂）</button>
           <button id="btnRage">捨怪獸卡得怒氣</button>
           <button id="btnEndMain" class="primary">結束主要階段 → 擊退／結束</button>
         </div>
@@ -223,10 +224,10 @@
     <h2>玩法說明（綜合規則 ver. 1.07 摘要）</h2>
     <div class="kv">
       <p><b>目標：</b>進攻勝利——你的怪獸從區域 8 進攻，且對手區域 8 沒有交戰卡阻擋；或擊退勝利——擊退對手的等級 IV 怪獸，而對手無法叫出新怪獸。</p>
-      <p><b>回合流程：</b>開始階段（抽牌＝對手怪獸等級張；捨棄上回合戰略卡；自身怒氣歸 0）→ 主要階段 → 擊退階段（你的交戰卡擊退力合計 ≥ 對手怪獸威脅度時擊退）→ 結束階段（怪獸在區域 ≤7 時前進 1 格；手牌補至 5 張）。</p>
-      <p><b>組牌規則（1.07 第 6.1 節）：</b>主牌組正好 50 張；怪獸牌組正好 4 張，等級 I、II、III、IV 各 1 張；同卡號（+ 號忽略）合計最多 4 張；主牌組進攻圖示 2 的卡最多 10 張；牌組顏色必須與等級 I 怪獸相同或是白色；怒氣卡不能放入牌組；氧氣破壞者（BP01-077）為殿堂卡，最多 1 張。</p>
+      <p><b>回合流程</b>　開始階段按對手怪獸等級抽牌，移除先前放置的戰略卡（【據點】等例外依卡文），並將自身怒氣歸零。主要階段可以出牌、增加怒氣和進攻。擊退階段比較交戰卡的擊退力合計和對手怪獸的威脅度。結束階段怪獸通常前進 1 區，手牌不足 5 張時補至 5 張。</p>
+      <p><b>組牌規則</b>　主牌組正好 50 張，其中進攻圖示 2 的卡最多 10 張。怪獸牌組的等級 I、II、III、IV 各 1 張。一般同卡號合計最多 4 張，異圖及卡號尾端的 + 合併計算。牌組可放與等級 I 怪獸共色的卡或白卡，持有【共鳴】時另須遵守其條件。怒氣卡與衍生物不可放入牌組，【君臨】只能放入怪獸牌組，氧氣破壞者（BP01-077）最多 1 張。</p>
       <p><b>等級：</b>怪獸卡的等級是 I～IV（1～4）；交戰卡和戰略卡的等級可以更高，最高到 8，還有等級 23 的機械王者基多拉；沒有等級的卡只有怒氣卡，怒氣卡不放入牌組。</p>
-      <p>卡表收錄 564 組卡片及 1,272 個版本，提供繁中卡名及效果，並顯示日文原文。對戰引擎支援多數起始牌組效果。其他效果可在卡片詳情查閱。</p>
+      <p>卡表收錄 564 組卡片及 1,272 個版本，提供繁中卡名及效果，並顯示日文原文。尚未完整支援的卡會在詳情標示，開局時也會列出這些卡的卡號及卡名。</p>
     </div>
     <div class="row"><button data-nav="cards">回到卡表</button></div>
   </section>
@@ -239,6 +240,7 @@
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/card-rules.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/app.js"></script>

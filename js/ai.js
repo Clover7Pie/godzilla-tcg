@@ -125,6 +125,10 @@
         }
       }
       // Advance.
+      if (!acted && legal.advanceFromDeck && p.monster.area >= 3) {
+        await game.doAdvance(p, null);
+        acted = true;
+      }
       if (!acted && legal.canAdvance) {
         var areaNow = p.monster.area;
         var fodder = sortLowFirst(p.hand.filter(function (c) { return c.def.kind !== "怪獣"; }));
@@ -142,7 +146,8 @@
     if (guard >= 300) game.logMsg("AI 回合行動次數達上限，強制結束主要階段。");
   }
   function pickArea(game, p, card) {
-    var areas = game.battleAreas(p);
+    var areas = game.battleAreas(p, card);
+    if (!areas.length) return null;
     var empty = areas.filter(function (area) { return !p.areas[area]; });
     if (!empty.length) {
       var weakest = areas.reduce(function (low, a) { return game.battleCP(p, a) < game.battleCP(p, low) ? a : low; });

@@ -10,7 +10,7 @@
   var peer = null, conn = null, roomCode = null, choiceSeq = 0, pendingChoices = {};
   var guestDeckId = null, guestDeckDef = null;
   var logEl = document.getElementById("log");
-  var RESTRICTED_1 = { "BP01-077": true }; // 殿堂卡：最多 1 張
+  var rules = GodzillaCardRules;
   var KEYWORD_ZH = {
     "破壊": "破壞", "出現時": "出現時", "怒り": "怒氣",
     "相手のターン中": "對手回合中", "あなたのターン中": "你的回合中", "進攻時": "進攻時",
@@ -72,9 +72,9 @@
     CARDS = c; DECKS = d.decks;
     CARDS.forEach(function (x) { byId[x.id] = x; byNum[x.number] = x; });
   }
-  function runtimeDecks() {
+  function runtimeDecks(localDeck = currentDeckDef()) {
     var arr = DECKS.slice();
-    arr.push(currentDeckDef());
+    arr.push(localDeck);
     if (guestDeckDef) arr.push(guestDeckDef);
     return arr;
   }
@@ -105,23 +105,6 @@
     Object.keys(current.monster).forEach(function (id) { if (byId[id] && byId[id].number === number) n += current.monster[id]; });
     return n;
   }
-  function maxCopies(card) { return RESTRICTED_1[card.number] ? 1 : 4; }
-  function grade1Color() {
-    var g1 = null;
-    Object.keys(current.monster).forEach(function (id) {
-      var c = byId[id];
-      if (c && c.grade === 1) g1 = c;
-    });
-    return g1 ? g1.colors : null;
-  }
-  function advance2Count() {
-    var n = 0;
-    Object.keys(current.main).forEach(function (id) {
-      var c = byId[id];
-      if (c && c.advance_icon === 2) n += current.main[id];
-    });
-    return n;
-  }
   function targetOf(card) {
     if (card.kind !== "怪獣") return "main";
     return targetSel[card.id] || "monster";
@@ -142,27 +125,17 @@
       var g = card.grade;
       return Object.keys(current.monster).some(function (id) { return byId[id] && byId[id].grade === g; });
     }
-    return combinedCopies(card.number) >= maxCopies(card);
+    return combinedCopies(card.number) >= rules.maxCopies(card);
   }
   function canAdd(card, target) {
-    if (card.kind === "怒り") return { ok: false, why: "怒氣卡不能放入牌組" };
-    if (target === "monster") {
-      if (card.kind !== "怪獣") return { ok: false, why: "只有怪獸卡能放入怪獸牌組" };
-      if (monsterTotal() >= 4) return { ok: false, why: "怪獸牌組已滿 4 張" };
-      var g = card.grade;
-      if (g == null) return { ok: false, why: "此卡沒有等級，不能放入怪獸牌組" };
-      if (Object.keys(current.monster).some(function (id) { return byId[id] && byId[id].grade === g; }))
-        return { ok: false, why: "怪獸牌組等級 " + g + " 已有卡" };
-      if (combinedCopies(card.number) >= maxCopies(card)) return { ok: false, why: "同卡號合計已滿 " + maxCopies(card) + " 張" };
-    } else {
-      if (mainTotal() >= 50) return { ok: false, why: "主牌組已滿 50 張" };
-      if (combinedCopies(card.number) >= maxCopies(card)) return { ok: false, why: "同卡號合計已滿 " + maxCopies(card) + " 張" };
-      if (card.advance_icon === 2 && advance2Count() >= 10) return { ok: false, why: "進攻圖示 2 的卡已滿 10 張" };
-    }
-    var g1c = grade1Color();
-    if (g1c && card.colors.length && card.colors.indexOf("白") < 0 && !card.colors.some(function (col) { return g1c.indexOf(col) >= 0; }))
-      return { ok: false, why: "顏色不符：等級 I 怪獸為 " + g1c.join("/") + "，此卡為 " + card.colors.join("/") };
-    return { ok: true };
+    var placementProblem = rules.deckPlacementProblem(card, target === "monster");
+    if (placementProblem) return { ok: false, why: placementProblem };
+    var deck = currentDeckDef();
+    var before = rules.validateDeck(deck, byId, true);
+    var zone = target === "monster" ? deck.monster_deck : deck.main_deck;
+    zone[card.id] = (zone[card.id] || 0) + 1;
+    var why = rules.validateDeck(deck, byId, true).find(function (issue) { return !before.includes(issue); });
+    return why ? { ok: false, why: why } : { ok: true };
   }
   function addCard(card, target) {
     var chk = canAdd(card, target);
@@ -185,46 +158,7 @@
     renderDeckPanel();
     renderCardList();
   }
-  function validateDeck() {
-    var problems = [];
-    if (mainTotal() !== 50) problems.push("主牌組 " + mainTotal() + " / 50 張（需正好 50 張）");
-    if (monsterTotal() !== 4) problems.push("怪獸牌組 " + monsterTotal() + " / 4 張（需正好 4 張）");
-    var grades = {};
-    Object.keys(current.monster).forEach(function (id) {
-      var c = byId[id];
-      if (!c) return;
-      if (c.kind !== "怪獣") problems.push("怪獸牌組有非怪獸卡：" + c.name_zh);
-      if (c.grade == null) problems.push("怪獸牌組有無等級卡：" + c.name_zh);
-      else if (grades[c.grade]) problems.push("怪獸牌組等級 " + c.grade + " 有兩張以上");
-      grades[c.grade] = true;
-    });
-    [1, 2, 3, 4].forEach(function (g) { if (!grades[g]) problems.push("怪獸牌組缺少等級 " + g + " 的怪獸"); });
-    var comb = {};
-    Object.keys(current.main).forEach(function (id) {
-      var c = byId[id];
-      if (!c) return;
-      if (c.kind === "怒り") problems.push("主牌組有怒氣卡：" + c.name_zh);
-      comb[c.number] = (comb[c.number] || 0) + current.main[id];
-    });
-    Object.keys(current.monster).forEach(function (id) {
-      var c = byId[id];
-      if (c) comb[c.number] = (comb[c.number] || 0) + current.monster[id];
-    });
-    Object.keys(comb).forEach(function (num) {
-      var max = RESTRICTED_1[num] ? 1 : 4;
-      if (comb[num] > max) problems.push("卡號 " + num + " 合計 " + comb[num] + " 張（最多 " + max + " 張）");
-    });
-    if (advance2Count() > 10) problems.push("進攻圖示 2 的卡 " + advance2Count() + " 張（最多 10 張）");
-    var g1c = grade1Color();
-    if (g1c) {
-      Object.keys(current.main).concat(Object.keys(current.monster)).forEach(function (id) {
-        var c = byId[id];
-        if (c && c.colors.length && c.colors.indexOf("白") < 0 && !c.colors.some(function (col) { return g1c.indexOf(col) >= 0; }))
-          problems.push("顏色不符：" + c.name_zh + "（" + c.colors.join("/") + "）與等級 I 怪獸（" + g1c.join("/") + "）不同色");
-      });
-    }
-    return problems;
-  }
+  function validateDeck() { return rules.validateDeck(currentDeckDef(), byId); }
 
   // ---------- deck panel ----------
   function saveCurrent() {
@@ -278,10 +212,15 @@
       "<span class=\"n\">× " + qty + "</span></div>";
   }
   function renderDeckPanel() {
+    showBattleMsg(null);
     $("deckName").value = current.name;
     var problems = validateDeck();
     var lb = $("legalBox");
-    if (!problems.length) lb.innerHTML = "<span class=\"legal-ok\">牌組合法，可以對戰。</span>";
+    if (!problems.length) {
+      var unavailable = rules.battleDeckProblems(currentDeckDef(), byId);
+      lb.innerHTML = unavailable.length ? "<span class='legal-bad'>構築合法，其中 " + unavailable.length + " 組卡的效果尚未支援對戰。</span>" :
+        "<span class='legal-ok'>牌組合法，可以對戰。</span>";
+    }
     else lb.innerHTML = "<span class=\"legal-bad\">牌組不合法：</span><br>" + problems.map(function (p) { return "· " + esc(p); }).join("<br>");
     $("curveTable").innerHTML = gradeCurve();
     $("mainDeckTitle").textContent = "主牌組 " + mainTotal() + " / 50";
@@ -577,7 +516,9 @@
       "<div class=\"qtyrow\"><button data-a=\"-\" " + (q === 0 ? "disabled" : "") + ">−</button>" +
       "<span class=\"qtyval " + qtyClass(c, target) + "\">" + q + "</span>" +
       "<button data-a=\"+\" " + (chk.ok ? "" : "disabled title=\"" + esc(chk.why || "") + "\"") + ">+</button></div>" +
-      (c.kind === "怒り" ? "<div class=\"muted\" style=\"text-align:center\">怒氣卡不放入牌組</div>" : "") +
+      (c.kind === "怒り" ? "<div class='muted'>怒氣卡不放入牌組</div>" : "") +
+      (rules.isToken(c) ? "<div class='muted'>衍生物由卡片效果召出</div>" :
+        !rules.isBattleReady(c) ? "<div class='legal-bad'>卡效尚未完整支援對戰</div>" : "") +
       "</div>" +
       "<div><div class='kv'>種類：<b>" + esc(c.kind_zh) + "</b>　顏色：<b>" + esc(c.color_zh) + "</b>　等級：<b>" + (c.grade == null ? "無" : c.grade) + "</b>" +
       (c.threat != null ? "　威脅度：<b>" + c.threat + "</b>" : "") + (c.counter_power != null ? "　擊退力：<b>" + c.counter_power + "</b>" : "") +
@@ -707,7 +648,7 @@
     var def = byId[m.top.num] || byNum[m.top.num];
     return "<div class='monster-row'><div style='width:84px'>" + imgTag(m.top.image, m.top.name_zh) + "</div>" +
       "<div><div style='font-weight:700'>" + esc(m.top.name_zh) + " <span class='muted'>（" + m.top.num + "）</span></div>" +
-      "<div class='stat'>等級 <b>" + m.top.grade + "</b> · 區域 <b>" + m.area + "</b> · 怒氣 <b>" + m.rage + "</b>" +
+      "<div class='stat'>等級 <b>" + m.top.grade + "</b> · 區域 <b>" + m.area + "</b> · 怒氣 <b>" + m.rage + "</b> · 威脅 <b>" + (m.threat ?? m.top.threat ?? 0) + "</b>" +
       (m.under.length ? " · 下方疊了 " + m.under.length + " 張" : "") + "</div>" +
       "<div class='muted'>特徵：" + (def ? def.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") || "—" : "—") + "</div>" +
       "<div class='muted'>點擊怪獸卡查看詳情</div></div></div>";
@@ -720,31 +661,25 @@
     for (var a = 1; a <= 8; a++) {
       var cell = p.areas[a - 1];
       var cls = "area" + (a === 8 && !isMe ? " opp8" : "");
-      if (isMe && pending && pending.kind === "battle" && a !== p.monster.area) cls += " targetable";
+      if (isMe && pending?.kind === "battle" && p.battlePlacements?.[pending.uid]?.includes(a)) cls += " targetable";
       html += "<div class='" + cls + "' data-area='" + a + "'><span class='num'>" + a + "</span>";
       if (cell) {
         html += "<div class='cardmini' data-num='" + cell.top.num + "'>" + imgTag(cell.top.image, cell.top.name_zh) +
-          "<div class='cap'>" + esc(cell.top.name_zh) + "<br>等級 " + cell.top.grade + " · 擊退 " + (cell.top.counter_power || 0) +
+          "<div class='cap'>" + esc(cell.top.name_zh) + "<br>等級 " + (cell.grade ?? cell.top.grade) + " · 擊退 " + (cell.counterPower ?? cell.top.counter_power ?? 0) +
           (cell.under ? " · 疊 " + cell.under + " 張" : "") + "</div></div>";
       }
       html += "</div>";
     }
     html += "</div>";
     html += "<div class='strat-slots'>" + p.strategies.map(function (s, i) {
-      return "<div class='strat-slot'>" + (s ? "戰略 " + (i + 1) + "：<b>" + esc(s.name_zh) + "</b>（" + s.num + "）" : "戰略 " + (i + 1) + "：（空）") + "</div>";
+      return "<div class='strat-slot'>" + (s ? "戰略 " + (i + 1) + "：<b>" + esc(s.name_zh) + "</b>（" + s.num + "）" +
+        (s.rageStored ? " · 累積怒氣 " + s.rageStored : "") : "戰略 " + (i + 1) + "：（空）") + "</div>";
     }).join("") + "</div>";
     if (isMe) {
       html += "<h2 style='margin-top:10px'><span>手牌（" + p.handCount + " 張）</span><span class='muted'>點卡片出牌</span></h2><div class='hand'>";
       (p.hand || []).forEach(function (c) {
-        var playable = false;
-        if (game && mode !== "p2p-guest") {
-          var gp = game.state.players[myIdx];
-          if (c.kind === "交戰") playable = game.canPlayBattle(gp, { def: byId[c.num], uid: c.uid });
-          else if (c.kind === "戰略") playable = game.canPlayStrategy(gp, { def: byId[c.num], uid: c.uid });
-          else if (c.kind === "怪獸") playable = !gp.monsterPlayed && game.canPlayMonster(gp, { def: byId[c.num], uid: c.uid });
-        } else if (mode === "p2p-guest") {
-          playable = true;
-        }
+        var legal = p.legal;
+        var playable = legal && (legal.battles.includes(c.uid) || legal.strategies.includes(c.uid) || legal.monsters.includes(c.uid));
         var sel = pending && pending.uid === c.uid ? " sel" : "";
         html += "<div class='cardmini " + (playable ? "playable" : "unplayable") + sel + "' data-uid='" + c.uid + "' data-kind='" + c.kind + "'>" +
           imgTag(c.image, c.name_zh) + "<div class='cap'><b>" + esc(c.name_zh) + "</b><br>" + c.num + " · 等級 " + c.grade +
@@ -757,7 +692,11 @@
     }
     el.innerHTML = html;
     el.querySelectorAll("[data-num]").forEach(function (n) {
-      n.addEventListener("click", function (e) { e.stopPropagation(); showCardModal(n.getAttribute("data-num")); });
+      n.addEventListener("click", function (e) {
+        if (n.closest(".area.targetable")) return;
+        e.stopPropagation();
+        showCardModal(n.getAttribute("data-num"));
+      });
     });
     if (isMe) {
       el.querySelectorAll(".hand .cardmini").forEach(function (n) {
@@ -781,14 +720,17 @@
     $("gameTitle").textContent = (mode === "ai" ? "單機對戰 AI" : mode === "p2p-host" ? "P2P 對戰（房主 · 房間 " + roomCode + "）" : "P2P 對戰（加入 · 房間 " + roomCode + "）") +
       " — 你：" + me.name + " vs " + opp.name;
     $("turnBadge").textContent = "第 " + snap.turn + " 回合 · " + (snap.current === myIdx ? "你的回合" : "對手回合");
-    var phaseName = { main: "主要階段", "main-start": "主要階段開始", repel: "擊退階段", end: "結束階段" }[snap.phase] || snap.phase;
+    var phaseName = { start: "開始階段", main: "主要階段", "main-start": "主要階段開始", repel: "擊退階段", end: "結束階段" }[snap.phase] || snap.phase;
     $("phaseBadge").textContent = snap.over ? ("對戰結束：" + (snap.winner === myIdx ? "你獲勝！" : "你落敗") + "（" + snap.winReason + "）") : phaseName;
     renderSide($("oppSide"), opp, false);
     renderSide($("mySide"), me, true);
     renderLog();
     var busy = mode === "p2p-guest" ? remoteBusy : !!game && game === resolvingGame;
     var myTurn = !busy && !snap.over && snap.current === myIdx && snap.phase === "main";
-    ["btnAdvance", "btnRage", "btnEndMain"].forEach(function (id) { $(id).disabled = !myTurn; });
+    $("btnAdvance").disabled = !myTurn || !me.legal?.canAdvance;
+    $("btnAdvanceFromDeck").hidden = !myTurn || !me.legal?.advanceFromDeck;
+    $("btnRage").disabled = !myTurn || !me.legal?.rageSources.length;
+    $("btnEndMain").disabled = !myTurn;
     $("btnSurrender").disabled = busy;
     $("btnSurrender").style.display = snap.over ? "none" : "";
     $("btnRematch").style.display = snap.over ? "" : "none";
@@ -811,9 +753,10 @@
     }
     if (kind === "交戰") {
       if (pending && pending.uid === uid) { pending = null; render(); return; }
+      if (!snap.players[myIdx].battlePlacements?.[uid]?.length) { hint("此卡目前不符合出現條件。"); return; }
       pending = { kind: "battle", uid: uid };
       render();
-      hint("選擇自己的怪獸所在區域以外的區域。若已有交戰卡，會破壞原卡。");
+      hint("選擇亮起的其中一個區域。若已有交戰卡，會替換原卡。");
     } else if (kind === "戰略") {
       doAction({ kind: "playStrategy", uid: uid });
     } else if (kind === "怪獸") {
@@ -913,6 +856,7 @@
     hint("點一張手牌捨棄以進攻（按該卡進攻圖示前進 1 或 2 區）。再點一次取消。");
     render();
   });
+  $("btnAdvanceFromDeck").addEventListener("click", function () { doAction({ kind: "advance", uid: null }); });
   $("btnRage").addEventListener("click", function () {
     if (pending && pending.kind === "rage") { pending = null; render(); return; }
     pending = { kind: "rage" };
@@ -933,9 +877,9 @@
 
   // ---------- battle start (uses right-side current deck) ----------
   function deckProblemsMessage() {
-    var problems = validateDeck();
+    var problems = rules.battleDeckProblems(currentDeckDef(), byId);
     if (!problems.length) return null;
-    return "目前牌組不合法，不能開始對戰：\n" + problems.map(function (p) { return "· " + p; }).join("\n");
+    return "目前牌組無法開始對戰\n" + problems.map(function (p) { return "· " + p; }).join("\n");
   }
   function showBattleMsg(msg) {
     var el = $("battleMsg");
@@ -976,6 +920,7 @@
   });
 
   // ---------- P2P (PeerJS, host-authoritative) ----------
+  var hostDeckDef = null;
   function broadcastState() {
     if (conn && conn.open && game) conn.send({ type: "state", snap: game.snapshotFor(1), busy: game === resolvingGame });
   }
@@ -1003,7 +948,7 @@
     };
   }
   function startHostGame(gDeckId, first = 0) {
-    game = new GodzillaEngine.Game(CARDS, { decks: runtimeDecks() });
+    game = new GodzillaEngine.Game(CARDS, { decks: runtimeDecks(hostDeckDef) });
     game.chooser = hostChooser(game);
     myIdx = 0; mode = "p2p-host";
     game.start("CUSTOM", gDeckId, first);
@@ -1042,27 +987,42 @@
     }
   }
   function setupHostConn(c) {
+    if (conn && conn.open && conn !== c) { c.close(); return; }
     conn = c;
+    var joined = false;
     c.on("data", function (msg) {
-      if (!msg) return;
+      if (!msg || conn !== c) return;
       if (msg.type === "hello") {
-        if (msg.deckDef) {
-          guestDeckDef = { id: "GUEST", name_zh: msg.deckDef.name_zh || "對手牌組",
-            main_deck: msg.deckDef.main_deck || {}, monster_deck: msg.deckDef.monster_deck || {} };
-          guestDeckId = "GUEST";
-        } else {
-          guestDeckId = msg.deckId;
+        if (joined) return;
+        var deck = msg.deckDef ? {
+          id: "GUEST", name_zh: typeof msg.deckDef.name_zh === "string" && msg.deckDef.name_zh || "對手牌組",
+          main_deck: msg.deckDef.main_deck, monster_deck: msg.deckDef.monster_deck,
+        } : DECKS.find(function (d) { return d.id === msg.deckId; });
+        var problems = deck ? rules.battleDeckProblems(deck, byId) : ["找不到對手的牌組"];
+        if (problems.length) {
+          $("hostStatus").textContent = "對手牌組無法開戰。";
+          c.send({ type: "deck-rejected", message: problems.join("\n") });
+          conn = null;
+          setTimeout(function () { if (c.open) c.close(); }, 500);
+          return;
         }
+        guestDeckDef = deck.id === "GUEST" ? deck : null;
+        guestDeckId = deck.id;
+        joined = true;
         $("hostStatus").textContent = "對手已加入（使用 " + (guestDeckDef ? guestDeckDef.name_zh : guestDeckId) + "）！對戰開始。";
         startHostGame(guestDeckId);
-      } else if (msg.type === "action" && msg.action) {
+      } else if (joined && msg.type === "action" && msg.action) {
         hostApplyAction({ ...msg.action, fromGuest: true });
-      } else if (msg.type === "choice-answer") {
+      } else if (joined && msg.type === "choice-answer") {
         var fn = pendingChoices[msg.id];
         if (fn) { delete pendingChoices[msg.id]; fn(msg.sel); }
       }
     });
-    c.on("close", function () { if (mode === "p2p-host") hint("對手已離線。"); });
+    c.on("close", function () {
+      if (conn !== c) return;
+      conn = null;
+      if (mode === "p2p-host") hint("對手已離線。");
+    });
     c.on("error", function (e) { hint("連線錯誤：" + (e && e.message ? e.message : e)); });
   }
   async function copyRoomCode() {
@@ -1075,6 +1035,7 @@
     if (msg) { showBattleMsg(msg); alert(msg); return; }
     showBattleMsg(null);
     if (typeof Peer === "undefined") { alert("PeerJS 未載入（需連網）。請檢查網路後重試。"); return; }
+    hostDeckDef = currentDeckDef();
     roomCode = String(Math.floor(1000 + Math.random() * 9000));
     $("roomCode").textContent = roomCode;
     $("hostBox").style.display = "";
@@ -1102,6 +1063,7 @@
     if (typeof Peer === "undefined") { alert("PeerJS 未載入（需連網）。請檢查網路後重試。"); return; }
     var code = ($("joinCode").value || "").trim();
     if (!/^\d{4}$/.test(code)) { $("joinStatus").textContent = "請輸入 4 位數房間碼。"; return; }
+    var def = currentDeckDef();
     roomCode = code;
     $("joinStatus").textContent = "連線中…";
     peer = new Peer();
@@ -1110,12 +1072,15 @@
       conn.on("open", function () {
         $("joinStatus").textContent = "已連線！等待房主開始…";
         myIdx = 1; mode = "p2p-guest";
-        var def = currentDeckDef();
         conn.send({ type: "hello", deckId: "GUEST", deckDef: { name_zh: def.name_zh, main_deck: def.main_deck, monster_deck: def.monster_deck } });
       });
       conn.on("data", function (msg) {
         if (!msg) return;
-        if (msg.type === "state") {
+        if (msg.type === "deck-rejected") {
+          $("joinStatus").textContent = "房主拒絕牌組";
+          showBattleMsg(msg.message);
+          conn.close();
+        } else if (msg.type === "state") {
           snap = msg.snap;
           remoteBusy = !!msg.busy;
           if (!remoteBusy && finishChoice) finishChoice({});

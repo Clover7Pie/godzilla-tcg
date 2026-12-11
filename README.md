@@ -22,7 +22,8 @@ GitHub Pages：https://clover7pie.github.io/godzilla-tcg/ （啟用後）
 - 出交戰／戰略／怪獸（同等級＋同特徵／【強襲】）、捨怪獸卡得怒氣、進攻（捨 1 張手牌，前進 1 或 2 區）、主要階段開始時處理【進化】
 - 進攻勝利（從區域 8 進攻，對手區域 8 無交戰卡阻擋）、擊退勝利（對手被擊退後，無法從怪獸牌組派出符合等級與特徵的新怪獸）
 - 縱列、鄰接、前後關係、怒氣（威脅度＋5000／點）皆依規則實作
-- 五副起始牌組的效果由對戰引擎處理。搜尋、進化、移動與多目標破壞會依卡文提供選擇。
+- 對戰引擎支援五副起始牌組、96 組額外卡片和 5 種衍生物。對戰中會依卡文提供搜尋、進化、移動與多目標破壞的選擇。
+- 構築會檢查【共鳴】的顏色和卡種限制、【君臨】的牌組位置、衍生物與同卡號的張數上限。開局前會再次檢查雙方牌組。
 
 ## 牌表：暫定
 
@@ -40,7 +41,7 @@ GitHub Pages：https://clover7pie.github.io/godzilla-tcg/ （啟用後）
 
 ## 未完成／已知限制
 
-- 起始牌組範圍以外，407 組有專屬效果文的卡目前可組牌並查閱卡文，尚未接入自動卡效。
+- 306 組有專屬效果文的卡尚未完整接入對戰。這些卡仍可查閱及加入牌組，開局時會列出牌組內尚未支援的卡號及卡名。
 - 抽牌時若牌庫已空，將棄牌區重洗為新牌庫。兩者皆空時結束該次抽牌。
 - P2P 已實作（房主執行引擎、狀態同步、遠端選擇），但本機無 WebRTC 環境，未做雙瀏覽器實測；請以兩台裝置實測
 - AI 為啟發式（出牌、進化、進攻、怒氣），強度普通
@@ -50,7 +51,7 @@ GitHub Pages：https://clover7pie.github.io/godzilla-tcg/ （啟用後）
 ```sh
 python3 -m http.server 8000   # 開啟 http://localhost:8000/
 node test/simulate.js 30       # AI 對 AI 無頭測試（30 局）
-node --test test/card-effects.test.js  # 固定盤面回歸測試
+node --test test/card-effects.test.js test/expansion-effects.test.js  # 固定盤面回歸測試
 ```
 
-網頁讀取 `data/cards.json` 和 `data/decks.json`。`data/phase1_cards.json` 提供起始牌組測試資料，`data/card_translations.json` 是兩份卡表共用的譯文來源。取得同版本的日文官網匯出 JSON 後，依序執行 `python scripts/build_phase1_data.py <匯出檔>` 與 `python scripts/build_phase2_data.py <匯出檔>` 即可重建。
+網頁讀取 `data/cards.json` 和 `data/decks.json`。`data/phase1_cards.json` 提供起始牌組測試資料，`data/card_translations.json` 是兩份卡表共用的譯文來源，`data/expansion_effects.json` 記錄對戰引擎已支援的額外卡效。取得同版本的日文官網匯出 JSON 後，依序執行 `python scripts/build_phase1_data.py <匯出檔>` 與 `python scripts/build_phase2_data.py <匯出檔>` 即可重建。

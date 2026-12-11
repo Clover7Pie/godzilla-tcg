@@ -7,14 +7,13 @@ const decks = JSON.parse(fs.readFileSync(__dirname + "/../data/decks.json", "utf
 const byId = {};
 cards.forEach(c => { byId[c.id] = c; });
 
-// custom deck: SD03 preset copied, then swap 2 cards for other legal cards
+// Replace one starter card with a supported expansion strategy.
 function customDeck() {
   const d = decks.find(x => x.id === "SD03");
   const main = Object.assign({}, d.main_deck);
   const monster = Object.assign({}, d.monster_deck);
-  // swap: remove 1x BP01-030, add 1x BP01-064 (same number family check)
   main["BP01-030"] -= 1; if (main["BP01-030"] === 0) delete main["BP01-030"];
-  main["BP01-064"] = (main["BP01-064"] || 0) + 1;
+  main["PR-005"] = (main["PR-005"] || 0) + 1;
   return { id: "CUSTOM", name_zh: "自訂測試牌組", main_deck: main, monster_deck: monster };
 }
 function countCards(p) {
