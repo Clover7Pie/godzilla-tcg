@@ -22,7 +22,8 @@
   };
 
   function $(id) { return document.getElementById(id); }
-  document.title = $("siteTitle").textContent.trim();
+  var siteTitle = $("siteTitle");
+  if (siteTitle) document.title = siteTitle.textContent.trim();
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function imgUrl(img) { return (img && img.drive_url) || (img && img.official_url) || ""; }
   function imgTag(img, alt) {
@@ -926,6 +927,7 @@
   // ---------- P2P (PeerJS, host-authoritative) ----------
   var roomState = "idle", roomConnectTimer = null;
   var hostDeckDef = null;
+  var legacyJoinButton = $("btnJoinShow");
   function setRoomState(state) {
     clearTimeout(roomConnectTimer);
     roomState = state;
@@ -941,6 +943,12 @@
     $("btnJoin").textContent = state === "joining" ? "連線中…" : "連線加入";
     $("btnVsAI").disabled = state !== "idle";
     $("btnQuitGame").hidden = inRoom;
+    if (legacyJoinButton) {
+      $("hostBox").style.display = state === "hosting" ? "" : "none";
+      if (inRoom) $("joinBox").style.display = "none";
+      legacyJoinButton.hidden = inRoom;
+      legacyJoinButton.disabled = connecting;
+    }
   }
   function closeRoom(message) {
     var closingPeer = peer;
@@ -960,7 +968,7 @@
   function roomDeck() {
     var msg = deckProblemsMessage();
     if (msg) { showBattleMsg(msg); alert(msg); return null; }
-    if (typeof Peer === "undefined") { showBattleMsg("連線元件未載入，請檢查網路後重新整理。"); return null; }
+    if (typeof Peer === "undefined") { showBattleMsg("連線元件尚未就緒，請稍候再試。"); return null; }
     return currentDeckDef();
   }
   function connectRoom(state, code) {
@@ -1137,7 +1145,7 @@
     });
   });
   $("btnCopyCode").addEventListener("click", copyRoomCode);
-  $("joinBox").addEventListener("submit", function (event) {
+  function joinRoom(event) {
     event.preventDefault();
     if (roomState !== "idle") return;
     var code = ($("joinCode").value || "").trim();
@@ -1185,7 +1193,14 @@
       c.on("close", connectionLost);
       c.on("error", connectionLost);
     });
-  });
+  }
+  if (legacyJoinButton) {
+    // An older cached page exposes the join controls in a separate row.
+    $("hostStatus").hidden = true;
+    $("btnCancelHost").hidden = true;
+    legacyJoinButton.addEventListener("click", function () { $("joinBox").style.display = ""; });
+    $("btnJoin").addEventListener("click", joinRoom);
+  } else $("joinBox").addEventListener("submit", joinRoom);
 
   // ---------- init ----------
   function populateFilterOptions() {
