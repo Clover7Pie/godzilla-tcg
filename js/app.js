@@ -1,4 +1,4 @@
-/* Godzilla TCG web game - deck builder + UI + P2P (PeerJS, host-authoritative). Phase 2. */
+/* Godzilla TCG web game - deck builder + UI + P2P (PeerJS, host-authoritative). */
 (function () {
   "use strict";
   var LB = "\u3010";
@@ -22,6 +22,7 @@
   };
 
   function $(id) { return document.getElementById(id); }
+  document.title = $("siteTitle").textContent.trim();
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function imgUrl(img) { return (img && img.drive_url) || (img && img.official_url) || ""; }
   function imgTag(img, alt) {
@@ -868,12 +869,14 @@
     if (confirm("確定投降嗎？")) doAction({ kind: "surrender" });
   });
   $("btnRematch").addEventListener("click", function () { doAction({ kind: "rematch" }); });
-  $("btnQuitGame").addEventListener("click", function () {
-    if (finishChoice) finishChoice({});
-    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; conn = null; }
+  function returnToCards() {
     game = null; mode = null; snap = null;
+    pending = null; resolvingGame = null; remoteBusy = false;
+    if (finishChoice) finishChoice({});
+    closeCardModal();
     showScreen("cards");
-  });
+  }
+  $("btnQuitGame").addEventListener("click", returnToCards);
 
   // ---------- battle start (uses right-side current deck) ----------
   function deckProblemsMessage() {
@@ -913,6 +916,7 @@
     if (first === 1) runAITurn();
   }
   $("btnVsAI").addEventListener("click", function () {
+    if (roomState !== "idle") return;
     var msg = deckProblemsMessage();
     if (msg) { showBattleMsg(msg); alert(msg); return; }
     showBattleMsg(null);
@@ -920,7 +924,75 @@
   });
 
   // ---------- P2P (PeerJS, host-authoritative) ----------
+  var roomState = "idle", roomConnectTimer = null;
   var hostDeckDef = null;
+  function setRoomState(state) {
+    clearTimeout(roomConnectTimer);
+    roomState = state;
+    var inRoom = state === "hosting" || state === "joined";
+    var connecting = state === "opening" || state === "joining";
+    $("btnHost").textContent = inRoom ? "離開" : state === "opening" ? "開房中…" : "開房間";
+    $("btnHost").disabled = connecting;
+    $("hostBox").hidden = state !== "hosting";
+    $("roomCode").textContent = state === "hosting" ? roomCode : "";
+    $("joinBox").hidden = inRoom;
+    $("joinCode").disabled = connecting;
+    $("btnJoin").disabled = connecting;
+    $("btnJoin").textContent = state === "joining" ? "連線中…" : "連線加入";
+    $("btnVsAI").disabled = state !== "idle";
+    $("btnQuitGame").hidden = inRoom;
+  }
+  function closeRoom(message) {
+    var closingPeer = peer;
+    var wasInRoom = roomState === "hosting" || roomState === "joined";
+    peer = null; conn = null; roomCode = null;
+    hostDeckDef = null; guestDeckDef = null; guestDeckId = null;
+    if (wasInRoom) {
+      returnToCards();
+      Object.values(pendingChoices).forEach(function (finish) { finish({}); });
+      pendingChoices = {};
+    }
+    setRoomState("idle");
+    if (closingPeer) closingPeer.destroy();
+    showBattleMsg(message);
+    if (wasInRoom && message) toast(message);
+  }
+  function roomDeck() {
+    var msg = deckProblemsMessage();
+    if (msg) { showBattleMsg(msg); alert(msg); return null; }
+    if (typeof Peer === "undefined") { showBattleMsg("連線元件未載入，請檢查網路後重新整理。"); return null; }
+    return currentDeckDef();
+  }
+  function connectRoom(state, code) {
+    roomCode = code;
+    showBattleMsg(null);
+    setRoomState(state);
+    var opening = state === "opening";
+    var errorMessage = opening ? "建立房間失敗，請重試。" : "連線失敗，請確認房間碼後重試。";
+    var activePeer;
+    try {
+      activePeer = opening ? new Peer("gzltcg-" + code) : new Peer();
+    } catch (e) {
+      closeRoom(errorMessage);
+      return null;
+    }
+    peer = activePeer;
+    activePeer.on("error", function (error) {
+      if (peer !== activePeer) return;
+      if (error && error.type === "peer-unavailable") closeRoom("找不到房間，請確認房間碼後重試。");
+      else closeRoom(roomState === state ? errorMessage : "房間連線已中斷。");
+    });
+    activePeer.on("disconnected", function () {
+      if (peer === activePeer && !conn?.open) closeRoom("房間連線已中斷。");
+    });
+    activePeer.on("close", function () {
+      if (peer === activePeer) closeRoom("房間連線已中斷。");
+    });
+    roomConnectTimer = setTimeout(function () {
+      if (peer === activePeer && roomState === state) closeRoom(errorMessage);
+    }, 20000);
+    return activePeer;
+  }
   function broadcastState() {
     if (conn && conn.open && game) conn.send({ type: "state", snap: game.snapshotFor(1), busy: game === resolvingGame });
   }
@@ -987,7 +1059,8 @@
     }
   }
   function setupHostConn(c) {
-    if (conn && conn.open && conn !== c) { c.close(); return; }
+    if (roomState !== "hosting" || conn?.open) { c.close(); return; }
+    if (conn) conn.close();
     conn = c;
     var joined = false;
     c.on("data", function (msg) {
@@ -1000,7 +1073,7 @@
         } : DECKS.find(function (d) { return d.id === msg.deckId; });
         var problems = deck ? rules.battleDeckProblems(deck, byId) : ["找不到對手的牌組"];
         if (problems.length) {
-          $("hostStatus").textContent = "對手牌組無法開戰。";
+          showBattleMsg("對手牌組無法開戰，房間仍可加入。");
           c.send({ type: "deck-rejected", message: problems.join("\n") });
           conn = null;
           setTimeout(function () { if (c.open) c.close(); }, 500);
@@ -1009,7 +1082,7 @@
         guestDeckDef = deck.id === "GUEST" ? deck : null;
         guestDeckId = deck.id;
         joined = true;
-        $("hostStatus").textContent = "對手已加入（使用 " + (guestDeckDef ? guestDeckDef.name_zh : guestDeckId) + "）！對戰開始。";
+        showBattleMsg(null);
         startHostGame(guestDeckId);
       } else if (joined && msg.type === "action" && msg.action) {
         hostApplyAction({ ...msg.action, fromGuest: true });
@@ -1020,67 +1093,79 @@
     });
     c.on("close", function () {
       if (conn !== c) return;
-      conn = null;
-      if (mode === "p2p-host") hint("對手已離線。");
+      if (joined) closeRoom("對手已離線，房間已關閉。");
+      else conn = null;
     });
-    c.on("error", function (e) { hint("連線錯誤：" + (e && e.message ? e.message : e)); });
+    c.on("error", function () {
+      if (conn !== c) return;
+      if (joined) closeRoom("與對手的連線已中斷，房間已關閉。");
+      else {
+        conn = null;
+        c.close();
+        showBattleMsg("對手連線失敗，房間仍可加入。");
+      }
+    });
   }
   async function copyRoomCode() {
-    if (!roomCode) return;
+    if (roomState !== "hosting") return;
+    var activePeer = peer;
     var ok = await copyText(roomCode);
-    toast(ok ? "[已複製]" : "複製失敗，請手動按複製");
+    if (peer === activePeer) toast(ok ? "[已複製]" : "複製失敗，請手動選取房間碼");
   }
-  $("btnHost").addEventListener("click", async function () {
-    var msg = deckProblemsMessage();
-    if (msg) { showBattleMsg(msg); alert(msg); return; }
-    showBattleMsg(null);
-    if (typeof Peer === "undefined") { alert("PeerJS 未載入（需連網）。請檢查網路後重試。"); return; }
-    hostDeckDef = currentDeckDef();
-    roomCode = String(Math.floor(1000 + Math.random() * 9000));
-    $("roomCode").textContent = roomCode;
-    $("hostBox").style.display = "";
-    $("joinBox").style.display = "none";
-    $("hostStatus").textContent = "正在建立房間…";
-    await copyRoomCode();
-    peer = new Peer("gzltcg-" + roomCode);
-    peer.on("open", function () { $("hostStatus").textContent = "等待對手加入…（把 4 位數房間碼告訴對手）"; });
-    peer.on("connection", setupHostConn);
-    peer.on("error", function (e) { $("hostStatus").textContent = "建立房間失敗：" + (e && e.type ? e.type : e); });
+  $("btnHost").addEventListener("click", function () {
+    if (roomState === "hosting" || roomState === "joined") {
+      if (snap && !snap.over && !confirm("確定離開對戰？房間將會關閉。")) return;
+      closeRoom();
+      return;
+    }
+    if (roomState !== "idle") return;
+    var deck = roomDeck();
+    if (!deck) return;
+    var code = String(Math.floor(1000 + Math.random() * 9000));
+    var activePeer = connectRoom("opening", code);
+    if (!activePeer) return;
+    hostDeckDef = deck;
+    activePeer.on("open", function () {
+      if (peer !== activePeer) return;
+      if (mode === "ai") returnToCards();
+      setRoomState("hosting");
+      copyRoomCode();
+    });
+    activePeer.on("connection", function (c) {
+      if (peer === activePeer) setupHostConn(c);
+      else c.close();
+    });
   });
   $("btnCopyCode").addEventListener("click", copyRoomCode);
-  $("btnCancelHost").addEventListener("click", function () {
-    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; conn = null; }
-    $("hostBox").style.display = "none";
-  });
-  $("btnJoinShow").addEventListener("click", function () {
-    $("joinBox").style.display = "";
-    $("hostBox").style.display = "none";
-  });
-  $("btnJoin").addEventListener("click", function () {
-    var msg = deckProblemsMessage();
-    if (msg) { showBattleMsg(msg); alert(msg); return; }
-    showBattleMsg(null);
-    if (typeof Peer === "undefined") { alert("PeerJS 未載入（需連網）。請檢查網路後重試。"); return; }
+  $("joinBox").addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (roomState !== "idle") return;
     var code = ($("joinCode").value || "").trim();
-    if (!/^\d{4}$/.test(code)) { $("joinStatus").textContent = "請輸入 4 位數房間碼。"; return; }
-    var def = currentDeckDef();
-    roomCode = code;
-    $("joinStatus").textContent = "連線中…";
-    peer = new Peer();
-    peer.on("open", function () {
-      conn = peer.connect("gzltcg-" + code, { reliable: true });
-      conn.on("open", function () {
-        $("joinStatus").textContent = "已連線！等待房主開始…";
-        myIdx = 1; mode = "p2p-guest";
-        conn.send({ type: "hello", deckId: "GUEST", deckDef: { name_zh: def.name_zh, main_deck: def.main_deck, monster_deck: def.monster_deck } });
+    if (!/^\d{4}$/.test(code)) { showBattleMsg("請輸入 4 位數房間碼。"); return; }
+    var def = roomDeck();
+    if (!def) return;
+    var activePeer = connectRoom("joining", code);
+    if (!activePeer) return;
+    activePeer.on("open", function () {
+      if (peer !== activePeer) return;
+      var c = activePeer.connect("gzltcg-" + code, { reliable: true });
+      if (peer !== activePeer) return;
+      if (!c) { closeRoom("連線失敗，請確認房間碼後重試。"); return; }
+      conn = c;
+      c.on("open", function () {
+        if (conn !== c) return;
+        c.send({ type: "hello", deckId: "GUEST", deckDef: { name_zh: def.name_zh, main_deck: def.main_deck, monster_deck: def.monster_deck } });
       });
-      conn.on("data", function (msg) {
-        if (!msg) return;
+      c.on("data", function (msg) {
+        if (!msg || conn !== c) return;
         if (msg.type === "deck-rejected") {
-          $("joinStatus").textContent = "房主拒絕牌組";
-          showBattleMsg(msg.message);
-          conn.close();
+          closeRoom("房主拒絕牌組\n" + msg.message);
         } else if (msg.type === "state") {
+          if (roomState === "joining") {
+            if (mode === "ai") returnToCards();
+            myIdx = 1; mode = "p2p-guest";
+            setRoomState("joined");
+          }
           snap = msg.snap;
           remoteBusy = !!msg.busy;
           if (!remoteBusy && finishChoice) finishChoice({});
@@ -1090,18 +1175,16 @@
         else if (msg.type === "choice") {
           if (finishChoice) finishChoice({});
           humanChoose(msg.req).then(function (sel) {
-            if (conn && conn.open) conn.send({ type: "choice-answer", id: msg.id, sel: sel });
+            if (conn === c && c.open) c.send({ type: "choice-answer", id: msg.id, sel: sel });
           });
         } else if (msg.type === "error") { hint("房主回覆：" + msg.message); }
       });
-      conn.on("close", function () {
-        if (finishChoice) finishChoice({});
-        remoteBusy = false;
-        hint("與房主的連線已中斷。");
-      });
-      conn.on("error", function (e) { $("joinStatus").textContent = "連線錯誤：" + (e && e.message ? e.message : e); });
+      function connectionLost() {
+        if (conn === c) closeRoom("與房主的連線已中斷。");
+      }
+      c.on("close", connectionLost);
+      c.on("error", connectionLost);
     });
-    peer.on("error", function (e) { $("joinStatus").textContent = "連線失敗（房間碼錯誤或房主未開房）：" + (e && e.type ? e.type : e); });
   });
 
   // ---------- init ----------
