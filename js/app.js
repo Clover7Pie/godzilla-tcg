@@ -81,7 +81,7 @@
     ["cards", "game", "help"].forEach(function (n) {
       $("screen-" + n).classList.toggle("active", n === name);
     });
-    if (name !== "game") closeBattleMenu();
+    if (name !== "game") { closeBattleMenu(); hideHover(); }
     if (name === "cards") renderCardList();
     if (enteringBattle) window.scrollTo(0, 0);
   }
@@ -277,6 +277,7 @@
         img.addEventListener("mouseleave", hideHover);
       });
     });
+    validateHoverAnchor();
   }
   function setCurrent(name, main, monster) {
     current = { name: name, main: main || {}, monster: monster || {} };
@@ -457,6 +458,7 @@
       grid.appendChild(div);
     });
     $("btnMore").style.display = list.length > shownCount ? "" : "none";
+    validateHoverAnchor();
   }
   $("btnMore").addEventListener("click", function () {
     shownCount += 60;
@@ -480,37 +482,167 @@
     shownCount = 60;
     renderCardList();
   });
-  // ---------- hover zoom ----------
-  var finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
-  function showHover(card, tile) {
-    if (!finePointer) return;
-    var v = card.variants[cardVariant[card.id] || 0] || card.variants[0];
-    var hp = $("hoverPreview");
-    hp.innerHTML = imgTag(v, card.name_zh || card.name_jp);
-    hp.style.display = "block";
-    var r = tile.getBoundingClientRect();
-    // Largest size that fits the screen: width capped at 750px and at the
-    // viewport width, height capped at 90vh, keeping the 63:88 card ratio.
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var pad = 14; // hover box padding + border
-    var aspect = 88 / 63; // card height / width
-    var maxW = Math.min(750, vw - 16);
-    var maxH = Math.floor(vh * 0.9);
-    var w = Math.min(maxW, Math.floor((maxH - pad) / aspect) + pad);
-    var h = Math.floor((w - pad) * aspect) + pad;
-    hp.style.width = w + "px";
-    var left;
-    if (r.left > vw / 2) left = Math.max(8, r.left - w - 12);
-    else left = Math.min(vw - w - 8, r.right + 12);
-    var top = Math.max(8, Math.min(vh - h - 8, r.top - 40));
-    hp.style.left = left + "px";
-    hp.style.top = top + "px";
+  // ---------- hover preview (card list, deck panel, battle) ----------
+  var hoverAnchor = null, hoverFollow = false, hoverPoint = null;
+  function hasFinePointer() {
+    return !window.matchMedia || window.matchMedia("(pointer: fine)").matches;
   }
-  function hideHover() { $("hoverPreview").style.display = "none"; }
+  function showHover(card, anchor, image, point, follow) {
+    if (!card || !anchor || !hasFinePointer()) return;
+    var v = image || card.variants[cardVariant[card.id] || 0] || card.variants[0] || card.image;
+    var hp = $("hoverPreview");
+    var text = (card.text_zh || "").trim();
+    hp.innerHTML = imgTag(v, card.name_zh || card.name_jp) +
+      (text ? "<div class=\"hover-effect\">" + esc(text) + "</div>" : "");
+    hp.classList.toggle("hover-landscape", card.kind === "戦略" || card.kind === "戰略");
+    hp.style.display = "flex";
+    hoverAnchor = anchor;
+    hoverFollow = !!follow;
+    hoverPoint = point || null;
+    positionHover(point);
+  }
+  function hideHover() {
+    var hp = $("hoverPreview");
+    if (hp) hp.style.display = "none";
+    hoverAnchor = null;
+    hoverFollow = false;
+    hoverPoint = null;
+  }
+  function validateHoverAnchor() {
+    if (hoverAnchor && !hoverAnchor.isConnected) hideHover();
+  }
+  function positionHover(point) {
+    var hp = $("hoverPreview");
+    if (!hoverAnchor || hp.style.display === "none") return;
+    if (point) hoverPoint = point;
+    var r = hoverAnchor.getBoundingClientRect();
+    var w = hp.offsetWidth, h = hp.offsetHeight;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var gap = 12, edge = 8;
+    var candidates;
+    if (hoverFollow && hoverPoint) {
+      var x = hoverPoint.x, y = hoverPoint.y;
+      candidates = [
+        { left: r.right + gap, top: y - h / 2 },
+        { left: r.left - w - gap, top: y - h / 2 },
+        { left: x + 18, top: y + 18 },
+        { left: x - w - 18, top: y + 18 },
+        { left: x + 18, top: y - h - 18 },
+        { left: x - w - 18, top: y - h - 18 },
+        { left: x - w / 2, top: r.bottom + gap },
+        { left: x - w / 2, top: r.top - h - gap }
+      ];
+    } else {
+      candidates = [
+        { left: r.right + gap, top: r.top },
+        { left: r.left - w - gap, top: r.top },
+        { left: r.right + gap, top: r.bottom - h },
+        { left: r.left - w - gap, top: r.bottom - h },
+        { left: r.left, top: r.bottom + gap },
+        { left: r.left, top: r.top - h - gap }
+      ];
+    }
+    function score(c, index) {
+      var overflow = Math.max(0, edge - c.left) + Math.max(0, c.left + w - (vw - edge)) +
+        Math.max(0, edge - c.top) + Math.max(0, c.top + h - (vh - edge));
+      var overlapW = Math.max(0, Math.min(c.left + w, r.right) - Math.max(c.left, r.left));
+      var overlapH = Math.max(0, Math.min(c.top + h, r.bottom) - Math.max(c.top, r.top));
+      return overflow * 1000000 + overlapW * overlapH * 10 + index;
+    }
+    var best = candidates[0], bestScore = score(best, 0);
+    candidates.forEach(function (c, i) {
+      var s = score(c, i);
+      if (s < bestScore) { best = c; bestScore = s; }
+    });
+    hp.style.left = Math.max(edge, Math.min(Math.max(edge, vw - w - edge), best.left)) + "px";
+    hp.style.top = Math.max(edge, Math.min(Math.max(edge, vh - h - edge), best.top)) + "px";
+  }
+  window.addEventListener("resize", function () { positionHover(hoverPoint); });
+  window.addEventListener("blur", hideHover);
+  document.addEventListener("scroll", function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains("hover-effect")) return;
+    validateHoverAnchor();
+    positionHover(hoverPoint);
+  }, true);
+  // The popup itself is pointer-events:none; let the wheel scroll a long
+  // effect text while the pointer is over the hovered card.
+  document.addEventListener("wheel", function (e) {
+    if (!hoverAnchor) return;
+    var text = $("hoverPreview").querySelector(".hover-effect");
+    if (!text || text.scrollHeight <= text.clientHeight) return;
+    var target = e.target && e.target.closest &&
+      e.target.closest(".mat-card[data-num], #myHand .cardmini[data-uid], .cardtile .thumb, .deckrow[data-id] img");
+    if (!target) return;
+    text.scrollTop += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
+
+  // Battle hover uses delegation on the stable screen element because the
+  // playmats and hand are re-rendered after every action.
+  function battleSnapshotImage(num) {
+    if (!snap) return null;
+    for (var i = 0; i < snap.players.length; i++) {
+      var p = snap.players[i];
+      if (p.monster.top.num === num) return p.monster.top.image;
+      for (var a = 0; a < p.areas.length; a++) {
+        if (p.areas[a] && p.areas[a].top.num === num) return p.areas[a].top.image;
+      }
+      for (var s = 0; s < p.strategies.length; s++) {
+        if (p.strategies[s] && p.strategies[s].num === num) return p.strategies[s].image;
+      }
+    }
+    return null;
+  }
+  function battleHoverCard(target) {
+    if (!target || !target.closest) return null;
+    var handCard = target.closest("#myHand .cardmini[data-uid]");
+    if (handCard) {
+      var hand = snap && snap.players[myIdx] ? snap.players[myIdx].hand || [] : [];
+      var inst = hand.filter(function (c) { return String(c.uid) === handCard.dataset.uid; })[0];
+      var handDef = inst && (byId[inst.num] || byNum[inst.num]);
+      return handDef ? { card: handDef, image: inst.image, anchor: handCard } : null;
+    }
+    var fieldCard = target.closest(".mat-card[data-num]");
+    if (!fieldCard) {
+      var areaTarget = target.closest(".area-target");
+      if (areaTarget && areaTarget.parentElement) {
+        fieldCard = areaTarget.parentElement.querySelector(".mat-card[data-num]");
+      }
+    }
+    if (!fieldCard) return null;
+    var num = fieldCard.dataset.num;
+    var def = byId[num] || byNum[num];
+    return def ? { card: def, image: battleSnapshotImage(num) || def.image, anchor: fieldCard } : null;
+  }
+  function onBattlePointerMove(e) {
+    if (e.pointerType !== "mouse" || !hasFinePointer()) return;
+    var resolved = battleHoverCard(e.target);
+    if (!resolved) {
+      if (hoverFollow) hideHover();
+      return;
+    }
+    var point = { x: e.clientX, y: e.clientY };
+    if (hoverAnchor !== resolved.anchor || $("hoverPreview").style.display === "none") {
+      showHover(resolved.card, resolved.anchor, resolved.image, point, true);
+    } else {
+      positionHover(point);
+    }
+  }
+  $("screen-game").addEventListener("pointerover", onBattlePointerMove);
+  $("screen-game").addEventListener("pointermove", onBattlePointerMove);
+  $("screen-game").addEventListener("pointerout", function (e) {
+    if (e.pointerType !== "mouse" || !hoverFollow || !hoverAnchor) return;
+    var next = e.relatedTarget ? battleHoverCard(e.relatedTarget) : null;
+    if (!next || next.anchor !== hoverAnchor) hideHover();
+  });
+  $("screen-game").addEventListener("pointerleave", function (e) {
+    if (e.pointerType === "mouse" && hoverFollow) hideHover();
+  });
 
   // ---------- card modal ----------
   var modalCard = null, modalVariant = 0;
   function showCardModal(id, variantIdx) {
+    hideHover();
     var c = byId[id];
     if (!c) return;
     modalCard = c;
@@ -594,6 +726,7 @@
 
   // ---------- choice modal (engine chooser for humans) ----------
   function humanChoose(req) {
+    hideHover();
     return new Promise(function (resolve) {
       var modal = $("choiceModal");
       var bg = $("choiceModalBg");
@@ -770,7 +903,7 @@
       } else if (c.grade != null && (c.kind === "交戰" || c.kind === "戰略")) {
         gradeMark = numberMark(c.grade, "hand-grade-mark " + sideMarkClass(c.kind === "戰略"));
       }
-      return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + sel + "' data-uid='" + c.uid + "' data-kind='" + c.kind + "'>" +
+      return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + sel + "' data-uid='" + c.uid + "' data-num='" + esc(c.num) + "' data-kind='" + c.kind + "'>" +
         "<span class='hand-card-art'>" + imgTag(c.image, c.name_zh) + gradeMark + "</span><span class='cap'><b>" + esc(c.name_zh) + "</b><br>" + c.num + " · 等級 " + c.grade +
         (c.kind === "怪獸" ? " · 威脅 " + (c.threat || 0) : c.kind === "交戰" ? " · 擊退 " + (c.counter_power || 0) : "") +
         " · 進攻 " + c.advance_icon + "</span></button>";
@@ -829,6 +962,7 @@
     } else {
       hint("你的主要階段：出牌、進攻或結束階段。");
     }
+    validateHoverAnchor();
   }
 
   function refreshBattle(activeGame) {
@@ -864,6 +998,7 @@
     } else if (kind === "戰略") {
       doAction({ kind: "playStrategy", uid: uid });
     } else if (kind === "怪獸") {
+      hideHover();
       pending = { kind: "monster-menu", uid: uid };
       var m = $("choiceModal");
       m.innerHTML = "<h2>怪獸卡</h2><p>要如何使用這張怪獸卡？</p><div class='opt-list'>" +

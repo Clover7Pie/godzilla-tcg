@@ -303,3 +303,10 @@
 - 覆蓋率（變體 drive_id）：BP01 50/183→183/183、BP02 50/193→193/193、BP03 50/191→191/191、BP04 49/214→214/214、BP05 50/191→191/191、PR 51/155→155/155；FC01、SC01、SD01–SD05、SDS01 原本即完整。總計 **445/1272→1272/1272**，組別主圖 246/564→**564/564**。仍缺 Drive 圖的變體：無；Drive 中無對應變體的檔案：無（1272 個檔案與 1272 個變體 picture 一一對應）。
 - 縮圖抽查：BP01–BP05、PR 各抽 2 張先前缺 ID 的變體（BP01-026、Rage-GZ09、BP02-026、BP02-T02、BP03-025、BP03-060、BP04-025、BP04-067、BP05-019、BP05-053#2、BP02-070（PR 資料夾）、PR-022），12/12 回 HTTP 200 且 Content-Type 為 image/webp。`js/app.js` 的 imgUrl 優先使用 drive_url，官網圖僅為備援。
 - `data/coverage_phase2.json` 的 drive_primary_with_id／drive_any_variant_with_id 同步更新為 564。
+
+## 懸停彈出框縮小＋中文效果文、對戰懸停（v0.9.2，2026-12-11）
+
+- 卡表與右側牌組小圖共用同一彈出框：卡圖固定寬 360px（外框寬 374px，窄視窗時不超過視窗寬減 16px），下方只顯示該組卡的中文效果文（`text_zh`），不顯示卡名、數值、關鍵字或日文；無中文效果文的卡（81 組）只顯示卡圖，不留空文字框。彈出框總高不超過視窗高減 16px，效果文過長時文字區捲動、卡圖不縮小；因彈出框為 `pointer-events:none`，滑鼠停在被懸停卡上滾動滾輪可捲動效果文。戰略卡圖以橫式比例預留高度。顯示仍為即時，位置以候選位置評分避開視窗邊緣並盡量不遮住被懸停卡。
+- 對戰中滑鼠懸停雙方場上怪獸／交戰／戰略卡或自己手牌，顯示同一彈出框並跟隨滑鼠（優先放在目標卡左右，盡量不遮住目標卡）；出牌目標覆蓋層（area-target）懸停時解析其下方場上卡。實作以 `#screen-game` 事件委派（pointerover/pointermove/pointerout，只接受 `pointerType === "mouse"`，觸控不觸發、點按行為不變），彈出框 `pointer-events:none` 不攔截點擊、選目標或出牌。重繪移除被懸停元素、離開對戰畫面、開啟卡片詳情或選擇視窗時隱藏彈出框。
+- 圖片來源：卡表用目前選取的異圖；對戰快照未追蹤逐張異圖，手牌用快照該張的 `image`、場上用快照同卡號的 `image`（皆為組別主圖）。
+- 驗證：全套 `node --test test/card-effects.test.js test/expansion-effects.test.js test/effect-rules.test.js test/batch1-effects.test.js test/batch2-effects.test.js test/batch3-effects.test.js test/batch4-effects.test.js test/batch5-effects.test.js test/batch6-effects.test.js test/batch7-effects.test.js` 共 143 項全數通過。另以抽出實際 hover 程式段＋替身 DOM 的檢查腳本驗證：360px 圖寬 CSS、效果文內容與無效果不顯示文字框、戰略橫式 class、場上與手牌解析、不遮住目標卡、跟隨滑鼠、觸控忽略、pointerout 與重繪移除後隱藏、area-target 解析、滾輪捲動效果文、`pointer-events:none` 與高度上限 CSS，皆通過。專案無 jsdom，此檢查非真實瀏覽器版面量測；實際視覺大小、位置與捲動手感仍待使用者在桌機瀏覽器目視確認。
