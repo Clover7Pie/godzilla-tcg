@@ -147,7 +147,14 @@
     if (guard >= 300) game.logMsg(p.idx, "的 AI 行動次數達上限，強制結束主要階段。");
   }
   function pickArea(game, p, card) {
-    var areas = game.battleAreas(p, card);
+    var areas = game.battlePlayAreas ? game.battlePlayAreas(p, card) : game.battleAreas(p, card);
+    // BP03-051: prefer stacking on a Little Godzilla battle card.
+    if ((card.def.effects || []).indexOf("stack_on_little_grade_minus2") >= 0) {
+      var little = areas.filter(function (area) {
+        return p.areas[area] && (p.areas[area][p.areas[area].length - 1].def.traits || []).indexOf("小哥吉拉") >= 0;
+      });
+      if (little.length) return little[0];
+    }
     if (!areas.length) return null;
     var empty = areas.filter(function (area) { return !p.areas[area]; });
     if (!empty.length) {

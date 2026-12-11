@@ -70,7 +70,7 @@ test("batch 5 binds 27 keyword groups, all battle-ready, pending drops to 75", (
     assert.ok(definitions[id] || expansionEffects[id], id);
   }
   const notReady = cards.filter(c => !rules.isBattleReady(c)).map(c => c.id);
-  assert.equal(notReady.length, 77); // 75 pending + 2 token groups
+  assert.equal(notReady.length, 38); // 36 pending + 2 token groups (Batch 6)
   assert.ok(notReady.includes("BP02-T02") && notReady.includes("BP04-T01"));
 });
 

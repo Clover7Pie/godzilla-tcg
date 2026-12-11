@@ -327,6 +327,13 @@
     var def = top(p.monster.stack).def;
     return this.monsterAbilitiesLost(p) ? Object.assign({}, def, { effects: [] }) : def;
   };
+  // Batch 6 BP03-071: while in your discard, it also counts as a monster
+  // card when YOU count monster cards in your discard. Selection/search for
+  // an actual monster card is unaffected.
+  Game.prototype.discardMonsterCount = function (p) {
+    return p.discard.filter(c => c.def.kind === "怪獣" ||
+      hasFx(c.def, "counts_as_monster_in_discard")).length;
+  };
   Game.prototype.monsterThreat = function (p) {
     var m = p.monster, def = this.monsterDef(p);
     var t = def.threat || 0;
@@ -357,8 +364,12 @@
       t += 3000 * n;
     }
     if (hasFx(def, "threat_per_opp_grade")) t += 3000 * this.monsterGrade(o);
-    if (hasFx(def, "threat_discard_monsters5_10000") && p.discard.filter(c => c.def.kind === "怪獣").length >= 5) t += 10000;
-    if (hasFx(def, "threat_discard_monsters10_10000") && p.discard.filter(c => c.def.kind === "怪獣").length >= 10) t += 10000;
+    if (hasFx(def, "threat_discard_monsters5_10000") && this.discardMonsterCount(p) >= 5) t += 10000;
+    if (hasFx(def, "threat_discard_monsters10_10000") && this.discardMonsterCount(p) >= 10) t += 10000;
+    // Batch 6 monster threat statics.
+    if (hasFx(def, "threat_if_strategy_placed_5000") && p.strategies.some(Boolean)) t += 5000;
+    if (hasFx(def, "threat_under5_per_opp_empty_area_3000") && m.stack.length - 1 >= 5)
+      t += 3000 * AREAS.filter(a => !o.areas[a]).length;
     if (hasFx(def, "threat_area_ge_opp_10000") && m.area >= o.monster.area) t += 10000;
     if (hasFx(def, "threat_per_discard_green_battle_1000")) t += 1000 * p.discard.filter(c => c.def.kind === "交戦" && c.def.colors.includes("緑")).length;
     if (hasFx(def, "threat_awaken6_5000") && m.area >= 6) t += 5000;
@@ -478,6 +489,25 @@
             hasFx(top(p.areas[a5]).def, "cp_awaken4_adjacent_green_aura_3000")) cp += 3000;
       }
     }
+    // Batch 6 statics: adjacency / position / discard / under-card auras.
+    if (hasFx(def, "cp_adjacent_own_monster_3000") && adjacent(area, m.area)) cp += 3000;
+    if (hasFx(def, "cp_same_area_number_opp_monster_3000") && area === o.monster.area) cp += 3000;
+    if (hasFx(def, "cp_discard_monsters5_3000") && this.discardMonsterCount(p) >= 5) cp += 3000;
+    if (hasFx(def, "cp_discard_strategies5_5000") &&
+        p.discard.filter(c => c.def.kind === "戦略").length >= 5) cp += 5000;
+    if (hasFx(def, "cp_if_gravity_beam_placed_20000") &&
+        p.strategies.some(slot => slot && hasNameJp(slot.card.def, "引力光線"))) cp += 20000;
+    if (hasFx(def, "cp_if_opp_area_godzilla_trait_5000") &&
+        battleCards(o).some(c => hasTrait(c.def, "哥吉拉"))) cp += 5000;
+    if (hasFx(def, "cp_if_own_monster_under5_3000") && m.stack.length - 1 >= 5) cp += 3000;
+    if (hasFx(def, "cp_per_under_5000")) cp += 5000 * (stack.length - 1);
+    if (selfCard.cpDiscardBonus && selfCard.cpDiscardTurn === this.state.turn) cp += selfCard.cpDiscardBonus;
+    if (adjacent(area, m.area)) {
+      var mdef6 = this.monsterDef(p);
+      if (hasFx(mdef6, "cp_adjacent_le5_monster_aura_3000") && (def.grade || 0) <= 5) cp += 3000;
+      if (hasFx(mdef6, "cp_adjacent_monster_aura_1000")) cp += 1000;
+      if (hasFx(mdef6, "cp_adjacent_monster_aura_per_under_1000")) cp += 1000 * (m.stack.length - 1);
+    }
     return Math.max(0, cp);
   };
 
@@ -583,6 +613,10 @@
     if (hasFx(def, "play_grade_minus2_overwhelm_discard_minus00_5") &&
         p.monster.area >= this.opp(p).monster.area &&
         p.discard.filter(c => hasTrait(c.def, "-0.0")).length >= 5) g -= 2;
+    // Batch 6 hand grade reductions (field grade stays original).
+    if (hasFx(def, "play_grade_minus_per_own_battle")) g -= battleCards(p).length;
+    if (hasFx(def, "stack_on_little_grade_minus2") &&
+        battleCards(p).some(c => hasTrait(c.def, "小哥吉拉"))) g -= 2;
     return Math.max(0, g);
   };
 
@@ -995,7 +1029,7 @@
     if (hasFx(def, "indestructible_rage3") && owner.monster.rage >= 3 && area <= 5) return true;
     if (hasFx(def, "protect_opp_effect_awaken4_discard_monsters5") && area <= 5 &&
         owner.monster.area >= 4 &&
-        owner.discard.filter(c => c.def.kind === "怪獣").length >= 5) return true;
+        this.discardMonsterCount(owner) >= 5) return true;
     if (hasFx(def, "protect_opp_effect_opp_rage0") && o.monster.rage === 0) return true;
     if (hasFx(def, "protect_opp_effect_awaken8") && owner.monster.area >= 8) return true;
     if (hasFx(def, "protect_opp_monster_effect_awaken6") && owner.monster.area >= 6 &&
@@ -1191,6 +1225,15 @@
   };
 
   Game.prototype.onStrategyToDiscard = function (p, card) {
+    // Batch 6 BP03-039: draw 1 per card that actually enters your discard
+    // from your strategy area (destruction included; freezer stacking is not
+    // a discard entry and never reaches this hook).
+    for (let watcher of battleCards(p)) {
+      if (!hasFx(watcher.def, "draw_on_strategy_to_discard")) continue;
+      this.queueAbility(p, "「" + watcher.def.name_zh + "」戰略卡進入棄牌區", () => {
+        if (this.battleAreaOf(p, watcher)) this.drawCards(p, 1);
+      });
+    }
     if (!hasFx(card.def, "return_to_hand_from_strategy_discard_if_2_green")) return;
     if (battleCards(p).filter(c => rules.colorsOf(c.def).includes("緑")).length < 2) return;
     this.queueAbility(p, "「" + card.def.name_zh + "」返回手牌", async () => {
@@ -1643,10 +1686,20 @@
     var blockedColumn = hasFx(this.monsterDef(opp), "block_battle_same_col_with_crystals") &&
       opp.monster.area >= 4 && crystalCount(opp) >= 3;
     if (def && hasFx(def, "appear_requires_8_monsters_in_discard") &&
-        p.discard.filter(c => c.def.kind === "怪獣").length < 8) return [];
+        this.discardMonsterCount(p) < 8) return [];
     return AREAS.filter(area => area !== p.monster.area &&
       (!blockedColumn || !sameColumn(area, opp.monster.area)) &&
       (!def || !hasFx(def, "appear_area8_only") || area === 8));
+  };
+
+  // Areas a hand battle card may legally be played to. BP03-051's reduced
+  // grade only applies when stacking on a Little Godzilla battle card, so
+  // when only the reduced grade qualifies, placements narrow to those stacks.
+  Game.prototype.battlePlayAreas = function (p, card) {
+    var areas = this.battleAreas(p, card);
+    if (!hasFx(card.def, "stack_on_little_grade_minus2")) return areas;
+    if (card.def.grade <= this.opp(p).monster.area) return areas;
+    return areas.filter(a => p.areas[a] && hasTrait(top(p.areas[a]).def, "小哥吉拉"));
   };
 
   Game.prototype.battleAreaOf = function (p, card) {
@@ -2205,11 +2258,20 @@
     if (!card) throw new Error("手牌中沒有這張卡");
     if (card.def.kind !== "交戦") throw new Error("這不是交戰卡");
     if (!this.battleAreas(p, card).includes(area)) throw new Error("此卡不符合該區域的出現條件");
-    if (!this.canPlayBattle(p, card)) {
+    if (!this.canPlayBattle(p, card) || !this.battlePlayAreas(p, card).includes(area)) {
       throw new Error("等級 " + this.effectiveBattleGrade(card, p) + " 超過對手怪獸所在區域 " + this.opp(p).monster.area);
     }
     this.removeFromHand(p, uid);
-    this.placeBattle(p, card, area, "hand");
+    // Batch 6 BP03-051: stacking on your Little Godzilla battle card keeps
+    // the whole stack underneath instead of replacing it.
+    if (hasFx(card.def, "stack_on_little_grade_minus2") && p.areas[area] &&
+        hasTrait(top(p.areas[area]).def, "小哥吉拉")) {
+      p.areas[area].push(card);
+      this.logMsg(p.idx, "將「" + card.def.name_zh + "」疊在區域 " + area + " 的交戰卡上出現。");
+      this.queueBattleAppear(p, card, false, "hand");
+    } else {
+      this.placeBattle(p, card, area, "hand");
+    }
     await this.resolveAbilities();
     return true;
   };
@@ -2686,7 +2748,7 @@
       var attackerCard = top(p.monster.stack), defenderCard = top(o.monster.stack);
       this.repelMonster(o);
       if (!s.over && hasFx(def, "on_repel_destroy_all_le6_if_discard_monsters5_awaken4") &&
-          p.monster.area >= 4 && p.discard.filter(c => c.def.kind === "怪獣").length >= 5) {
+          p.monster.area >= 4 && this.discardMonsterCount(p) >= 5) {
         this.queueAbility(p, "「" + def.name_zh + "」擊退成功", () => {
           for (var area of AREAS) {
             if (o.areas[area] && this.battleGrade(o, area) <= 6)
@@ -2865,7 +2927,7 @@
     function pubPlayer(p, isSelf) {
       var legal = isSelf && !s.over && s.phase === "main" && s.current === p.idx ? game.legalActions(p) : null;
       var battlePlacements = legal ? Object.fromEntries(p.hand.filter(c => legal.battles.includes(c.uid))
-        .map(c => [c.uid, game.battleAreas(p, c)])) : {};
+        .map(c => [c.uid, game.battlePlayAreas(p, c)])) : {};
       return {
         idx: p.idx, deckId: p.deckId, name: p.name,
         deckCount: p.deck.length, monsterDeckCount: p.monsterDeck.length,

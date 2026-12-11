@@ -857,7 +857,7 @@
       if (!snap.players[myIdx].battlePlacements?.[uid]?.length) { hint("此卡目前不符合出現條件。"); return; }
       pending = { kind: "battle", uid: uid };
       render();
-      hint("選擇亮起的其中一個區域。若已有交戰卡，會替換原卡。");
+      hint("選擇亮起的其中一個區域。若已有交戰卡，通常會替換原卡；特殊疊放效果除外。");
       var firstTarget = $("myPlaymat").querySelector(".area-target");
       firstTarget?.focus({ preventScroll: true });
       firstTarget?.scrollIntoView({ block: "nearest" });

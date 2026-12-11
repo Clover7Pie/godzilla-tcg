@@ -78,13 +78,14 @@ return match? match[1]: null;
 }
 function cardFilter(def, path) {
 if (def === undefined) return () => true;
-object(def, ["kind", "trait", "traitsAny", "traitsAll", "nameJp", "nameZh", "color", "colorsAny",
+object(def, ["kind", "trait", "traitsAny", "traitsAll", "nameJp", "nameJpContains", "nameZh", "color", "colorsAny",
 "grade", "keyword", "keywordPrefix", "advanceIcon"], path);
 const kind = def.kind === undefined? undefined: text(def.kind, path + ".kind");
 const trait = def.trait === undefined? undefined: text(def.trait, path + ".trait");
 const traitsAny = def.traitsAny === undefined? undefined: textList(def.traitsAny, path + ".traitsAny");
 const traitsAll = def.traitsAll === undefined? undefined: textList(def.traitsAll, path + ".traitsAll");
 const nameJp = def.nameJp === undefined? undefined: text(def.nameJp, path + ".nameJp");
+const nameJpContains = def.nameJpContains === undefined? undefined: text(def.nameJpContains, path + ".nameJpContains");
 const nameZh = def.nameZh === undefined? undefined: text(def.nameZh, path + ".nameZh");
 const color = def.color === undefined? undefined: text(def.color, path + ".color");
 const colorsAny = def.colorsAny === undefined? undefined: textList(def.colorsAny, path + ".colorsAny");
@@ -99,6 +100,8 @@ return ({ def: card}) => (kind === undefined || card.kind === kind) &&
 (traitsAny === undefined || traitsAny.some(t => card.traits?.includes(t))) &&
 (traitsAll === undefined || traitsAll.every(t => card.traits?.includes(t))) &&
 (nameJp === undefined || card.name_jp === nameJp || nameAliasJp(card) === nameJp) &&
+(nameJpContains === undefined || (card.name_jp || "").includes(nameJpContains) ||
+(nameAliasJp(card) || "").includes(nameJpContains)) &&
 (nameZh === undefined || card.name_zh === nameZh) &&
 (color === undefined || colorsOf(card).includes(color)) &&
 (colorsAny === undefined || colorsAny.some(c => colorsOf(card).includes(c))) &&
@@ -140,16 +143,24 @@ const getPlayer = playerFor(def.player?? "owner", path + ".player");
 const zone = text(def.zone, path + ".zone");
 const matches = cardFilter(def.filter, path + ".filter");
 const excludeSource = bool(def.excludeSource, path + ".excludeSource", false);
+// Batch 6 BP03-071: when the owner counts monster cards in their own
+// discard, a counts_as_monster_in_discard card also counts (other filter
+// criteria still apply to it as if its kind were monster).
+const countMatches = (context, card) => matches(card) ||
+(zone === "discard" && def.filter?.kind === "怪獣" &&
+getPlayer(context) === context.owner &&
+(card.def.effects || []).includes("counts_as_monster_in_discard") &&
+matches({ def: {...card.def, kind: "怪獣"}}));
 if (zone === "emptyAreas") {
 return context => AREAS.filter(area =>!getPlayer(context).areas[area]).length;
 }
 if (def.areas === "sameColumnSource") {
 return context => zoneCards(context, getPlayer(context), zone, excludeSource,
-COL[sourceArea(context)] || []).filter(matches).length;
+COL[sourceArea(context)] || []).filter(card => countMatches(context, card)).length;
 }
 const areas = def.areas === undefined? null: def.areas;
 if (areas && (!Array.isArray(areas) || areas.some(a =>!AREAS.includes(a)))) throw new TypeError(path + ".areas 無效");
-return context => zoneCards(context, getPlayer(context), zone, excludeSource, areas).filter(matches).length;
+return context => zoneCards(context, getPlayer(context), zone, excludeSource, areas).filter(card => countMatches(context, card)).length;
 }
 
 function compileCondition(def, path, trigger) {
@@ -199,6 +210,11 @@ const stack = sourceStack(context);
 return matches(stack? stack.indexOf(context.card): 0);
 };
 }
+if (def.monsterUnderCount!== undefined) {
+object(def, ["monsterUnderCount"], path);
+const matches = range(def.monsterUnderCount, path + ".monsterUnderCount");
+return context => matches(context.owner.monster.stack.length - 1);
+}
 if (def.destroyedThisTurn!== undefined) {
 object(def, ["destroyedThisTurn", "range"], path);
 const getPlayer = playerFor(def.destroyedThisTurn, path + ".destroyedThisTurn");
@@ -229,7 +245,8 @@ const matches = cardFilter(def.invasionCostFilter, path + ".invasionCostFilter")
 return context =>!!context.event?.invasionCost && matches(context.event.invasionCost);
 }
 const flags = ["sourceSameColumnOpponentMonster", "sourceAdjacentOwnMonster", "ownTurn", "opponentTurn",
-"invadedThisTurn", "eventInvasion", "eventInvasionStart", "monsterAreaAtLeastOpponent"];
+"invadedThisTurn", "eventInvasion", "eventInvasionStart", "monsterAreaAtLeastOpponent",
+"eventEnteredSameColumnOpponentMonster"];
 const flag = flags.find(key => def[key]!== undefined);
 if (flag) {
 object(def, [flag], path);
@@ -244,6 +261,15 @@ if (flag === "ownTurn") return context => context.game.state.current === context
 if (flag === "opponentTurn") return context => context.game.state.current !== context.owner.idx;
 if (flag === "invadedThisTurn") return context =>!!context.owner.advanced;
 if (flag === "eventInvasionStart") return context =>!!context.event?.invasionCost && !!context.event?.invasionStart;
+if (flag === "eventEnteredSameColumnOpponentMonster") {
+// Batch 6 BP01-011: this advance step entered the opponent monster's
+// column (evaluated in `when`, i.e. at trigger time).
+return context => {
+const oppArea = context.game.opp(context.owner).monster.area;
+return context.event?.from!= null && context.event?.to!= null &&
+!sameColumn(context.event.from, oppArea) && sameColumn(context.event.to, oppArea);
+};
+}
 if (flag === "monsterAreaAtLeastOpponent") {
 return context => context.owner.monster.area >= context.game.opp(context.owner).monster.area;
 }
@@ -468,10 +494,14 @@ return true;
 };
 }
 if (kind === "discard-all") {
-object(action, ["kind", "player", "optional", "ragePerFilter"], path);
+object(action, ["kind", "player", "optional", "ragePerFilter", "cpPerDiscarded"], path);
 const getPlayer = playerFor(action.player?? "owner", path + ".player");
 const optional = bool(action.optional, path + ".optional", false);
 const matches = action.ragePerFilter === undefined? null: cardFilter(action.ragePerFilter, path + ".ragePerFilter");
+if (action.cpPerDiscarded!== undefined &&
+(!Number.isSafeInteger(action.cpPerDiscarded) || action.cpPerDiscarded <= 0)) {
+throw new TypeError(path + ".cpPerDiscarded 須為正整數");
+}
 return async context => {
 const player = getPlayer(context);
 if (optional) {
@@ -481,6 +511,11 @@ if (!(await context.game.chooseOrDefault(req, { yes: false}))?.yes) return false
 const discarded = player.hand.slice();
 for (const card of discarded) context.game.discardHandCard(player, card, context.owner);
 if (matches) context.game.gainRage(player, discarded.filter(matches).length);
+// Batch 6 BP03-032: turn-scoped CP bonus on the source card.
+if (action.cpPerDiscarded) {
+context.card.cpDiscardBonus = action.cpPerDiscarded * discarded.length;
+context.card.cpDiscardTurn = context.game.state.turn;
+}
 return true;
 };
 }
@@ -582,17 +617,21 @@ return true;
 };
 }
 if (kind === "move-battle") {
-object(action, ["kind", "player", "excludeSource", "optional"], path);
+object(action, ["kind", "player", "excludeSource", "optional", "sourceOnly"], path);
 const getPlayer = playerFor(action.player?? "owner", path + ".player");
 const excludeSource = bool(action.excludeSource, path + ".excludeSource", true);
 const optional = bool(action.optional, path + ".optional", false);
+const sourceOnly = bool(action.sourceOnly, path + ".sourceOnly", false);
 return async context => {
 const player = getPlayer(context);
-const fromAreas = AREAS.filter(area => player.areas[area] &&
+const empty = AREAS.filter(area => area!== player.monster.area &&!player.areas[area]);
+if (!empty.length) return true;
+let fromAreas = AREAS.filter(area => player.areas[area] &&
 (!excludeSource || top(player.areas[area])!== context.card));
+if (sourceOnly) fromAreas = fromAreas.filter(area => top(player.areas[area]) === context.card);
+if (!fromAreas.length) return true;
 const from = await context.game.chooseArea(context.owner, fromAreas, "選擇要移動的交戰卡", optional, false, player);
 if (from === null) return true;
-const empty = AREAS.filter(area => area!== player.monster.area &&!player.areas[area]);
 const to = await context.game.chooseArea(context.owner, empty, "選擇移動到的空區域", false, true, player);
 if (to!== null) context.game.moveBattle(player, from, to);
 return true;
@@ -1099,6 +1138,63 @@ if (area === null) return true;
 const opponent = game.opp(owner);
 for (const target of AREAS.filter(a => sameColumn(a, area))) {
 if (opponent.areas[target]) game.destroyBattle(opponent, target, owner, "effect", context.card);
+}
+return true;
+};
+}
+if (kind === "reveal-two-trait-difference") {
+// Batch 6 BP02-080: reveal top 2; if their trait sets differ at all, both
+// go to hand, otherwise both go to the discard.
+object(action, ["kind", "player"], path);
+const getPlayer = playerFor(action.player?? "owner", path + ".player");
+return context => {
+const player = getPlayer(context);
+const revealed = player.deck.slice(0, 2);
+if (revealed.length) {
+context.game.logMsg(player.idx, "公開牌庫頂：" +
+revealed.map(card => card.def.name_zh + "（" + card.num + "）").join("、") + "。");
+}
+let differ = false;
+if (revealed.length === 2) {
+const a = new Set(revealed[0].def.traits || []);
+const b = new Set(revealed[1].def.traits || []);
+differ = [...a].some(t =>!b.has(t)) || [...b].some(t =>!a.has(t));
+}
+const destination = differ? player.hand: player.discard;
+for (const card of revealed) context.game.takeCard(player.deck, destination, card);
+return true;
+};
+}
+if (kind === "search-stack-on-source") {
+// Batch 6 BP03-047: search the deck for up to 1 matching card, stack it on
+// top of the source battle card and make it appear; shuffle afterwards
+// whether or not a card was found.
+object(action, ["kind", "player", "filter", "optional"], path);
+const getPlayer = playerFor(action.player?? "owner", path + ".player");
+const matches = cardFilter(action.filter, path + ".filter");
+const optional = bool(action.optional, path + ".optional", true);
+return async context => {
+const { game, owner} = context;
+const player = getPlayer(context);
+const area = game.battleAreaOf(owner, context.card);
+if (area) {
+const found = await game.chooseCard(player, player.deck.filter(matches),
+"從牌庫選最多 1 張卡疊在「" + context.card.def.name_zh + "」上出現", optional);
+const stack = owner.areas[area];
+if (found && stack && top(stack) === context.card &&
+game.takeCard(player.deck, [], found)) {
+stack.push(found);
+found.origin = "deck";
+game.logMsg(player.idx, "將「" + found.def.name_zh + "」疊在「" +
+context.card.def.name_zh + "」上出現。");
+game.queueBattleAppear(owner, found, false, "deck");
+} else if (found) {
+player.deck.unshift(found);
+}
+}
+for (let i = player.deck.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[player.deck[i], player.deck[j]] = [player.deck[j], player.deck[i]];
 }
 return true;
 };

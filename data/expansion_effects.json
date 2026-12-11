@@ -15,9 +15,18 @@
   "burst2",
   "appear_opp_advance1"
  ],
+ "BP01-010": [
+  "rage_gain_destroy_same_col_all"
+ ],
  "BP01-013": [
   "burst2",
   "appear_opp_rage_minus1_if_4_battles"
+ ],
+ "BP01-014": [
+  "opp_turn_cannot_battle_le5_if_2_battles_awaken4"
+ ],
+ "BP01-014#2": [
+  "opp_turn_cannot_battle_le5_if_2_battles_awaken4"
  ],
  "BP01-017": [
   "cp_area8_3000"
@@ -25,8 +34,53 @@
  "BP01-018": [
   "cp_awaken4"
  ],
+ "BP01-020": [
+  "invasion_pay_rage_search_assault_monster_area8"
+ ],
+ "BP01-020#2": [
+  "invasion_pay_rage_search_assault_monster_area8"
+ ],
+ "BP01-022": [
+  "rage_gain_move_other_battle_own_turn"
+ ],
+ "BP01-023": [
+  "cp_rage2_3000"
+ ],
+ "BP01-025": [
+  "cp_adjacent_own_monster_3000"
+ ],
+ "BP01-026": [
+  "cp_if_under_5000"
+ ],
+ "BP01-026#2": [
+  "cp_if_under_5000"
+ ],
+ "BP01-026#3": [
+  "cp_if_under_5000"
+ ],
+ "BP01-027": [
+  "play_grade_minus_per_own_battle"
+ ],
+ "BP01-027#2": [
+  "play_grade_minus_per_own_battle"
+ ],
+ "BP01-028": [
+  "cannot_battle_le3_opp_turn"
+ ],
  "BP01-032": [
   "strat_draw2"
+ ],
+ "BP01-033": [
+  "strategy_grade_minus1_per_invaded_step"
+ ],
+ "BP01-038": [
+  "repel_retreat_only_50000_awaken6_opp_turn"
+ ],
+ "BP01-042": [
+  "threat_discard_monsters5_10000"
+ ],
+ "BP01-043": [
+  "on_repel_destroy_all_le6_if_discard_monsters5_awaken4"
  ],
  "BP01-044": [
   "evolve_mothra5"
@@ -40,18 +94,65 @@
  "BP01-050": [
   "evolve_mothra7"
  ],
+ "BP01-051": [
+  "cp_discard_monsters5_3000"
+ ],
+ "BP01-052": [
+  "protect_opp_effect_awaken4_discard_monsters5"
+ ],
+ "BP01-056": [
+  "cp_per_opp_rage_same_col_3000"
+ ],
+ "BP01-057": [
+  "cp_adjacent_le5_aura_3000"
+ ],
+ "BP01-057#2": [
+  "cp_adjacent_le5_aura_3000"
+ ],
+ "BP01-058": [
+  "play_grade_minus2_if_discard_evolution_biollante"
+ ],
  "BP01-064#2": [
   "strat_destroy_choice"
  ],
+ "BP01-066": [
+  "opp_discard_rage_plus2",
+  "repel_retreat_only_40000_strategy"
+ ],
  "BP01-067": [
   "cp_awaken4"
+ ],
+ "BP01-068": [
+  "cp_adjacent_own_monster_3000"
+ ],
+ "BP01-071": [
+  "cp_same_col_opp_monster_5000",
+  "destroy_self_on_opp_rage_gain"
  ],
  "BP01-073": [
   "appear_requires_8_monsters_in_discard",
   "own_invasion_stack_monster_reset_opp_rage"
  ],
+ "BP01-073#2": [
+  "appear_requires_8_monsters_in_discard",
+  "own_invasion_stack_monster_reset_opp_rage"
+ ],
+ "BP01-074": [
+  "cp_if_gravity_beam_placed_20000"
+ ],
+ "BP01-080": [
+  "strategy_grade_minus2_if_opp_strategy",
+  "protect_own_battle_le5_area15_opp_effect"
+ ],
+ "BP01-080#2": [
+  "strategy_grade_minus2_if_opp_strategy",
+  "protect_own_battle_le5_area15_opp_effect"
+ ],
  "BP02-001": [
   "opp_repel_discard_strategy_rage1"
+ ],
+ "BP02-002": [
+  "threat_if_strategy_placed_5000"
  ],
  "BP02-003": [
   "burst3",
@@ -60,6 +161,12 @@
  "BP02-004": [
   "burst2",
   "appear_second_form_destroy_per_strategy"
+ ],
+ "BP02-005": [
+  "rage_gain_opp_discard_to3_awaken6_strategy_own_turn"
+ ],
+ "BP02-006": [
+  "threat_per_strategy_if_under_fourth_form"
  ],
  "BP02-007": [
   "burst3",
@@ -74,8 +181,32 @@
   "advance_opp_discard_to_3",
   "burst_expiry_return"
  ],
+ "BP02-011": [
+  "cp_rage2_3000"
+ ],
+ "BP02-012": [
+  "strategy_discard_stack_under_area8"
+ ],
+ "BP02-015": [
+  "cp_same_area_number_opp_monster_3000"
+ ],
+ "BP02-016": [
+  "cp_same_col_opp_monster_5000"
+ ],
+ "BP02-017": [
+  "strat_repel_bonus_5000_if_4_battles_own_turn"
+ ],
  "BP02-020": [
   "strat_token_train"
+ ],
+ "BP02-021": [
+  "cp_adjacent_le5_monster_aura_3000"
+ ],
+ "BP02-022": [
+  "advance_appear_blue_battle_cost"
+ ],
+ "BP02-023": [
+  "threat_discard_monsters10_10000"
  ],
  "BP02-024": [
   "start_area5",
@@ -91,6 +222,9 @@
  "BP02-028": [
   "appear_revive_evolve_all_adjacent"
  ],
+ "BP02-029": [
+  "opp_turn_repel_double_same_col_cp"
+ ],
  "BP02-031": [
   "cp_other_two_le5"
  ],
@@ -100,6 +234,18 @@
  "BP02-035": [
   "appear_token_tentacles2",
   "appear_biollante_shuffle_opp_discard"
+ ],
+ "BP02-039": [
+  "hand_biollante_battle_grade_minus3_own_turn"
+ ],
+ "BP02-041": [
+  "cp_adjacent_monster_aura_1000"
+ ],
+ "BP02-043": [
+  "cp_adjacent_monster_aura_per_under_1000"
+ ],
+ "BP02-051": [
+  "threat_under5_per_opp_empty_area_3000"
  ],
  "BP02-052": [
   "advance_discard_to_token_crystal"
@@ -123,8 +269,29 @@
   "appear_move_opp_battle_same_col",
   "rage_gain_token_crystals2"
  ],
+ "BP02-059": [
+  "counterattack_discard1_return_godzilla1991"
+ ],
+ "BP02-060": [
+  "cp_same_col_opp_monster_3000",
+  "counterattack_return_self_if_opp_monster_area1_5"
+ ],
  "BP02-061": [
   "cp_area8_3000"
+ ],
+ "BP02-062": [
+  "counterattack_return_spacegodzilla_monster"
+ ],
+ "BP02-064": [
+  "cp_if_kg_or_megalon_3000",
+  "counterattack_return_kg"
+ ],
+ "BP02-064#2": [
+  "cp_if_kg_or_megalon_3000",
+  "counterattack_return_kg"
+ ],
+ "BP02-067": [
+  "cp_if_opp_area_godzilla_trait_5000"
  ],
  "BP02-070": [
   "block_opp_strategy",
@@ -132,6 +299,12 @@
  ],
  "BP02-072": [
   "strat_repel_bonus_crystals"
+ ],
+ "BP02-073": [
+  "strat_destroy_same_col_le6_on_own_battle_appear"
+ ],
+ "BP02-076": [
+  "cp_adjacent_own_monster_3000"
  ],
  "BP02-077": [
   "main_mill2_replace_chibi"
@@ -144,6 +317,9 @@
  ],
  "BP02-T04": [
   "end_destroy_revive_chibi"
+ ],
+ "BP03-001": [
+  "threat_awaken6_5000"
  ],
  "BP03-003": [
   "burst2",
@@ -178,6 +354,15 @@
   "appear_third_strategy_slot",
   "opp_repel_start_lose_without_strategy"
  ],
+ "BP03-015": [
+  "discard_battle_opp_rage_minus1"
+ ],
+ "BP03-016": [
+  "discard_battle_rage_swing"
+ ],
+ "BP03-017": [
+  "discard_battle_rage_swing"
+ ],
  "BP03-018": [
   "resonance"
  ],
@@ -190,6 +375,9 @@
  "BP03-022": [
   "threat_with_base_10000"
  ],
+ "BP03-023": [
+  "repel_retreat_to1_if_base"
+ ],
  "BP03-024": [
   "resonance"
  ],
@@ -201,29 +389,118 @@
   "reduce_opp_battle_grade2_under3",
   "appear_stack2_lower_opp_rage"
  ],
+ "BP03-027": [
+  "reduce_opp_battle_grade2_under3"
+ ],
  "BP03-028": [
   "reduce_opp_battle_grade3_under5",
   "opp_repel_stack3_destroy_area15_le5"
  ],
+ "BP03-029": [
+  "reduce_opp_battle_grade3_under5"
+ ],
+ "BP03-030": [
+  "cp_area8_mechagodzilla_aura_3000"
+ ],
  "BP03-031": [
   "appear_scry1"
  ],
+ "BP03-037": [
+  "cp_awaken8_5000"
+ ],
+ "BP03-039": [
+  "draw_on_strategy_to_discard",
+  "cp_discard_strategies5_5000"
+ ],
+ "BP03-040": [
+  "cp_same_col_opp_monster_3000"
+ ],
+ "BP03-041": [
+  "to_bottom_on_destroy"
+ ],
+ "BP03-042": [
+  "invasion_stack_under_evolution_mothra_evolve_area8"
+ ],
+ "BP03-043": [
+  "repel_start_stack_under_land_moguera_search_moguera_awaken4"
+ ],
  "BP03-044": [
   "evolve_mothra7"
+ ],
+ "BP03-045": [
+  "cp_adjacent_own_monster_3000"
  ],
  "BP03-050": [
   "appear_base_retreat_opp_20000",
   "evolve_mothra8"
  ],
+ "BP03-051": [
+  "stack_on_little_grade_minus2",
+  "cp_per_under_5000"
+ ],
+ "BP03-052": [
+  "under_to_hand_on_opp_destroy"
+ ],
+ "BP03-053": [
+  "protect_opp_effect_opp_rage0",
+  "cp_per_opp_rage_same_col_3000"
+ ],
+ "BP03-056": [
+  "cp_same_col_opp_monster_3000"
+ ],
+ "BP03-057": [
+  "cp_no_opp_strategy_3000"
+ ],
+ "BP03-058": [
+  "end_move_left_right_then_destroy_if_adjacent_monster"
+ ],
  "BP03-059": [
   "counterattack_return_kg"
+ ],
+ "BP03-060": [
+  "counterattack_opp_rage_minus1"
+ ],
+ "BP03-061": [
+  "appear_when_discarded_as_invasion_cost",
+  "cp_awaken6"
+ ],
+ "BP03-062": [
+  "destroy_self_on_opp_invasion",
+  "counterattack_return_hokokuseiju"
+ ],
+ "BP03-063": [
+  "appear_from_discard_on_own_monster_appear_awaken4_own_turn"
+ ],
+ "BP03-064": [
+  "cp_awaken4_under_3000",
+  "cp_awaken6_under_extra3000"
+ ],
+ "BP03-065": [
+  "cp_if_own_monster_under5_3000"
+ ],
+ "BP03-066": [
+  "play_grade_minus2_if_opp_strategies2"
+ ],
+ "BP03-067": [
+  "appear_from_discard_destroy_lowest_if_2colors",
+  "cp_per_other_battle_color"
+ ],
+ "BP03-068": [
+  "no_invade_own_turn",
+  "strat_move_monster_area3_to8"
  ],
  "BP03-070": [
   "base",
   "repel_base_search_weapon_mech"
  ],
+ "BP03-071": [
+  "counts_as_monster_in_discard"
+ ],
  "BP03-072": [
   "strat_destroy_same_col"
+ ],
+ "BP03-074": [
+  "strat_appear_next_grade_shared_trait"
  ],
  "BP03-075": [
   "base",
@@ -233,13 +510,25 @@
   "base",
   "threat_base_area158"
  ],
+ "BP03-078": [
+  "strat_destroy_leftmost_rightmost_if_3"
+ ],
  "BP03-080": [
   "base",
   "repel_base_appear_godzilla"
  ],
+ "BP04-002": [
+  "opp_battle_destroyed_same_col_discard_to2_if_strat1"
+ ],
  "BP04-003": [
   "burst2",
   "appear_strategy1_destroy_le6"
+ ],
+ "BP04-005": [
+  "destroy_le_destroyed_grade_if_discard_strat1_3"
+ ],
+ "BP04-006": [
+  "opp_turn_cannot_battle_le5_if_discard_grade1_strategies3"
  ],
  "BP04-007": [
   "burst3",
@@ -249,13 +538,46 @@
   "burst2",
   "repel8_opp_discard_to_3"
  ],
+ "BP04-010": [
+  "start_rage_keep2_discard2"
+ ],
  "BP04-012": [
   "biollante_alternate_play",
   "appear_token_tentacles_all"
  ],
+ "BP04-014": [
+  "discard_battle_destroy_le4_if_opp_rage0",
+  "repel_guard_discard_battle_awaken6"
+ ],
+ "BP04-015": [
+  "discard_battle_destroy_le6_if_opp_rage0"
+ ],
+ "BP04-018": [
+  "threat_area_ge_opp_10000"
+ ],
+ "BP04-022": [
+  "on_repelled_mill5_destroy_per_green_battle"
+ ],
+ "BP04-024": [
+  "threat_per_discard_green_battle_1000"
+ ],
  "BP04-026": [
   "advance_token_crystals3",
   "repel_bonus_crystals_awaken6"
+ ],
+ "BP04-027": [
+  "no_forward",
+  "main_start_discard_icon2_repel_self"
+ ],
+ "BP04-028": [
+  "opp_turn_hand_strategy_grade_plus3",
+  "opp_deck_appear_discard1_opp_turn"
+ ],
+ "BP04-029": [
+  "block_opp_invasion_icon1"
+ ],
+ "BP04-030": [
+  "block_opp_end_draw"
  ],
  "BP04-031": [
   "resonance",
@@ -277,12 +599,45 @@
  "BP04-036": [
   "threat_per_discard_battle_color"
  ],
+ "BP04-039": [
+  "move_adjacent_own_monster_on_own_nonred_destroyed"
+ ],
+ "BP04-041": [
+  "cp_awaken6_3000"
+ ],
+ "BP04-043": [
+  "repel_start_stack_icon2_strategy_under",
+  "cp_if_under_10000"
+ ],
+ "BP04-044": [
+  "play_grade_minus2_per_nonred_battle_awaken4"
+ ],
+ "BP04-046": [
+  "appear_when_opp_effect_discards",
+  "cp_awaken6"
+ ],
  "BP04-047": [
   "cp_per_other_battle_color",
   "evolve_kaiser8"
  ],
+ "BP04-048": [
+  "protect_own_strategies_opp_effect"
+ ],
+ "BP04-049": [
+  "repel_start_mill_branch_grade8"
+ ],
+ "BP04-050": [
+  "invasion_choice_draw_discard_or_rage_area8"
+ ],
+ "BP04-052": [
+  "discard_appear_opp_area48",
+  "rage_plus2_on_opp_effect_discard_area8"
+ ],
  "BP04-056": [
   "block_advance_same_col_rage0"
+ ],
+ "BP04-058": [
+  "cp_awaken4_adjacent_own_monster_3000"
  ],
  "BP04-059": [
   "counterattack_return_rodan_if_5_green"
@@ -290,13 +645,49 @@
  "BP04-060": [
   "cp_vulture_city"
  ],
+ "BP04-062": [
+  "counterattack_rage_per_same_col_opp_battle_if_discard_green10"
+ ],
+ "BP04-062#2": [
+  "counterattack_rage_per_same_col_opp_battle_if_discard_green10"
+ ],
+ "BP04-063": [
+  "counterattack_return_godzilla_earth"
+ ],
+ "BP04-064": [
+  "repel_start_destroy_self_opp_rage_minus3_if_discard_green10"
+ ],
+ "BP04-066": [
+  "opp_turn_hand_strategy_grade_plus2_if_non_green_battle"
+ ],
  "BP04-067": [
   "appear_area8_only",
   "appear_token_earth_pair"
  ],
+ "BP04-068": [
+  "own_turn_hand_strategy_grade_minus_discard_battle_colors_if_no_strategy"
+ ],
+ "BP04-069": [
+  "cp_awaken4_same_col_blue_monster_5000"
+ ],
+ "BP04-070": [
+  "cp_awaken4_same_col_green_monster_5000"
+ ],
+ "BP04-071": [
+  "cp_awaken4_same_col_red_monster_5000"
+ ],
+ "BP04-072": [
+  "opp_deck_appear_search1_if_area5_opp_turn"
+ ],
+ "BP04-073": [
+  "opp_return_discard_return1_if_area1_opp_turn"
+ ],
  "BP04-076": [
   "base",
   "block_opp_effect_movement"
+ ],
+ "BP04-081": [
+  "no_forward_or_invade_own_turn"
  ],
  "BP04-082": [
   "base",
@@ -307,6 +698,10 @@
  ],
  "BP04-084": [
   "strat_destroy_same_col"
+ ],
+ "BP04-085": [
+  "return_to_hand_from_strategy_discard_if_2_green",
+  "protect_named_ghidorah_area15_opp_effect_opp_turn"
  ],
  "BP04-086": [
   "base",
@@ -319,6 +714,9 @@
  "BP05-002": [
   "advance_at6_reveal_minus_zero"
  ],
+ "BP05-003": [
+  "threat_awaken6_5000"
+ ],
  "BP05-005": [
   "repel_empty_hand_destroy_non_godzilla",
   "rage_floor3_overwhelm_opp_turn"
@@ -326,94 +724,6 @@
  "BP05-006": [
   "burst2",
   "repel_start_rage1_if_rage2"
- ],
- "BP05-019": [
-  "advance_stack_minus_zero_destroy_revive_kg"
- ],
- "BP05-029": [
-  "cp_requires_mothra"
- ],
- "BP05-033": [
-  "evolve_godzilla_jr7"
- ],
- "BP05-049": [
-  "rank23_reduction",
-  "cp_awaken6_5000"
- ],
- "BP05-055": [
-  "strategy_grade_minus2_overwhelm",
-  "strat_destroy_up_to_own_area"
- ],
- "FC01-001": [
-  "burst3",
-  "repel_bonus_fest_neighbors"
- ],
- "PR-005": [
-  "strat_destroy_same_col"
- ],
- "BP01-042": [
-  "threat_discard_monsters5_10000"
- ],
- "BP01-057": [
-  "cp_adjacent_le5_aura_3000"
- ],
- "BP01-057#2": [
-  "cp_adjacent_le5_aura_3000"
- ],
- "BP01-058": [
-  "play_grade_minus2_if_discard_evolution_biollante"
- ],
- "BP02-023": [
-  "threat_discard_monsters10_10000"
- ],
- "BP03-017": [
-  "discard_battle_rage_swing"
- ],
- "BP03-023": [
-  "repel_retreat_to1_if_base"
- ],
- "BP03-030": [
-  "cp_area8_mechagodzilla_aura_3000"
- ],
- "BP03-037": [
-  "cp_awaken8_5000"
- ],
- "BP03-041": [
-  "to_bottom_on_destroy"
- ],
- "BP03-052": [
-  "under_to_hand_on_opp_destroy"
- ],
- "BP03-057": [
-  "cp_no_opp_strategy_3000"
- ],
- "BP03-064": [
-  "cp_awaken4_under_3000",
-  "cp_awaken6_under_extra3000"
- ],
- "BP03-066": [
-  "play_grade_minus2_if_opp_strategies2"
- ],
- "BP04-005": [
-  "destroy_le_destroyed_grade_if_discard_strat1_3"
- ],
- "BP04-018": [
-  "threat_area_ge_opp_10000"
- ],
- "BP04-024": [
-  "threat_per_discard_green_battle_1000"
- ],
- "BP04-029": [
-  "block_opp_invasion_icon1"
- ],
- "BP04-030": [
-  "block_opp_end_draw"
- ],
- "BP04-041": [
-  "cp_awaken6_3000"
- ],
- "BP05-003": [
-  "threat_awaken6_5000"
  ],
  "BP05-009": [
   "threat_odd_area_5000",
@@ -423,93 +733,33 @@
   "threat_area68_minus30000",
   "cp_adjacent_trait_aura_5000"
  ],
- "BP05-039": [
-  "cp_no_opp_strategy_5000"
+ "BP05-013": [
+  "rage_gain_mill2_once_per_turn"
  ],
- "BP01-010": [
-  "rage_gain_destroy_same_col_all"
+ "BP05-019": [
+  "advance_stack_minus_zero_destroy_revive_kg"
  ],
- "BP01-033": [
-  "strategy_grade_minus1_per_invaded_step"
+ "BP05-021": [
+  "rage_gain_stack_ghidorah_from_discard"
  ],
- "BP01-043": [
-  "on_repel_destroy_all_le6_if_discard_monsters5_awaken4"
+ "BP05-025": [
+  "repel_start_mill1_stack_icon2_under",
+  "cp_if_under_5000"
  ],
- "BP01-052": [
-  "protect_opp_effect_awaken4_discard_monsters5"
+ "BP05-028": [
+  "cp_awaken6",
+  "cp_overwhelm_3000"
  ],
- "BP01-071": [
-  "cp_same_col_opp_monster_5000",
-  "destroy_self_on_opp_rage_gain"
- ],
- "BP01-080": [
-  "strategy_grade_minus2_if_opp_strategy",
-  "protect_own_battle_le5_area15_opp_effect"
- ],
- "BP01-080#2": [
-  "strategy_grade_minus2_if_opp_strategy",
-  "protect_own_battle_le5_area15_opp_effect"
- ],
- "BP02-006": [
-  "threat_per_strategy_if_under_fourth_form"
- ],
- "BP02-073": [
-  "strat_destroy_same_col_le6_on_own_battle_appear"
- ],
- "BP03-029": [
-  "reduce_opp_battle_grade3_under5"
- ],
- "BP03-053": [
-  "protect_opp_effect_opp_rage0",
-  "cp_per_opp_rage_same_col_3000"
- ],
- "BP03-058": [
-  "end_move_left_right_then_destroy_if_adjacent_monster"
- ],
- "BP03-062": [
-  "destroy_self_on_opp_invasion",
-  "counterattack_return_hokokuseiju"
- ],
- "BP03-067": [
-  "appear_from_discard_destroy_lowest_if_2colors",
-  "cp_per_other_battle_color"
- ],
- "BP03-078": [
-  "strat_destroy_leftmost_rightmost_if_3"
- ],
- "BP04-002": [
-  "opp_battle_destroyed_same_col_discard_to2_if_strat1"
- ],
- "BP04-014": [
-  "discard_battle_destroy_le4_if_opp_rage0",
-  "repel_guard_discard_battle_awaken6"
- ],
- "BP04-015": [
-  "discard_battle_destroy_le6_if_opp_rage0"
- ],
- "BP04-022": [
-  "on_repelled_mill5_destroy_per_green_battle"
- ],
- "BP04-039": [
-  "move_adjacent_own_monster_on_own_nonred_destroyed"
- ],
- "BP04-048": [
-  "protect_own_strategies_opp_effect"
- ],
- "BP04-049": [
-  "repel_start_mill_branch_grade8"
- ],
- "BP04-064": [
-  "repel_start_destroy_self_opp_rage_minus3_if_discard_green10"
- ],
- "BP04-085": [
-  "return_to_hand_from_strategy_discard_if_2_green",
-  "protect_named_ghidorah_area15_opp_effect_opp_turn"
+ "BP05-029": [
+  "cp_requires_mothra"
  ],
  "BP05-030": [
   "cp_empty_hand_10000",
   "to_bottom_on_destroy",
   "play_grade_minus1_overwhelm"
+ ],
+ "BP05-033": [
+  "evolve_godzilla_jr7"
  ],
  "BP05-034": [
   "revive_same_from_deck_on_opp_effect_destroy"
@@ -518,153 +768,22 @@
   "cp_overwhelm_5000",
   "end_destroy_self_if_cp_ge5000"
  ],
+ "BP05-039": [
+  "cp_no_opp_strategy_5000"
+ ],
  "BP05-040": [
   "protect_opp_monster_effect_awaken6",
   "protect_opp_effect_awaken8"
  ],
- "BP05-066": [
-  "strat_destroy_same_col_rage_if_2"
+ "BP05-041": [
+  "cp_awaken4_adjacent_green_aura_3000"
  ],
- "FC01-006": [
-  "protect_own_battle_opp_effect_opp_turn_opp_battles_le2"
+ "BP05-042": [
+  "counterattack_return_other_23century_battle",
+  "cp_overwhelm_3000"
  ],
- "PR-016": [
-  "repel_start_stack_trait_destroy_end",
-  "cp_if_under_5000"
- ],
- "SC01-004": [
-  "cp_rage3_5000",
-  "to_bottom_on_destroy"
- ],
- "BP01-020": [
-  "invasion_pay_rage_search_assault_monster_area8"
- ],
- "BP01-020#2": [
-  "invasion_pay_rage_search_assault_monster_area8"
- ],
- "BP01-022": [
-  "rage_gain_move_other_battle_own_turn"
- ],
- "BP01-023": [
-  "cp_rage2_3000"
- ],
- "BP01-056": [
-  "cp_per_opp_rage_same_col_3000"
- ],
- "BP01-066": [
-  "opp_discard_rage_plus2",
-  "repel_retreat_only_40000_strategy"
- ],
- "BP01-073#2": [
-  "appear_requires_8_monsters_in_discard",
-  "own_invasion_stack_monster_reset_opp_rage"
- ],
- "BP02-005": [
-  "rage_gain_opp_discard_to3_awaken6_strategy_own_turn"
- ],
- "BP02-011": [
-  "cp_rage2_3000"
- ],
- "BP03-015": [
-  "discard_battle_opp_rage_minus1"
- ],
- "BP03-016": [
-  "discard_battle_rage_swing"
- ],
- "BP03-060": [
-  "counterattack_opp_rage_minus1"
- ],
- "BP03-074": [
-  "strat_appear_next_grade_shared_trait"
- ],
- "BP04-010": [
-  "start_rage_keep2_discard2"
- ],
- "BP04-050": [
-  "invasion_choice_draw_discard_or_rage_area8"
- ],
- "BP04-052": [
-  "discard_appear_opp_area48",
-  "rage_plus2_on_opp_effect_discard_area8"
- ],
- "BP04-062": [
-  "counterattack_rage_per_same_col_opp_battle_if_discard_green10"
- ],
- "BP04-062#2": [
-  "counterattack_rage_per_same_col_opp_battle_if_discard_green10"
- ],
- "BP05-013": [
-  "rage_gain_mill2_once_per_turn"
- ],
- "BP05-021": [
-  "rage_gain_stack_ghidorah_from_discard"
- ],
- "BP05-046": [
-  "rage_on_opp_battle_effect_draw"
- ],
- "BP05-064": [
-  "strat_repel_bonus_5000_ghidorah_own_turn"
- ],
- "PR-020": [
-  "discard_battle_opp_rage_minus1",
-  "rage_plus2_when_opp_rage_zero_own_turn"
- ],
- "BP01-014": [
-  "opp_turn_cannot_battle_le5_if_2_battles_awaken4"
- ],
- "BP01-014#2": [
-  "opp_turn_cannot_battle_le5_if_2_battles_awaken4"
- ],
- "BP01-028": [
-  "cannot_battle_le3_opp_turn"
- ],
- "BP01-038": [
-  "repel_retreat_only_50000_awaken6_opp_turn"
- ],
- "BP02-017": [
-  "strat_repel_bonus_5000_if_4_battles_own_turn"
- ],
- "BP02-029": [
-  "opp_turn_repel_double_same_col_cp"
- ],
- "BP02-039": [
-  "hand_biollante_battle_grade_minus3_own_turn"
- ],
- "BP03-027": [
-  "reduce_opp_battle_grade2_under3"
- ],
- "BP03-063": [
-  "appear_from_discard_on_own_monster_appear_awaken4_own_turn"
- ],
- "BP03-068": [
-  "no_invade_own_turn",
-  "strat_move_monster_area3_to8"
- ],
- "BP04-006": [
-  "opp_turn_cannot_battle_le5_if_discard_grade1_strategies3"
- ],
- "BP04-027": [
-  "no_forward",
-  "main_start_discard_icon2_repel_self"
- ],
- "BP04-028": [
-  "opp_turn_hand_strategy_grade_plus3",
-  "opp_deck_appear_discard1_opp_turn"
- ],
- "BP04-066": [
-  "opp_turn_hand_strategy_grade_plus2_if_non_green_battle"
- ],
- "BP04-068": [
-  "own_turn_hand_strategy_grade_minus_discard_battle_colors_if_no_strategy"
- ],
- "BP04-072": [
-  "opp_deck_appear_search1_if_area5_opp_turn"
- ],
- "BP04-073": [
-  "opp_return_discard_return1_if_area1_opp_turn"
- ],
- "BP04-081": [
-  "no_forward_or_invade_own_turn"
+ "BP05-043": [
+  "counterattack_discard1_return_other_green_minus00"
  ],
  "BP05-044": [
   "immobile",
@@ -675,8 +794,23 @@
   "cp_plus3000_if_godzilla_tower",
   "opp_turn_block_strategy_grade_equals_area_if_no_strategy"
  ],
+ "BP05-046": [
+  "rage_on_opp_battle_effect_draw"
+ ],
+ "BP05-049": [
+  "rank23_reduction",
+  "cp_awaken6_5000"
+ ],
+ "BP05-050": [
+  "cp_per_placed_heat_ray_5000",
+  "play_grade_minus2_overwhelm_discard_minus00_5"
+ ],
  "BP05-052": [
   "cannot_battle_le6_if_2_battles_opp_turn"
+ ],
+ "BP05-055": [
+  "strategy_grade_minus2_overwhelm",
+  "strat_destroy_up_to_own_area"
  ],
  "BP05-058": [
   "end_store_own_battles_le4_under_strategy",
@@ -690,96 +824,39 @@
   "strat_repel_bonus_10000_if_baby_little_jr",
   "opp_turn_godzilla_monster_loses_abilities"
  ],
+ "BP05-064": [
+  "strat_repel_bonus_5000_ghidorah_own_turn"
+ ],
  "BP05-065": [
   "hand_battle_grade_plus1_opp_turn"
+ ],
+ "BP05-066": [
+  "strat_destroy_same_col_rage_if_2"
+ ],
+ "FC01-001": [
+  "burst3",
+  "repel_bonus_fest_neighbors"
  ],
  "FC01-005": [
   "monster_appear_reveal5_take_fes_godzilla_own_turn",
   "own_repel_start_discard_all_hand"
  ],
- "BP02-012": [
-  "strategy_discard_stack_under_area8"
+ "FC01-006": [
+  "protect_own_battle_opp_effect_opp_turn_opp_battles_le2"
  ],
- "BP02-022": [
-  "advance_appear_blue_battle_cost"
+ "PR-005": [
+  "strat_destroy_same_col"
  ],
- "BP02-059": [
-  "counterattack_discard1_return_godzilla1991"
- ],
- "BP02-060": [
-  "cp_same_col_opp_monster_3000",
-  "counterattack_return_self_if_opp_monster_area1_5"
- ],
- "BP02-062": [
-  "counterattack_return_spacegodzilla_monster"
- ],
- "BP02-064": [
-  "cp_if_kg_or_megalon_3000",
-  "counterattack_return_kg"
- ],
- "BP02-064#2": [
-  "cp_if_kg_or_megalon_3000",
-  "counterattack_return_kg"
- ],
- "BP03-001": [
-  "threat_awaken6_5000"
- ],
- "BP03-042": [
-  "invasion_stack_under_evolution_mothra_evolve_area8"
- ],
- "BP03-043": [
-  "repel_start_stack_under_land_moguera_search_moguera_awaken4"
- ],
- "BP03-061": [
-  "appear_when_discarded_as_invasion_cost",
-  "cp_awaken6"
- ],
- "BP04-043": [
-  "repel_start_stack_icon2_strategy_under",
-  "cp_if_under_10000"
- ],
- "BP04-044": [
-  "play_grade_minus2_per_nonred_battle_awaken4"
- ],
- "BP04-046": [
-  "appear_when_opp_effect_discards",
-  "cp_awaken6"
- ],
- "BP04-058": [
-  "cp_awaken4_adjacent_own_monster_3000"
- ],
- "BP04-063": [
-  "counterattack_return_godzilla_earth"
- ],
- "BP04-069": [
-  "cp_awaken4_same_col_blue_monster_5000"
- ],
- "BP04-070": [
-  "cp_awaken4_same_col_green_monster_5000"
- ],
- "BP04-071": [
-  "cp_awaken4_same_col_red_monster_5000"
- ],
- "BP05-025": [
-  "repel_start_mill1_stack_icon2_under",
+ "PR-016": [
+  "repel_start_stack_trait_destroy_end",
   "cp_if_under_5000"
  ],
- "BP05-028": [
-  "cp_awaken6",
-  "cp_overwhelm_3000"
+ "PR-020": [
+  "discard_battle_opp_rage_minus1",
+  "rage_plus2_when_opp_rage_zero_own_turn"
  ],
- "BP05-041": [
-  "cp_awaken4_adjacent_green_aura_3000"
- ],
- "BP05-042": [
-  "counterattack_return_other_23century_battle",
-  "cp_overwhelm_3000"
- ],
- "BP05-043": [
-  "counterattack_discard1_return_other_green_minus00"
- ],
- "BP05-050": [
-  "cp_per_placed_heat_ray_5000",
-  "play_grade_minus2_overwhelm_discard_minus00_5"
+ "SC01-004": [
+  "cp_rage3_5000",
+  "to_bottom_on_destroy"
  ]
 }
