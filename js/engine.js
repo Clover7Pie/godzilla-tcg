@@ -240,12 +240,9 @@
       var slot = p.strategies[i];
       if (slot && slot.placedTurn < s.turn && !hasFx(slot.card.def, "base") && !hasFx(slot.card.def, "persistent_strategy")) {
         this.logMsg(p.idx, "捨棄上回合的戰略卡「" + p.strategies[i].card.def.name_zh + "」。");
-        var discardedStrategy = p.strategies[i].card;
         var leavingSlot = p.strategies[i];
-        p.discard.push(discardedStrategy);
         p.strategies[i] = null;
-        this.onStrategyLeave(p, leavingSlot);
-        this.onStrategyToDiscard(p, discardedStrategy);
+        this.sendStrategyToDiscard(p, leavingSlot);
       }
     }
     // 7.2.4 rage -> 0 (Batch 3: BP04-010 may discard 2 to set rage to 2 instead)
@@ -462,6 +459,25 @@
       }
       if (nearest !== null) cp += this.battleCP(o, nearest);
     }
+    // Batch 5 statics: awakening adjacency / same-column colour, trait
+    // presence, under-card and placed-strategy auras.
+    if (hasFx(def, "cp_awaken4_adjacent_own_monster_3000") && m.area >= 4 && adjacent(area, m.area)) cp += 3000;
+    if (m.area >= 4 && sameColumn(area, o.monster.area)) {
+      if (hasFx(def, "cp_awaken4_same_col_blue_monster_5000") && rules.colorsOf(this.monsterDef(o)).includes("青")) cp += 5000;
+      if (hasFx(def, "cp_awaken4_same_col_green_monster_5000") && rules.colorsOf(this.monsterDef(o)).includes("緑")) cp += 5000;
+      if (hasFx(def, "cp_awaken4_same_col_red_monster_5000") && rules.colorsOf(this.monsterDef(o)).includes("赤")) cp += 5000;
+    }
+    if (hasFx(def, "cp_if_kg_or_megalon_3000") &&
+        battleCards(p).some(c => hasTrait(c.def, "王者基多拉") || hasTrait(c.def, "美加洛"))) cp += 3000;
+    if (hasFx(def, "cp_if_under_10000") && stack.length > 1) cp += 10000;
+    if (hasFx(def, "cp_per_placed_heat_ray_5000"))
+      cp += 5000 * p.strategies.filter(slot => slot && hasNameJp(slot.card.def, "放射熱線")).length;
+    if (rules.colorsOf(def).includes("緑")) {
+      for (var a5 = 1; a5 <= 8; a5++) {
+        if (a5 !== area && p.areas[a5] && adjacent(area, a5) && m.area >= 4 &&
+            hasFx(top(p.areas[a5]).def, "cp_awaken4_adjacent_green_aura_3000")) cp += 3000;
+      }
+    }
     return Math.max(0, cp);
   };
 
@@ -561,6 +577,12 @@
         p.strategies.some(slot => slot && hasFx(slot.card.def, "hand_biollante_battle_grade_minus3_own_turn"))) g -= 3;
     if (this.state.current === p.idx &&
         this.opp(p).strategies.some(slot => slot && hasFx(slot.card.def, "hand_battle_grade_plus1_opp_turn"))) g += 1;
+    // Batch 5 hand grade reductions (field grade stays original, per text).
+    if (hasFx(def, "play_grade_minus2_per_nonred_battle_awaken4") && p.monster.area >= 4)
+      g -= 2 * battleCards(p).filter(c => !rules.colorsOf(c.def).includes("赤")).length;
+    if (hasFx(def, "play_grade_minus2_overwhelm_discard_minus00_5") &&
+        p.monster.area >= this.opp(p).monster.area &&
+        p.discard.filter(c => hasTrait(c.def, "-0.0")).length >= 5) g -= 2;
     return Math.max(0, g);
   };
 
@@ -659,6 +681,11 @@
   };
   Game.prototype.chooseOrDefault = async function (req, def) {
     try { return await this.choose(req); } catch (e) { return def; }
+  };
+
+  Game.prototype.chooseYesNo = async function (p, prompt) {
+    var req = { kind: "yes-no", player: p.idx, prompt: prompt };
+    return !!(await this.chooseOrDefault(req, { yes: false }))?.yes;
   };
 
   Game.prototype.queueAbility = function (p, label, resolve) {
@@ -866,6 +893,19 @@
     if (source !== p && this.state.current !== p.idx && card.def.kind === "交戦" &&
         hasTrait(card.def, "戴斯特洛伊亞") &&
         p.strategies.some(slot => slot && hasFx(slot.card.def, "opp_effect_discard_destoroyah_appear_opp_turn"))) {
+      this.queueAbility(p, "「" + card.def.name_zh + "」從棄牌區出現", async () => {
+        if (!p.discard.includes(card)) return;
+        var area = await this.chooseArea(p, this.battleAreas(p, card),
+          "選擇「" + card.def.name_zh + "」出現的區域（可跳過）", true, true);
+        if (area !== null && p.discard.includes(card)) {
+          p.discard.splice(p.discard.indexOf(card), 1);
+          this.placeBattle(p, card, area, "discard");
+        }
+      });
+    }
+    // Batch 5 BP04-046: discarded by an opponent effect, may appear
+    // (discard source = opponent, per Batch 2/3 precedent).
+    if (source !== p && hasFx(card.def, "appear_when_opp_effect_discards")) {
       this.queueAbility(p, "「" + card.def.name_zh + "」從棄牌區出現", async () => {
         if (!p.discard.includes(card)) return;
         var area = await this.chooseArea(p, this.battleAreas(p, card),
@@ -1087,6 +1127,48 @@
         if (target) this.returnDiscardToHand(owner, target);
       });
     }
+    // Batch 5 counterattack returns. 12.7.2: triggers when put from field to
+    // discard except duplicate-card processing (cause "replace" excluded,
+    // consistent with Batches 2-3).
+    if (cause !== "replace") {
+      var caSpecs = [
+        ["counterattack_discard1_return_godzilla1991", c => c.def.kind === "交戦" && hasNameJp(c.def, "ゴジラ(1991)"), false, true, "「哥吉拉（1991）」交戰卡"],
+        ["counterattack_return_spacegodzilla_monster", c => c.def.kind === "怪獣" && hasTrait(c.def, "太空哥吉拉"), true, false, "《太空哥吉拉》怪獸卡"],
+        ["counterattack_return_godzilla_earth", c => c.def.kind === "交戦" && hasNameJp(c.def, "ゴジラ・アース"), true, false, "「哥吉拉・地球」交戰卡"],
+        ["counterattack_return_other_23century_battle", c => c !== topCard && c.def.kind === "交戦" && hasTrait(c.def, "23世紀"), false, false, "其他《23世紀》交戰卡"],
+        ["counterattack_discard1_return_other_green_minus00", c => c !== topCard && rules.colorsOf(c.def).includes("緑") && hasTrait(c.def, "-0.0"), false, true, "其他綠色《-0.0》卡"]
+      ];
+      for (let [tag, filter, optional, cost, label] of caSpecs) {
+        if (!hasFx(topCard.def, tag)) continue;
+        this.queueAbility(owner, "「" + topCard.def.name_zh + "」【逆襲】", async () => {
+          var candidates = owner.discard.filter(filter);
+          if (!candidates.length) return;
+          if (cost) {
+            if (!owner.hand.length) return;
+            var pay = await this.chooseCard(owner, owner.hand.slice(),
+              "【逆襲】可捨棄 1 張手牌，將棄牌區的" + label + "返回手牌", true, true);
+            if (!pay) return;
+            this.discardHandCard(owner, pay, owner);
+            candidates = owner.discard.filter(filter);
+            if (!candidates.length) return;
+          }
+          var target = await this.chooseCard(owner, candidates,
+            "【逆襲】選擇" + (optional ? "最多 " : "") + "1 張" + label + "返回手牌", optional);
+          if (target) {
+            this.returnDiscardToHand(owner, target);
+            this.logMsg(owner.idx, "將棄牌區的「" + target.def.name_zh + "」返回手牌。");
+          }
+        });
+      }
+      if (hasFx(topCard.def, "counterattack_return_self_if_opp_monster_area1_5")) {
+        this.queueAbility(owner, "「" + topCard.def.name_zh + "」【逆襲】", async () => {
+          if (this.opp(owner).monster.area > 5) return;
+          if (!owner.discard.includes(topCard)) return;
+          var yes = await this.chooseYesNo(owner, "【逆襲】將「" + topCard.def.name_zh + "」從棄牌區返回手牌？");
+          if (yes) this.returnDiscardToHand(owner, topCard);
+        });
+      }
+    }
     this.queueCardEffects("battle-destroyed", owner, topCard, { area: area, source: source, cause: cause });
     return true;
   };
@@ -1139,6 +1221,36 @@
     });
   };
 
+  // Batch 5 BP02-012: while it is in area 8, a card that would go from your
+  // strategy area to the discard may be stacked under it instead. The choice
+  // is queued (destroy/start-phase paths are synchronous); the card is held
+  // out of the discard until the choice resolves, before other queued
+  // abilities that follow it.
+  Game.prototype.sendStrategyToDiscard = function (p, leaving) {
+    var card = leaving.card;
+    var stack8 = p.areas[8];
+    var freezer = stack8 && hasFx(top(stack8).def, "strategy_discard_stack_under_area8") ? top(stack8) : null;
+    if (!freezer) {
+      p.discard.push(card);
+      this.onStrategyLeave(p, leaving);
+      this.onStrategyToDiscard(p, card);
+      return;
+    }
+    this.queueAbility(p, "「" + freezer.def.name_zh + "」疊牌", async () => {
+      var yes = await this.chooseYesNo(p,
+        "將「" + card.def.name_zh + "」改為疊在區域 8「" + freezer.def.name_zh + "」下方，而不是進入棄牌區？");
+      var stack = p.areas[8];
+      if (yes && stack && top(stack) === freezer) {
+        stack.splice(stack.length - 1, 0, card);
+        this.logMsg(p.idx, "將「" + card.def.name_zh + "」疊在「" + freezer.def.name_zh + "」下方。");
+      } else {
+        p.discard.push(card);
+        this.onStrategyToDiscard(p, card);
+      }
+    });
+    this.onStrategyLeave(p, leaving);
+  };
+
   Game.prototype.destroyStrategy = function (p, card, source = p, cause = "effect", sourceCard = null) {
     var slot = p.strategies.findIndex(s => s?.card === card);
     if (slot < 0) return false;
@@ -1148,10 +1260,8 @@
     }
     var leaving = p.strategies[slot];
     p.strategies[slot] = null;
-    p.discard.push(card);
     this.logMsg(p.idx, "的「" + card.def.name_zh + "」被破壞。");
-    this.onStrategyLeave(p, leaving);
-    this.onStrategyToDiscard(p, card);
+    this.sendStrategyToDiscard(p, leaving);
     return true;
   };
 
@@ -1241,6 +1351,15 @@
 
   Game.prototype.onMonsterAdvanced = async function (p, def, invasionCost, reached) {
     var o = this.opp(p);
+    // Batch 5 BP02-022: if the invasion cost was a blue battle card, appear
+    // that exact card from the discard. Queued once per step; after it
+    // appears the card is no longer in the discard, so icon-2 invasions do
+    // not repeat it.
+    if (hasFx(def, "advance_appear_blue_battle_cost") && invasionCost &&
+        invasionCost.def.kind === "交戦" && rules.colorsOf(invasionCost.def).includes("青") &&
+        p.discard.includes(invasionCost)) {
+      await this.appearFrom(p, p.discard, c => c === invasionCost, 1, false);
+    }
     if (hasFx(def, "advance_opp_discard_to_3")) await this.discardTo(o, 3, p);
     if (hasFx(def, "advance_at6_reveal_minus_zero") && reached === 6) {
       await this.resolveReveal(p, 5, [c => hasTrait(c.def, "-0.0")], "shuffle");
@@ -2184,6 +2303,28 @@
               (c.def.keywords || []).some(k => k.startsWith("強襲")), "從牌庫選最多 1 張【強襲】怪獸卡加入手牌", true);
           });
         }
+        // Batch 5 BP03-042: on your invasion, if this is in area 8, stack it
+        // under your battle card with both 進化 and 《モスラ》 to evolve that
+        // card. Mandatory when a target exists (no よい in the text).
+        if (hasFx(battle.def, "invasion_stack_under_evolution_mothra_evolve_area8") &&
+            this.battleAreaOf(p, battle) === 8) {
+          this.queueAbility(p, "「" + battle.def.name_zh + "」我方進攻", async () => {
+            if (this.battleAreaOf(p, battle) !== 8) return;
+            var targets = AREAS.filter(a => a !== 8 && p.areas[a] &&
+              (top(p.areas[a]).def.keywords || []).some(k => k.startsWith("進化")) &&
+              hasTrait(top(p.areas[a]).def, "摩斯拉"));
+            if (!targets.length) return;
+            var dest = targets.length === 1 ? targets[0] :
+              await this.chooseArea(p, targets, "選擇要進化的《摩斯拉》交戰卡區域", false, true);
+            if (dest === null || !p.areas[dest]) return;
+            var ownStack = p.areas[8];
+            p.areas[8] = null;
+            var destStack = p.areas[dest];
+            destStack.splice(destStack.length - 1, 0, ...ownStack);
+            this.logMsg(p.idx, "將「" + battle.def.name_zh + "」疊在區域 " + dest + " 的交戰卡下方，使其進化。");
+            await this.doEvolve(p, dest, false);
+          });
+        }
         // Batch 3: BP04-050 chooses draw/discard or discard to lower opponent rage.
         if (hasFx(battle.def, "invasion_choice_draw_discard_or_rage_area8") &&
             this.battleAreaOf(p, battle) === 8) {
@@ -2203,6 +2344,13 @@
           });
         }
       }
+    }
+    // Batch 5 BP03-061: discarded as your invasion cost, it appears from the
+    // discard (mandatory; invasion-cost discards do not use discardHandCard).
+    if (!this.state.over && !fromDeck && hasFx(card.def, "appear_when_discarded_as_invasion_cost")) {
+      this.queueAbility(p, "「" + card.def.name_zh + "」從棄牌區出現", async () => {
+        if (p.discard.includes(card)) await this.appearFrom(p, p.discard, c => c === card, 1, false);
+      });
     }
     await this.resolveAbilities();
     return moved;
@@ -2389,6 +2537,89 @@
       this.queueAbility(p, "「" + strategyCard.def.name_zh + "」擊退階段開始", async () => {
         if (p.strategies.some(s => s?.card === strategyCard)) await this.discardTo(p, 0, p);
       });
+    }
+    // Batch 5 repel-start stacking (attacker side).
+    for (let battle of battleCards(p)) {
+      // BP03-043 【覚醒４】: may stack under your ランドモゲラー, then search a
+      // 《モゲラ》 battle card and stack it on top of them as it appears.
+      if (hasFx(battle.def, "repel_start_stack_under_land_moguera_search_moguera_awaken4") &&
+          p.monster.area >= 4) {
+        this.queueAbility(p, "「" + battle.def.name_zh + "」【覺醒4】", async () => {
+          if (p.monster.area < 4) return;
+          var from = this.battleAreaOf(p, battle);
+          if (!from) return;
+          var targets = AREAS.filter(a => a !== from && p.areas[a] &&
+            hasNameJp(top(p.areas[a]).def, "ランドモゲラー"));
+          if (!targets.length) return;
+          var yes = await this.chooseYesNo(p,
+            "將「" + battle.def.name_zh + "」疊在「陸地摩格拉」下方，並從牌庫搜尋《摩格拉》交戰卡疊在其上出現？");
+          if (!yes) return;
+          from = this.battleAreaOf(p, battle);
+          targets = AREAS.filter(a => a !== from && p.areas[a] &&
+            hasNameJp(top(p.areas[a]).def, "ランドモゲラー"));
+          if (!from || !targets.length) return;
+          var dest = targets.length === 1 ? targets[0] :
+            await this.chooseArea(p, targets, "選擇「陸地摩格拉」所在的區域", false, true);
+          if (dest === null || !p.areas[dest]) return;
+          var ownStack = p.areas[from];
+          p.areas[from] = null;
+          var destStack = p.areas[dest];
+          destStack.splice(destStack.length - 1, 0, ...ownStack);
+          this.logMsg(p.idx, "將「" + battle.def.name_zh + "」疊在「陸地摩格拉」下方。");
+          var found = await this.chooseCard(p, p.deck.filter(c =>
+            c.def.kind === "交戦" && hasTrait(c.def, "摩格拉")),
+            "從牌庫選最多 1 張《摩格拉》交戰卡疊在其上出現", true);
+          if (found && p.areas[dest]) {
+            p.deck.splice(p.deck.indexOf(found), 1);
+            p.areas[dest].push(found);
+            found.origin = "deck";
+            this.logMsg(p.idx, "的「" + found.def.name_zh + "」在區域 " + dest + " 出現。");
+            this.queueBattleAppear(p, found, false, "deck");
+          }
+          shuffle(p.deck);
+        });
+      }
+      // BP04-043: may stack an advance-icon-2 card from your strategy area
+      // under this (the strategy slot empties; stored under-cards appear).
+      if (hasFx(battle.def, "repel_start_stack_icon2_strategy_under")) {
+        this.queueAbility(p, "「" + battle.def.name_zh + "」擊退階段開始", async () => {
+          var area = this.battleAreaOf(p, battle);
+          if (!area) return;
+          var candidates = p.strategies.filter(slot => slot && slot.card.def.advance_icon === 2)
+            .map(slot => slot.card);
+          if (!candidates.length) return;
+          var chosen = await this.chooseCard(p, candidates,
+            "可將戰略區 1 張進攻圖示 2 的卡疊在「" + battle.def.name_zh + "」下方", true, true);
+          if (!chosen) return;
+          var slotIdx = p.strategies.findIndex(slot => slot?.card === chosen);
+          area = this.battleAreaOf(p, battle);
+          if (slotIdx < 0 || !area) return;
+          var leaving = p.strategies[slotIdx];
+          p.strategies[slotIdx] = null;
+          p.areas[area].splice(p.areas[area].length - 1, 0, chosen);
+          this.logMsg(p.idx, "將戰略區的「" + chosen.def.name_zh + "」疊在「" + battle.def.name_zh + "」下方。");
+          this.onStrategyLeave(p, leaving);
+        });
+      }
+      // BP05-025: may mill 1; an advance-icon-2 card is stacked under this
+      // instead of going to the discard.
+      if (hasFx(battle.def, "repel_start_mill1_stack_icon2_under")) {
+        this.queueAbility(p, "「" + battle.def.name_zh + "」擊退階段開始", async () => {
+          if (!this.battleAreaOf(p, battle) || !p.deck.length) return;
+          var yes = await this.chooseYesNo(p,
+            "將牌庫頂 1 張置入棄牌區？（進攻圖示 2 的卡改為疊在「" + battle.def.name_zh + "」下方）");
+          if (!yes || !p.deck.length) return;
+          var milled = p.deck.shift();
+          var area = this.battleAreaOf(p, battle);
+          if (milled.def.advance_icon === 2 && area) {
+            p.areas[area].splice(p.areas[area].length - 1, 0, milled);
+            this.logMsg(p.idx, "將牌庫頂的「" + milled.def.name_zh + "」疊在「" + battle.def.name_zh + "」下方。");
+          } else {
+            p.discard.push(milled);
+            this.logMsg(p.idx, "將牌庫頂的「" + milled.def.name_zh + "」置入棄牌區。");
+          }
+        });
+      }
     }
   };
 

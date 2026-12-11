@@ -643,6 +643,14 @@ context.game.moveMonsterBack(player, target, context.owner);
 return true;
 };
 }
+if (kind === "repel-monster") {
+object(action, ["kind", "player"], path);
+const getPlayer = playerFor(action.player?? "opponent", path + ".player");
+return context => {
+context.game.repelMonster(getPlayer(context));
+return true;
+};
+}
 if (kind === "appear") {
 object(action, ["kind", "player", "from", "filter", "count", "optional", "adjacentToSource", "areas", "thenEvolve"], path);
 const getPlayer = playerFor(action.player?? "owner", path + ".player");
@@ -674,7 +682,7 @@ return true;
 };
 }
 if (kind === "evolve") {
-object(action, ["kind", "player", "filter", "adjacentToSource", "all"], path);
+object(action, ["kind", "player", "filter", "adjacentToSource", "all", "areas"], path);
 const getPlayer = playerFor(action.player?? "owner", path + ".player");
 const matches = cardFilter(action.filter, path + ".filter");
 const allowedAreas = areaRestriction(action, path);

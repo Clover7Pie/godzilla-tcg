@@ -696,5 +696,90 @@
  "FC01-005": [
   "monster_appear_reveal5_take_fes_godzilla_own_turn",
   "own_repel_start_discard_all_hand"
+ ],
+ "BP02-012": [
+  "strategy_discard_stack_under_area8"
+ ],
+ "BP02-022": [
+  "advance_appear_blue_battle_cost"
+ ],
+ "BP02-059": [
+  "counterattack_discard1_return_godzilla1991"
+ ],
+ "BP02-060": [
+  "cp_same_col_opp_monster_3000",
+  "counterattack_return_self_if_opp_monster_area1_5"
+ ],
+ "BP02-062": [
+  "counterattack_return_spacegodzilla_monster"
+ ],
+ "BP02-064": [
+  "cp_if_kg_or_megalon_3000",
+  "counterattack_return_kg"
+ ],
+ "BP02-064#2": [
+  "cp_if_kg_or_megalon_3000",
+  "counterattack_return_kg"
+ ],
+ "BP03-001": [
+  "threat_awaken6_5000"
+ ],
+ "BP03-042": [
+  "invasion_stack_under_evolution_mothra_evolve_area8"
+ ],
+ "BP03-043": [
+  "repel_start_stack_under_land_moguera_search_moguera_awaken4"
+ ],
+ "BP03-061": [
+  "appear_when_discarded_as_invasion_cost",
+  "cp_awaken6"
+ ],
+ "BP04-043": [
+  "repel_start_stack_icon2_strategy_under",
+  "cp_if_under_10000"
+ ],
+ "BP04-044": [
+  "play_grade_minus2_per_nonred_battle_awaken4"
+ ],
+ "BP04-046": [
+  "appear_when_opp_effect_discards",
+  "cp_awaken6"
+ ],
+ "BP04-058": [
+  "cp_awaken4_adjacent_own_monster_3000"
+ ],
+ "BP04-063": [
+  "counterattack_return_godzilla_earth"
+ ],
+ "BP04-069": [
+  "cp_awaken4_same_col_blue_monster_5000"
+ ],
+ "BP04-070": [
+  "cp_awaken4_same_col_green_monster_5000"
+ ],
+ "BP04-071": [
+  "cp_awaken4_same_col_red_monster_5000"
+ ],
+ "BP05-025": [
+  "repel_start_mill1_stack_icon2_under",
+  "cp_if_under_5000"
+ ],
+ "BP05-028": [
+  "cp_awaken6",
+  "cp_overwhelm_3000"
+ ],
+ "BP05-041": [
+  "cp_awaken4_adjacent_green_aura_3000"
+ ],
+ "BP05-042": [
+  "counterattack_return_other_23century_battle",
+  "cp_overwhelm_3000"
+ ],
+ "BP05-043": [
+  "counterattack_discard1_return_other_green_minus00"
+ ],
+ "BP05-050": [
+  "cp_per_placed_heat_ray_5000",
+  "play_grade_minus2_overwhelm_discard_minus00_5"
  ]
 }

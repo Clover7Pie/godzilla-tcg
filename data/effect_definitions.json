@@ -3453,5 +3453,118 @@
     }
    ]
   }
+ ],
+ "BP01-063": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "evolve",
+     "filter": {
+      "kind": "交戦",
+      "grade": {
+       "max": 4
+      },
+      "keywordPrefix": "進化"
+     },
+     "all": true
+    }
+   ]
+  }
+ ],
+ "BP04-080": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "evolve",
+     "areas": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "filter": {
+      "kind": "交戦",
+      "grade": {
+       "max": 3
+      },
+      "keywordPrefix": "進化"
+     },
+     "all": true
+    }
+   ]
+  }
+ ],
+ "BP03-001": [
+  {
+   "trigger": "end-start",
+   "when": [
+    {
+     "ownTurn": true
+    },
+    {
+     "player": "owner",
+     "metric": "monsterArea",
+     "range": {
+      "min": 4
+     }
+    }
+   ],
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "optional": true,
+     "filter": {
+      "kind": "交戦",
+      "grade": {
+       "min": 5
+      }
+     }
+    },
+    {
+     "kind": "advance-monster",
+     "player": "owner",
+     "steps": 1
+    }
+   ]
+  }
+ ],
+ "BP02-012": [
+  {
+   "trigger": "main-start",
+   "when": [
+    {
+     "ownTurn": true
+    },
+    {
+     "player": "owner",
+     "metric": "monsterArea",
+     "range": {
+      "min": 4
+     }
+    },
+    {
+     "sourceArea": {
+      "min": 8,
+      "max": 8
+     }
+    },
+    {
+     "underCount": {
+      "min": 2
+     }
+    }
+   ],
+   "actions": [
+    {
+     "kind": "repel-monster",
+     "player": "opponent"
+    }
+   ]
+  }
  ]
 }

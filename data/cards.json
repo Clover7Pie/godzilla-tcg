@@ -3357,7 +3357,25 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "evolve",
+      "filter": {
+       "kind": "交戦",
+       "grade": {
+        "max": 4
+       },
+       "keywordPrefix": "進化"
+      },
+      "all": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-064#2",
@@ -5338,7 +5356,9 @@
   "text_jp": "これがエリア８にいるなら、あなたのカードが戦略カード置き場から捨て札になる際、かわりにそれをこれの下に重ねてよい。\n【覚醒４】あなたのメインフェイズ開始時、これの下にカードが２枚以上あるなら、相手の怪獣カードを撃退する。",
   "text_zh": "若此卡位於區域8，當你的卡將從戰略卡放置區置入棄牌區時，你可以改將該卡疊放於此卡下方。\n【覺醒4】你的主要階段開始時，若此卡下方有2張以上的卡，擊退對手的怪獸卡。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "strategy_discard_stack_under_area8"
+  ],
   "image": {
    "picture": "BP02/BP02-012.png",
    "drive_id": "19o88BP4GXg86W9RoeGxt4xxEt-3-jOEw",
@@ -5366,7 +5386,41 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "main-start",
+    "when": [
+     {
+      "ownTurn": true
+     },
+     {
+      "player": "owner",
+      "metric": "monsterArea",
+      "range": {
+       "min": 4
+      }
+     },
+     {
+      "sourceArea": {
+       "min": 8,
+       "max": 8
+      }
+     },
+     {
+      "underCount": {
+       "min": 2
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "repel-monster",
+      "player": "opponent"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-013",
@@ -6014,7 +6068,9 @@
   "text_jp": "【進攻時】これの進攻で青の交戦カードを捨てたなら、あなたの捨て札からそれを出現させる。",
   "text_zh": "【進攻時】若為了此卡的進攻而捨棄了藍色交戰卡，使該卡從你的棄牌區出現。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "advance_appear_blue_battle_cost"
+  ],
   "image": {
    "picture": "BP02/BP02-022.png",
    "drive_id": "1mwyg9OhzwSwgVaR1iIzNUBfsITpgNA9X",
@@ -7667,7 +7723,9 @@
   "text_jp": "【逆襲】あなたの手札を１枚捨てることで、あなたの捨て札の「ゴジラ(1991)」の交戦カードを１枚手札に戻す。(カード効果か怪獣カードの移動で破壊されたら発動)",
   "text_zh": "【逆襲】你可以捨棄1張手牌，將你棄牌區中的1張「哥吉拉（1991）」交戰卡返回手牌。（因此卡被卡片效果或怪獸卡移動破壞而發動）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "counterattack_discard1_return_godzilla1991"
+  ],
   "image": {
    "picture": "BP02/BP02-059.png",
    "drive_id": null,
@@ -7730,7 +7788,10 @@
   "text_jp": "これが相手の怪獣カードと同じ縦列にいるなら、撃退力＋3000。\n【逆襲】相手の怪獣カードがエリア１～５にいるなら、あなたの捨て札からこれを手札に戻してよい。(カード効果か怪獣カードの移動で破壊されたら発動)",
   "text_zh": "若此卡與對手的怪獸卡位於同一縱列，擊退力＋3000。\n【逆襲】若對手的怪獸卡位於區域1～5，你可以將此卡從你的棄牌區返回手牌。（因此卡被卡片效果或怪獸卡移動破壞而發動）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_same_col_opp_monster_3000",
+   "counterattack_return_self_if_opp_monster_area1_5"
+  ],
   "image": {
    "picture": "BP02/BP02-060.png",
    "drive_id": null,
@@ -7912,7 +7973,10 @@
   "text_jp": "あなたのエリアに【《キングギドラ》】か【《メガロ》】を持つカードがいるなら、これの撃退力＋3000。\n【逆襲】あなたの捨て札の【《キングギドラ》】を持つ怪獣カードを１枚まで手札に戻す。(カード効果か怪獣カードの移動で破壊されたら発動)",
   "text_zh": "若你的區域內有持有《王者基多拉》或《美加洛》的卡，此卡的擊退力＋3000。\n【逆襲】將你棄牌區中最多1張持有《王者基多拉》的怪獸卡返回手牌。（因此卡被卡片效果或怪獸卡移動破壞而發動）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_if_kg_or_megalon_3000",
+   "counterattack_return_kg"
+  ],
   "image": {
    "picture": "BP02/BP02-064.png",
    "drive_id": null,
@@ -9832,7 +9896,9 @@
   "text_jp": "【覚醒４】あなたのエンドフェイズ開始時、あなたの手札の等級５以上の交戦カードを１枚捨てることで、これは１エリア前進する。\n【覚醒６】これの脅威度＋5000。",
   "text_zh": "【覺醒4】你的結束階段開始時，你可以捨棄手牌中1張等級5以上的交戰卡，使此卡前進1個區域。\n【覺醒6】此卡的威脅度＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_awaken6_5000"
+  ],
   "image": {
    "picture": "BP03/BP03-001.png",
    "drive_id": "1SoMoUs2xxQlk2tkucvZ_2IDR2ScUdpaF",
@@ -9860,7 +9926,43 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "end-start",
+    "when": [
+     {
+      "ownTurn": true
+     },
+     {
+      "player": "owner",
+      "metric": "monsterArea",
+      "range": {
+       "min": 4
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "optional": true,
+      "filter": {
+       "kind": "交戦",
+       "grade": {
+        "min": 5
+       }
+      }
+     },
+     {
+      "kind": "advance-monster",
+      "player": "owner",
+      "steps": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-002",
@@ -13007,7 +13109,9 @@
   "text_jp": "あなたの怪獣カードが進攻した時、これがエリア８にいるなら、これをあなたの【進化】と【《モスラ》】を両方持つ交戦カードの下に置くことで、その【《モスラ》】を持つ交戦カードを進化させる。",
   "text_zh": "你的怪獸卡進攻時，若此卡位於區域8，你可以將此卡放在你1張同時持有【進化】及《摩斯拉》的交戰卡下方，使該持有《摩斯拉》的交戰卡進化。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "invasion_stack_under_evolution_mothra_evolve_area8"
+  ],
   "image": {
    "picture": "BP03/BP03-042.png",
    "drive_id": null,
@@ -13068,7 +13172,9 @@
   "text_jp": "【覚醒４】あなたの撃退フェイズ開始時、これをあなたのエリアにいる「ランドモゲラー」の下に重ねてよい。そうしたら、あなたの山札から【《モゲラ》】を持つ交戦カードを１枚まで探してそれらの上に重ねて出現させ、山札をシャッフルする。(あなたの怪獣カードがエリア４以降にいるなら有効)",
   "text_zh": "【覺醒4】你的擊退階段開始時，你可以將此卡疊放於你區域內的「陸地摩格拉」下方。若如此，從你的牌庫找出最多1張持有《摩格拉》的交戰卡，疊放在這些卡上使其出現，然後重洗你的牌庫。（你的怪獸卡在區域4或其後時有效）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "repel_start_stack_under_land_moguera_search_moguera_awaken4"
+  ],
   "image": {
    "picture": "BP03/BP03-043.png",
    "drive_id": null,
@@ -14440,7 +14546,10 @@
   "text_jp": "あなたの怪獣カードの進攻でこれを手札から捨てた時、あなたの捨て札からこれを出現させる。\n【覚醒６】これの撃退力＋3000。(あなたの怪獣カードがエリア６以降にいるなら有効)",
   "text_zh": "為了你的怪獸卡的進攻而從手牌捨棄此卡時，使此卡從你的棄牌區出現。\n【覺醒6】此卡的擊退力＋3000。（你的怪獸卡在區域6或其後時有效）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "appear_when_discarded_as_invasion_cost",
+   "cp_awaken6"
+  ],
   "image": {
    "picture": "BP03/BP03-061.png",
    "drive_id": null,
@@ -19572,7 +19681,10 @@
   "text_jp": "あなたの撃退フェイズ開始時、あなたの戦略カード置き場から【足２】を１枚、これの下に重ねてよい。\nこれの下にカードがあるなら、撃退力＋10000。",
   "text_zh": "你的擊退階段開始時，你可以從你的戰略卡放置區取1張具有【進攻圖示2】的卡，疊放在此卡下方。\n若此卡下方有卡，此卡的擊退力＋10000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "repel_start_stack_icon2_strategy_under",
+   "cp_if_under_10000"
+  ],
   "image": {
    "picture": "BP04/BP04-043.png",
    "drive_id": null,
@@ -19634,7 +19746,9 @@
   "text_jp": "【覚醒４】あなたのエリアにいる、赤でない交戦カード１枚につき、等級を－２して手札から出現できる。(あなたの怪獣カードがエリア４以降にいるなら有効。出現後は等級８)",
   "text_zh": "【覺醒4】你區域內每有1張非紅色的交戰卡，便可將此卡的等級－2，從手牌使其出現。（你的怪獸卡在區域4～8時有效。出現後等級為8。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "play_grade_minus2_per_nonred_battle_awaken4"
+  ],
   "image": {
    "picture": "BP04/BP04-044.png",
    "drive_id": null,
@@ -19756,7 +19870,10 @@
   "text_jp": "相手の効果でこれを手札から捨てた時、これを出現させてよい。\n【覚醒６】これの撃退力＋3000。(あなたの怪獣カードがエリア６以降にいるなら有効)",
   "text_zh": "因對手的效果將此卡從手牌捨棄時，你可以使此卡出現。\n【覺醒6】此卡的擊退力＋3000。（你的怪獸卡在區域6～8時有效。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "appear_when_opp_effect_discards",
+   "cp_awaken6"
+  ],
   "image": {
    "picture": "BP04/BP04-046.png",
    "drive_id": null,
@@ -20553,7 +20670,9 @@
   "text_jp": "【覚醒４】これがあなたの怪獣カードの隣接エリアにいるなら、撃退力＋3000。(あなたの怪獣カードがエリア４以降にいるなら有効)",
   "text_zh": "【覺醒4】若此卡位於你怪獸卡的相鄰區域，此卡的擊退力＋3000。（你的怪獸卡在區域4～8時有效。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_awaken4_adjacent_own_monster_3000"
+  ],
   "image": {
    "picture": "BP04/BP04-058.png",
    "drive_id": null,
@@ -20944,7 +21063,9 @@
   "text_jp": "【逆襲】あなたの捨て札の「ゴジラ・アース」の交戦カードを１枚まで手札に戻す。(カード効果か怪獣カードの移動で破壊されたら発動)",
   "text_zh": "【逆襲】將你的棄牌區中最多1張「哥吉拉・地球」交戰卡返回手牌。（此卡因卡片效果或怪獸卡移動而被破壞時發動。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "counterattack_return_godzilla_earth"
+  ],
   "image": {
    "picture": "BP04/BP04-063.png",
    "drive_id": null,
@@ -21325,7 +21446,9 @@
   "text_jp": "【覚醒４】これが相手の青の怪獣カードと同じ縦列にいるなら、撃退力＋5000。(あなたの怪獣カードがエリア４以降にいるなら有効)",
   "text_zh": "【覺醒4】若此卡與對手的藍色怪獸卡在同一縱列，此卡的擊退力＋5000。（你的怪獸卡在區域4～8時有效。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_awaken4_same_col_blue_monster_5000"
+  ],
   "image": {
    "picture": "BP04/BP04-069.png",
    "drive_id": null,
@@ -21386,7 +21509,9 @@
   "text_jp": "【覚醒４】これが相手の緑の怪獣カードと同じ縦列にいるなら、撃退力＋5000。(あなたの怪獣カードがエリア４以降にいるなら有効)",
   "text_zh": "【覺醒4】若此卡與對手的綠色怪獸卡在同一縱列，此卡的擊退力＋5000。（你的怪獸卡在區域4～8時有效。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_awaken4_same_col_green_monster_5000"
+  ],
   "image": {
    "picture": "BP04/BP04-070.png",
    "drive_id": null,
@@ -21447,7 +21572,9 @@
   "text_jp": "【覚醒４】これが相手の赤の怪獣カードと同じ縦列にいるなら、撃退力＋5000。(あなたの怪獣カードがエリア４以降にいるなら有効)",
   "text_zh": "【覺醒4】若此卡與對手的紅色怪獸卡在同一縱列，此卡的擊退力＋5000。（你的怪獸卡在區域4～8時有效。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_awaken4_same_col_red_monster_5000"
+  ],
   "image": {
    "picture": "BP04/BP04-071.png",
    "drive_id": null,
@@ -22056,7 +22183,32 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "evolve",
+      "areas": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ],
+      "filter": {
+       "kind": "交戦",
+       "grade": {
+        "max": 3
+       },
+       "keywordPrefix": "進化"
+      },
+      "all": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-081",
@@ -25832,7 +25984,10 @@
   "text_jp": "あなたの撃退フェイズ開始時、あなたの山札を上から１枚捨て札にしてよい。【足２】を捨てたら、それをこれの下に重ねる。\nこれの下にカードがあるなら、撃退力＋5000。",
   "text_zh": "你的擊退階段開始時，你可以將你的牌庫頂1張牌置入棄牌區。若置入的牌具有【進攻圖示2】，將該牌疊放在此卡下方。\n若此卡下方有卡，此卡的擊退力＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "repel_start_mill1_stack_icon2_under",
+   "cp_if_under_5000"
+  ],
   "image": {
    "picture": "BP05/BP05-025.png",
    "drive_id": null,
@@ -26034,7 +26189,10 @@
   "text_jp": "【覚醒６】これの撃退力＋3000。(あなたの怪獣がエリア６以降にいれば有効)\n【圧倒】これの撃退力＋3000。(あなたの怪獣が相手の怪獣と同じか、より先のエリアにいれば有効)",
   "text_zh": "【覺醒6】此卡的擊退力＋3000。（你的怪獸卡在區域6～8時有效。）\n【壓倒】此卡的擊退力＋3000。（你的怪獸卡的所在區域號碼大於或等於對手怪獸卡的所在區域號碼時有效。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_awaken6",
+   "cp_overwhelm_3000"
+  ],
   "image": {
    "picture": "BP05/BP05-028.png",
    "drive_id": null,
@@ -26948,7 +27106,9 @@
   "text_jp": "【覚醒４】これの隣接エリアにいる緑の交戦カードすべての撃退力＋3000。（あなたの怪獣がエリア４以降にいれば有効）",
   "text_zh": "【覺醒4】此卡的相鄰區域內，所有綠色交戰卡的擊退力＋3000。（你的怪獸卡在區域4～8時有效。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_awaken4_adjacent_green_aura_3000"
+  ],
   "image": {
    "picture": "BP05/BP05-041.png",
    "drive_id": null,
@@ -27011,7 +27171,10 @@
   "text_jp": "【逆襲】あなたの捨て札の他の【《23世紀》】を持つ交戦カードを１枚手札に戻す。(カード効果か怪獣の移動で破壊されたら発動。これは戻せない）\n【圧倒】これの撃退力＋3000。（あなたの怪獣が相手の怪獣と同じか、より先のエリアにいれば有効）",
   "text_zh": "【逆襲】從你的棄牌區，將1張其他具有《23世紀》特徵的交戰卡返回手牌。（此卡因卡片效果或怪獸移動而被破壞時發動。不能將此卡返回手牌。）\n【壓倒】此卡的擊退力＋3000。（你的怪獸卡的所在區域號碼大於或等於對手怪獸卡的所在區域號碼時有效。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "counterattack_return_other_23century_battle",
+   "cp_overwhelm_3000"
+  ],
   "image": {
    "picture": "BP05/BP05-042.png",
    "drive_id": null,
@@ -27073,7 +27236,9 @@
   "text_jp": "【逆襲】あなたの手札を１枚捨てることで、あなたの捨て札の他の【《-0.0》⁆を持つ緑のカードを１枚手札に戻す。(カード効果か怪獣の移動で破壊されたら発動。これは戻せない)",
   "text_zh": "【逆襲】你可以捨棄1張手牌，以將你的棄牌區中1張其他具有《-0.0》特徵的綠色卡返回手牌。（此卡因卡片效果或怪獸移動而被破壞時發動。不能將此卡返回手牌。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "counterattack_discard1_return_other_green_minus00"
+  ],
   "image": {
    "picture": "BP05/BP05-043.png",
    "drive_id": null,
@@ -27513,7 +27678,10 @@
   "text_jp": "あなたが置いている「放射熱線」１枚につき、これの撃退力＋5000。\n【圧倒】あなたの捨て札の【《-0.0》】を持つカードが５枚以上あるなら、等級を－２して手札から出現できる。(あなたの怪獣が相手の怪獣と同じか、より先のエリアにいれば有効。出現後は等級８)",
   "text_zh": "你放置的「放射熱線」每有1張，此卡的擊退力＋5000。\n【壓倒】若你的棄牌區有5張以上具有《-0.0》特徵的卡，可將此卡的等級－2，從手牌使其出現。（你的怪獸卡的所在區域號碼大於或等於對手怪獸卡的所在區域號碼時有效。出現後等級為8。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_per_placed_heat_ray_5000",
+   "play_grade_minus2_overwhelm_discard_minus00_5"
+  ],
   "image": {
    "picture": "BP05/BP05-050.png",
    "drive_id": null,
@@ -32614,7 +32782,9 @@
   "text_jp": "【逆襲】あなたの捨て札の【《スペースゴジラ》】を持つ怪獣カードを１枚まで手札に戻す。(カード効果か怪獣カードの移動で破壊されたら発動)",
   "text_zh": "【逆襲】將你棄牌區中最多1張持有《太空哥吉拉》的怪獸卡返回手牌。（因此卡被卡片效果或怪獸卡移動破壞而發動）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "counterattack_return_spacegodzilla_monster"
+  ],
   "image": {
    "picture": "PR/BP02-062_3.png",
    "drive_id": "1WphktLMGsSUaQulnrXDjmO1G-mG9kiCM",
@@ -32684,7 +32854,10 @@
   "text_jp": "あなたのエリアに【《キングギドラ》】か【《メガロ》】を持つカードがいるなら、これの撃退力＋3000。\n【逆襲】あなたの捨て札の【《キングギドラ》】を持つ怪獣カードを１枚まで手札に戻す。",
   "text_zh": "若你的區域內有持有《王者基多拉》或《美加洛》的卡，此卡的擊退力＋3000。\n【逆襲】將你棄牌區中最多1張持有《王者基多拉》的怪獸卡返回手牌。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_if_kg_or_megalon_3000",
+   "counterattack_return_kg"
+  ],
   "image": {
    "picture": "PR/BP02-064_3.png",
    "drive_id": "1jINq00NEhmLV_QajTkvpLDTS35vaeCOR",

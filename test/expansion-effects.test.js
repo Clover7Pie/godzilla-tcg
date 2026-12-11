@@ -63,11 +63,11 @@ test("published expansion effects match their manifest and starter equivalents",
 
 test("battle readiness blocks incomplete cards from either seat before a game starts", () => {
   const starter = decks.find(deck => deck.id === "SD03");
-  const incomplete = { ...swap(starter, "BP01-030", "BP03-001"), id: "CUSTOM" };
+  const incomplete = { ...swap(starter, "BP01-030", "BP01-011"), id: "CUSTOM" };
   assert.deepEqual(rules.validateDeck(incomplete, byId), []);
   const game = new Game(cards, { decks: [...decks, incomplete] });
-  assert.throws(() => game.start("CUSTOM", "SD04", 0), /BP03-001/);
-  assert.throws(() => game.start("SD04", "CUSTOM", 0), /BP03-001/);
+  assert.throws(() => game.start("CUSTOM", "SD04", 0), /BP01-011/);
+  assert.throws(() => game.start("SD04", "CUSTOM", 0), /BP01-011/);
   assert.equal(game.state, null);
   const supported = { ...swap(starter, "BP01-030", "PR-005"), id: "CUSTOM" };
   assert.deepEqual(rules.battleDeckProblems(supported, byId), []);
