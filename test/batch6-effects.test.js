@@ -71,7 +71,7 @@ test("batch 6 binds 39 BP01-BP03 groups, all battle-ready, pending drops to 36",
     assert.ok(definitions[id] || expansionEffects[id], id);
   }
   const notReady = cards.filter(c => !rules.isBattleReady(c)).map(c => c.id);
-  assert.equal(notReady.length, 38); // 36 pending + 2 token groups
+  assert.equal(notReady.length, 2); // 0 pending + 2 token groups (Batch 7)
   assert.ok(notReady.includes("BP02-T02") && notReady.includes("BP04-T01"));
 });
 

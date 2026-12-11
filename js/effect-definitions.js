@@ -71,6 +71,12 @@ function sameColumn(a, b) { return (COL[a] || []).includes(b);}
 function top(stack) { return stack?.at(-1);}
 function battleCards(player, areas) { return (areas || AREAS).map(area => top(player.areas[area])).filter(Boolean);}
 function colorsOf(card) { return card.colors || (card.color || "").split("/").filter(Boolean);}
+function shuffleDeck(player) {
+for (let i = player.deck.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[player.deck[i], player.deck[j]] = [player.deck[j], player.deck[i]];
+}
+}
 
 function nameAliasJp(card) {
 const match = /ルール上「(.+?)」として扱う/u.exec(card.text_jp || "");
@@ -79,7 +85,7 @@ return match? match[1]: null;
 function cardFilter(def, path) {
 if (def === undefined) return () => true;
 object(def, ["kind", "trait", "traitsAny", "traitsAll", "nameJp", "nameJpContains", "nameZh", "color", "colorsAny",
-"grade", "keyword", "keywordPrefix", "advanceIcon"], path);
+"excludeColor", "grade", "keyword", "keywordPrefix", "advanceIcon"], path);
 const kind = def.kind === undefined? undefined: text(def.kind, path + ".kind");
 const trait = def.trait === undefined? undefined: text(def.trait, path + ".trait");
 const traitsAny = def.traitsAny === undefined? undefined: textList(def.traitsAny, path + ".traitsAny");
@@ -88,6 +94,7 @@ const nameJp = def.nameJp === undefined? undefined: text(def.nameJp, path + ".na
 const nameJpContains = def.nameJpContains === undefined? undefined: text(def.nameJpContains, path + ".nameJpContains");
 const nameZh = def.nameZh === undefined? undefined: text(def.nameZh, path + ".nameZh");
 const color = def.color === undefined? undefined: text(def.color, path + ".color");
+const excludeColor = def.excludeColor === undefined? undefined: text(def.excludeColor, path + ".excludeColor");
 const colorsAny = def.colorsAny === undefined? undefined: textList(def.colorsAny, path + ".colorsAny");
 const keyword = def.keyword === undefined? undefined: text(def.keyword, path + ".keyword");
 const keywordPrefix = def.keywordPrefix === undefined? undefined: text(def.keywordPrefix, path + ".keywordPrefix");
@@ -104,6 +111,7 @@ return ({ def: card}) => (kind === undefined || card.kind === kind) &&
 (nameAliasJp(card) || "").includes(nameJpContains)) &&
 (nameZh === undefined || card.name_zh === nameZh) &&
 (color === undefined || colorsOf(card).includes(color)) &&
+(excludeColor === undefined ||!colorsOf(card).includes(excludeColor)) &&
 (colorsAny === undefined || colorsAny.some(c => colorsOf(card).includes(c))) &&
 (keyword === undefined || card.keywords?.includes(keyword)) &&
 (keywordPrefix === undefined || card.keywords?.some(k => k.startsWith(keywordPrefix))) &&
@@ -460,16 +468,17 @@ return true;
 };
 }
 if (kind === "discard-hand") {
-object(action, ["kind", "player", "count", "filter", "optional"], path);
+object(action, ["kind", "player", "count", "filter", "optional", "requiredIfAble"], path);
 const getPlayer = playerFor(action.player?? "owner", path + ".player");
 const count = countOf(action, path);
 const matches = cardFilter(action.filter, path + ".filter");
 const optional = bool(action.optional, path + ".optional", false);
+const requiredIfAble = bool(action.requiredIfAble, path + ".requiredIfAble", false);
 return async context => {
 const player = getPlayer(context);
 for (let i = 0; i < count; i++) {
 const candidates = player.hand.filter(matches);
-if (!candidates.length) return!optional;
+if (!candidates.length) return requiredIfAble? false:!optional;
 const card = await context.game.chooseCard(player, candidates,
 "選擇要捨棄的手牌（" + (i + 1) + "／" + count + "）", optional && i === 0, true);
 if (!card) return false;
@@ -686,24 +695,28 @@ if (kind === "repel-monster") {
 object(action, ["kind", "player"], path);
 const getPlayer = playerFor(action.player?? "opponent", path + ".player");
 return context => {
-context.game.repelMonster(getPlayer(context));
+context.game.repelMonster(getPlayer(context), context.owner);
 return true;
 };
 }
 if (kind === "appear") {
-object(action, ["kind", "player", "from", "filter", "count", "optional", "adjacentToSource", "areas", "thenEvolve"], path);
+object(action, ["kind", "player", "from", "filter", "count", "optional", "adjacentToSource", "areas", "thenEvolve",
+"gradeMaxMonsterArea"], path);
 const getPlayer = playerFor(action.player?? "owner", path + ".player");
 if (!["deck", "discard", "hand"].includes(action.from)) throw new TypeError(path + ".from 無效");
 const matches = cardFilter(action.filter, path + ".filter");
 const count = countOf(action, path);
 const optional = bool(action.optional, path + ".optional", false);
 const thenEvolve = bool(action.thenEvolve, path + ".thenEvolve", false);
+const gradeMaxMonsterArea = bool(action.gradeMaxMonsterArea, path + ".gradeMaxMonsterArea", false);
 const allowedAreas = areaRestriction(action, path);
 return async context => {
 const player = getPlayer(context);
 const before = new Set(battleCards(player));
 const origin = action.from === "deck"? player.deck: action.from === "discard"? player.discard: player.hand;
-await context.game.appearFrom(player, origin, matches, count, optional, allowedAreas(context));
+const appearMatches = gradeMaxMonsterArea?
+card => matches(card) && card.def.grade <= player.monster.area: matches;
+await context.game.appearFrom(player, origin, appearMatches, count, optional, allowedAreas(context));
 if (action.from === "deck") {
 // Search-and-appear text shuffles after searching, even if nothing was found.
 for (let i = player.deck.length - 1; i > 0; i--) {
@@ -787,6 +800,13 @@ throw new TypeError(path + ".destination 無效");
 }
 return async context => {
 const player = getPlayer(context);
+// Batch 7 BP05-020: discard does not return to the deck by an opponent
+// battle card's effect; an accompanying shuffle still happens.
+if (action.destination!== "hand" &&
+context.game.discardReturnBlocked?.(player, context.owner, context.card)) {
+if (action.destination === "deck-shuffle") shuffleDeck(player);
+return true;
+}
 const selected = [];
 let candidates = player.discard.filter(matches);
 if (all) selected.push(...candidates);
@@ -819,11 +839,10 @@ object(action, ["kind", "player"], path);
 const getPlayer = playerFor(action.player?? "owner", path + ".player");
 return context => {
 const player = getPlayer(context);
+if (!context.game.discardReturnBlocked?.(player, context.owner, context.card)) {
 player.deck.push(...player.discard.splice(0));
-for (let i = player.deck.length - 1; i > 0; i--) {
-const j = Math.floor(Math.random() * (i + 1));
-[player.deck[i], player.deck[j]] = [player.deck[j], player.deck[i]];
 }
+shuffleDeck(player);
 return true;
 };
 }
@@ -1196,6 +1215,137 @@ for (let i = player.deck.length - 1; i > 0; i--) {
 const j = Math.floor(Math.random() * (i + 1));
 [player.deck[i], player.deck[j]] = [player.deck[j], player.deck[i]];
 }
+return true;
+};
+}
+
+if (kind === "reveal-take-or-appear") {
+// Batch 7 BP04-077: reveal the top N, take up to 1 matching card to hand;
+// a named card may appear in the given area instead. Rest to the discard.
+object(action, ["kind", "player", "count", "filter", "appearNamesJp", "area", "optional"], path);
+const getPlayer = playerFor(action.player?? "owner", path + ".player");
+const count = countOf(action, path);
+const matches = cardFilter(action.filter, path + ".filter");
+const appearNames = textList(action.appearNamesJp, path + ".appearNamesJp");
+const optional = bool(action.optional, path + ".optional", true);
+if (!AREAS.includes(action.area)) throw new TypeError(path + ".area 無效");
+return async context => {
+const { game} = context;
+const player = getPlayer(context);
+const revealed = player.deck.slice(0, count);
+if (revealed.length) {
+game.logMsg(player.idx, "公開牌庫頂：" +
+revealed.map(card => card.def.name_zh + "（" + card.num + "）").join("、") + "。");
+}
+const candidates = revealed.filter(matches);
+const taken = candidates.length?
+await game.chooseCard(player, candidates, "選擇最多 1 張加入手牌", optional): null;
+let appeared = false;
+if (taken && appearNames.some(name => taken.def.name_jp === name) &&
+game.battleAreas(player, taken).includes(action.area)) {
+const req = { kind: "yes-no", player: player.idx,
+prompt: "改為使「" + taken.def.name_zh + "」在區域 " + action.area + " 出現嗎？"};
+if ((await game.chooseOrDefault(req, { yes: false}))?.yes &&
+player.deck.includes(taken) && game.battleAreas(player, taken).includes(action.area)) {
+player.deck.splice(player.deck.indexOf(taken), 1);
+game.placeBattle(player, taken, action.area, "deck");
+appeared = true;
+}
+}
+if (taken &&!appeared) game.takeCard(player.deck, player.hand, taken);
+for (const card of revealed) {
+if (card!== taken) game.takeCard(player.deck, player.discard, card);
+}
+return true;
+};
+}
+if (kind === "reveal-appear-all") {
+// Batch 7 BP04-079: reveal the top N and make every matching battle card
+// appear (areas chosen one by one); the rest go to the discard.
+object(action, ["kind", "player", "count", "filter"], path);
+const getPlayer = playerFor(action.player?? "owner", path + ".player");
+const count = countOf(action, path);
+const matches = cardFilter(action.filter, path + ".filter");
+return async context => {
+const { game} = context;
+const player = getPlayer(context);
+const revealed = player.deck.slice(0, count);
+if (revealed.length) {
+game.logMsg(player.idx, "公開牌庫頂：" +
+revealed.map(card => card.def.name_zh + "（" + card.num + "）").join("、") + "。");
+}
+for (const card of revealed.filter(matches)) {
+if (!player.deck.includes(card)) continue;
+const areas = game.battleAreas(player, card);
+if (!areas.length) continue;
+const area = await game.chooseArea(player, areas,
+"選擇「" + card.def.name_zh + "」出現的區域", false, true);
+if (area === null ||!player.deck.includes(card)) continue;
+player.deck.splice(player.deck.indexOf(card), 1);
+game.placeBattle(player, card, area, "deck");
+}
+for (const card of revealed) game.takeCard(player.deck, player.discard, card);
+return true;
+};
+}
+if (kind === "mill-appear-if-grade-le-monster-area") {
+// Batch 7 BP05-051: mill 1; if it is a battle card whose grade is at most
+// your monster's area number, make it appear.
+object(action, ["kind", "player"], path);
+const getPlayer = playerFor(action.player?? "owner", path + ".player");
+return async context => {
+const { game} = context;
+const player = getPlayer(context);
+const milled = game.mill(player, 1);
+const card = milled[0];
+if (card && card.def.kind === "交戦" && card.def.grade <= player.monster.area &&
+player.discard.includes(card)) {
+const area = await game.chooseArea(player, game.battleAreas(player, card),
+"選擇「" + card.def.name_zh + "」出現的區域", false, true);
+if (area!== null && player.discard.includes(card)) {
+player.discard.splice(player.discard.indexOf(card), 1);
+game.placeBattle(player, card, area, "discard");
+}
+}
+return true;
+};
+}
+if (kind === "shuffle-hands-into-decks") {
+// Batch 7 BP05-054: each player returns their whole hand to their deck and
+// shuffles; then the opponent draws until they have drawOpponentTo cards.
+object(action, ["kind", "drawOpponentTo"], path);
+if (!Number.isSafeInteger(action.drawOpponentTo) || action.drawOpponentTo < 0) {
+throw new TypeError(path + ".drawOpponentTo 須為非負整數");
+}
+return context => {
+const { game, owner} = context;
+for (const player of game.state.players) {
+player.deck.push(...player.hand.splice(0));
+shuffleDeck(player);
+game.logMsg(player.idx, "將全部手牌放回牌庫並重洗。");
+}
+const opponent = game.opp(owner);
+const need = Math.max(0, action.drawOpponentTo - opponent.hand.length);
+if (need) game.logMsg(opponent.idx, "抽 " + game.drawCards(opponent, need, context.card) + " 張牌。");
+return true;
+};
+}
+if (kind === "move-monster-vertical") {
+// Batch 7 BP04-078: move the opponent monster in areas 3-5 vertically
+// (3->8, 4->7, 5->6); battle cards in between are not destroyed, the
+// destination area's battle card is crushed as usual.
+object(action, ["kind", "player"], path);
+const getPlayer = playerFor(action.player?? "opponent", path + ".player");
+return context => {
+const { game, owner} = context;
+const player = getPlayer(context);
+const destination = FRONT_BACK[player.monster.area];
+if (!destination || destination < player.monster.area) return true;
+if (game.blockedEffectMovement(player, owner)) return true;
+const from = player.monster.area;
+player.monster.area = destination;
+game.logMsg(player.idx, "的怪獸從區域 " + from + " 縱向移動至區域 " + destination + "。");
+game.destroyBattle(player, destination, player, "crush");
 return true;
 };
 }

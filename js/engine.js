@@ -304,7 +304,7 @@
         var paid = await this.chooseCard(p, candidates,
           "捨棄 1 張進攻圖示 2 的手牌，使「" + monsterCard.def.name_zh + "」被擊退（可跳過）", true, true);
         if (paid && this.discardHandCard(p, paid, p) &&
-            top(owner.monster.stack) === monsterCard) this.repelMonster(owner);
+            top(owner.monster.stack) === monsterCard) this.repelMonster(owner, p);
       });
     }
     this.queueFieldEffects("main-start", p);
@@ -375,6 +375,16 @@
     if (hasFx(def, "threat_awaken6_5000") && m.area >= 6) t += 5000;
     if (hasFx(def, "threat_odd_area_5000") && m.area % 2 === 1) t += 5000;
     if (hasFx(def, "threat_area68_minus30000") && m.area >= 6) t -= 30000;
+    // Batch 7 monster threat statics.
+    if (hasFx(def, "threat_if_red_blue_battles_10000") &&
+        battleCards(p).some(c => rules.colorsOf(c.def).includes("赤")) &&
+        battleCards(p).some(c => rules.colorsOf(c.def).includes("青"))) t += 10000;
+    if (hasFx(def, "threat_area_ge_opp_3000") && m.area >= o.monster.area) t += 3000;
+    if (hasFx(def, "threat_area_ge_opp_discard_monsters5_10000") &&
+        m.area >= o.monster.area && this.discardMonsterCount(p) >= 5) t += 10000;
+    if (hasFx(def, "threat_per_opp_battle_same_col_10000"))
+      t += 10000 * (COL[m.area] || []).filter(a => o.areas[a]).length;
+    if (hasFx(def, "threat_per_strategy_5000")) t += 5000 * p.strategies.filter(Boolean).length;
     // SD04-006: opponent's turn, +5000 per Destoroyah battle in your areas
     if (this.state.current !== p.idx) {
       p.strategies.forEach(function (slot) {
@@ -508,6 +518,25 @@
       if (hasFx(mdef6, "cp_adjacent_monster_aura_1000")) cp += 1000;
       if (hasFx(mdef6, "cp_adjacent_monster_aura_per_under_1000")) cp += 1000 * (m.stack.length - 1);
     }
+    // Batch 7 battle CP statics.
+    if (hasFx(def, "cp_if_grade1_strategy_3000") &&
+        p.strategies.some(slot => slot && slot.card.def.grade === 1)) cp += 3000;
+    if (hasFx(def, "cp_if_other_battles2_3000") &&
+        battleCards(p).filter(c => c !== top(stack)).length >= 2) cp += 3000;
+    if (hasFx(def, "cp_per_own_strategy_minus_opp_strategy_5000"))
+      cp += 5000 * (p.strategies.filter(Boolean).length - o.strategies.filter(Boolean).length);
+    if (hasFx(def, "cp_if_non_green_battle_3000") &&
+        battleCards(p).some(c => !rules.colorsOf(c.def).includes("緑"))) cp += 3000;
+    if (hasFx(def, "cp_if_other_destoroyah_battle_3000") &&
+        battleCards(p).some(c => c !== top(stack) && hasTrait(c.def, "戴斯特洛伊亞"))) cp += 3000;
+    if (hasFx(def, "cp_if_discard_baby_little_jr_5000") &&
+        p.discard.some(c => c.def.kind === "交戦" &&
+          ["哥吉拉寶寶", "小哥吉拉", "哥吉拉二世"].some(t => hasTrait(c.def, t)))) cp += 5000;
+    if (hasFx(def, "cp_if_monster_under7_10000") && m.stack.length - 1 >= 7) cp += 10000;
+    if (hasFx(def, "cp_if_under_godzilla_battle_5000") &&
+        stack.slice(0, -1).some(c => c.def.kind === "交戦" && hasTrait(c.def, "哥吉拉"))) cp += 5000;
+    if (hasFx(def, "cp_if_discard_ride_trait_5000") &&
+        p.discard.some(c => hasTrait(c.def, "哥吉拉·極限之乘"))) cp += 5000;
     return Math.max(0, cp);
   };
 
@@ -567,6 +596,14 @@
           battleCards(p).some(c => ["哥吉拉寶寶", "小哥吉拉", "哥吉拉二世"]
             .some(t => hasTrait(c.def, t)))) total += 10000;
     });
+    // Batch 7 repel-total bonuses (no turn restriction in the text).
+    if (hasFx(def, "repel_bonus_area_ge_opp_5000") && p.monster.area >= o.monster.area) total += 5000;
+    if (hasFx(def, "repel_bonus_area_ge_opp_discard_monsters5_10000") &&
+        p.monster.area >= o.monster.area && this.discardMonsterCount(p) >= 5) total += 10000;
+    for (var battle7 of battleCards(p)) {
+      if (hasFx(battle7.def, "repel_bonus_if_trait_strategy_4000") &&
+          p.strategies.some(slot => slot && (slot.card.def.traits || []).length)) total += 4000;
+    }
     if (this.state.current !== p.idx) return total;
     p.strategies.forEach(function (s) {
       if (s && hasFx(s.card.def, "strat_repel_bonus_5000_if_4_battles_own_turn") &&
@@ -586,8 +623,24 @@
     return total;
   };
 
+  // Batch 7 discard-cost grade reductions: candidates exclude the card itself.
+  Game.prototype.playDiscardCostSpec = function (card, p) {
+    var def = card.def;
+    if (hasFx(def, "play_discard_nonblue_battle_grade_minus2")) {
+      return { amount: 2, prompt: "可捨棄 1 張非藍色交戰卡，使「" + def.name_zh + "」等級 -2 出現",
+        candidates: p.hand.filter(c => c !== card && c.def.kind === "交戦" &&
+          !rules.colorsOf(c.def).includes("青")) };
+    }
+    if (hasFx(def, "play_discard_godzilla_card_grade_minus4")) {
+      return { amount: 4, prompt: "可捨棄 1 張《哥吉拉》卡，使「" + def.name_zh + "」等級 -4 出現",
+        candidates: p.hand.filter(c => c !== card && hasTrait(c.def, "哥吉拉")) };
+    }
+    return null;
+  };
+
   // effective grade when playing a battle card from hand
-  Game.prototype.effectiveBattleGrade = function (card, p) {
+  Game.prototype.effectiveBattleGrade = function (card, p, opts) {
+    opts = opts || {};
     var def = card.def, g = def.grade;
     if (hasFx(def, "rank23_reduction")) {
       var n = p.discard.filter(function (c) {
@@ -617,6 +670,21 @@
     if (hasFx(def, "play_grade_minus_per_own_battle")) g -= battleCards(p).length;
     if (hasFx(def, "stack_on_little_grade_minus2") &&
         battleCards(p).some(c => hasTrait(c.def, "小哥吉拉"))) g -= 2;
+    // Batch 7 hand grade reductions / auras (field grade stays original).
+    if (hasFx(def, "play_grade_minus_per_opp_battle"))
+      g -= battleCards(this.opp(p)).length;
+    if (def.kind === "交戦" && rules.colorsOf(def).includes("赤") &&
+        (hasTrait(def, "哥吉拉") || hasTrait(def, "拉頓"))) {
+      g -= battleCards(p).filter(c => hasFx(c.def, "hand_red_godzilla_rodan_battle_grade_minus1_aura")).length;
+    }
+    if (!opts.ignoreStackGrade && hasFx(def, "stack_on_godzilla_or_minus00_grade_minus2") &&
+        battleCards(p).some(c => hasTrait(c.def, "哥吉拉") || hasTrait(c.def, "-0.0"))) g -= 2;
+    if (!opts.ignoreStackGrade && hasTrait(def, "小哥吉拉") &&
+        battleCards(p).some(c => hasFx(c.def, "hand_little_stack_ignore_grade_on_this"))) g = 0;
+    if (!opts.ignoreDiscardCost) {
+      var costSpec = this.playDiscardCostSpec(card, p);
+      if (costSpec && costSpec.candidates.length) g -= costSpec.amount;
+    }
     return Math.max(0, g);
   };
 
@@ -634,6 +702,8 @@
     if (hasFx(card.def, "strategy_grade_minus2_overwhelm") && p.monster.area >= o.monster.area) grade -= 2;
     if (hasFx(card.def, "strategy_grade_minus2_if_opp_strategy") && o.strategies.some(Boolean)) grade -= 2;
     if (hasFx(card.def, "strategy_grade_minus1_per_invaded_step")) grade -= (p.invadedSteps || 0);
+    if (hasFx(card.def, "strategy_grade_minus3_if_fes_kg_battle") &&
+        battleCards(p).some(c => hasTrait(c.def, "祭典哥吉拉") && hasTrait(c.def, "王者基多拉"))) grade -= 3;
     if (this.state.current === p.idx) {
       // Opponent's monster / field battle raising your hand strategy grades.
       if (hasFx(this.monsterDef(o), "opp_turn_hand_strategy_grade_plus3")) grade += 3;
@@ -886,6 +956,14 @@
       }
     }
     return true;
+  };
+
+  // Batch 7 BP05-020: your discard does not return to the deck by an
+  // opponent battle card's effect (a shuffle that accompanies it still
+  // happens). Rule reshuffles and your own effects are unaffected.
+  Game.prototype.discardReturnBlocked = function (p, source, sourceCard) {
+    return !!source && source !== p && !!sourceCard && sourceCard.def.kind === "交戦" &&
+      hasFx(this.monsterDef(p), "discard_no_return_by_opp_battle_effect");
   };
 
   Game.prototype.discardTo = async function (p, n, source = p) {
@@ -1321,6 +1399,8 @@
   Game.prototype.advanceMonster = function (p, steps, invasionCost = null, source = p) {
     var def = this.monsterDef(p);
     if (hasFx(def, "no_forward") || this.blockedEffectMovement(p, source)) return false;
+    // Batch 7 BP05-012: does not advance by an opponent's effect.
+    if (source !== p && hasFx(def, "no_advance_by_opp_effect")) return false;
     // Batch 4: BP04-081 forbids forward movement and invasion on your turn;
     // BP03-068 forbids invasion only.
     if (this.state.current === p.idx && p.strategies.some(slot => slot &&
@@ -1697,9 +1777,21 @@
   // when only the reduced grade qualifies, placements narrow to those stacks.
   Game.prototype.battlePlayAreas = function (p, card) {
     var areas = this.battleAreas(p, card);
-    if (!hasFx(card.def, "stack_on_little_grade_minus2")) return areas;
-    if (card.def.grade <= this.opp(p).monster.area) return areas;
-    return areas.filter(a => p.areas[a] && hasTrait(top(p.areas[a]).def, "小哥吉拉"));
+    var oppArea = this.opp(p).monster.area;
+    // Reduced/ignored grade that only applies when stacking narrows the
+    // legal areas to the stacking targets when the normal grade is too high.
+    if (hasFx(card.def, "stack_on_little_grade_minus2") && card.def.grade > oppArea)
+      areas = areas.filter(a => p.areas[a] && hasTrait(top(p.areas[a]).def, "小哥吉拉"));
+    if (hasFx(card.def, "stack_on_godzilla_or_minus00_grade_minus2") &&
+        this.effectiveBattleGrade(card, p, { ignoreStackGrade: true }) > oppArea)
+      areas = areas.filter(a => p.areas[a] &&
+        (hasTrait(top(p.areas[a]).def, "哥吉拉") || hasTrait(top(p.areas[a]).def, "-0.0")));
+    if (hasTrait(card.def, "小哥吉拉") &&
+        battleCards(p).some(c => hasFx(c.def, "hand_little_stack_ignore_grade_on_this")) &&
+        this.effectiveBattleGrade(card, p, { ignoreStackGrade: true }) > oppArea)
+      areas = areas.filter(a => p.areas[a] &&
+        hasFx(top(p.areas[a]).def, "hand_little_stack_ignore_grade_on_this"));
+    return areas;
   };
 
   Game.prototype.battleAreaOf = function (p, card) {
@@ -1775,7 +1867,7 @@
       this.queueAbility(p, "「" + card.def.name_zh + "」重洗對手棄牌", () => {
         if (p.discard.filter(c => hasTrait(c.def, "碧奧蘭蒂")).length < 2) return;
         var o = this.opp(p);
-        o.deck.push(...o.discard.splice(0));
+        if (!this.discardReturnBlocked(o, p, card)) o.deck.push(...o.discard.splice(0));
         shuffle(o.deck);
       });
     }
@@ -1797,6 +1889,33 @@
             if (o.areas[area] && sameColumn(area, appearedArea) && this.battleGrade(o, area) <= 6)
               this.destroyBattle(o, area, p, "effect", strategyCard);
           }
+        });
+      }
+    }
+    // Batch 7 BP05-024: when your Godzilla-trait battle card appears, look at
+    // the top 3 of your deck, put any number back on top in any order, and
+    // discard the rest.
+    if (hasTrait(card.def, "哥吉拉")) {
+      for (let watcher of battleCards(p)) {
+        if (watcher === card || !hasFx(watcher.def, "scry3_on_own_godzilla_battle_appear")) continue;
+        this.queueAbility(p, "「" + watcher.def.name_zh + "」《哥吉拉》交戰卡出現", async () => {
+          if (!this.battleAreaOf(p, watcher)) return;
+          var looked = p.deck.slice(0, 3);
+          if (!looked.length) return;
+          var chosen = [];
+          var candidates = looked.slice();
+          while (candidates.length) {
+            var pick = await this.chooseCard(p, candidates,
+              "選擇要放在牌庫頂的下一張（略過則其餘置入棄牌區）", true);
+            if (!pick) break;
+            chosen.push(pick);
+            candidates = candidates.filter(c => c !== pick);
+          }
+          for (var c of looked) p.deck.splice(p.deck.indexOf(c), 1);
+          p.deck.unshift(...chosen);
+          p.discard.push(...candidates);
+          this.logMsg(p.idx, "查看牌庫頂 " + looked.length + " 張，放回 " + chosen.length +
+            " 張，其餘 " + candidates.length + " 張置入棄牌區。");
         });
       }
     }
@@ -2261,11 +2380,26 @@
     if (!this.canPlayBattle(p, card) || !this.battlePlayAreas(p, card).includes(area)) {
       throw new Error("等級 " + this.effectiveBattleGrade(card, p) + " 超過對手怪獸所在區域 " + this.opp(p).monster.area);
     }
+    // Batch 7 discard-cost grade reduction: mandatory when the reduction is
+    // needed to play, optional otherwise. The cost is paid before appearing.
+    var costSpec = this.playDiscardCostSpec(card, p);
+    if (costSpec && costSpec.candidates.length) {
+      var needed = this.effectiveBattleGrade(card, p, { ignoreDiscardCost: true }) > this.opp(p).monster.area;
+      var paid = await this.chooseCard(p, costSpec.candidates, costSpec.prompt, !needed, true);
+      if (paid) this.discardHandCard(p, paid, p);
+      else if (needed) throw new Error("需要捨棄指定的手牌才能以減免等級出現");
+    }
     this.removeFromHand(p, uid);
-    // Batch 6 BP03-051: stacking on your Little Godzilla battle card keeps
-    // the whole stack underneath instead of replacing it.
-    if (hasFx(card.def, "stack_on_little_grade_minus2") && p.areas[area] &&
-        hasTrait(top(p.areas[area]).def, "小哥吉拉")) {
+    // Stacking plays keep the whole stack underneath instead of replacing it
+    // (Batch 6 BP03-051; Batch 7 BP05-031 Little on Baby, BP05-048 on a
+    // Godzilla / -0.0 battle card).
+    var destTop = p.areas[area] && top(p.areas[area]);
+    var stacking = destTop && (
+      (hasFx(card.def, "stack_on_little_grade_minus2") && hasTrait(destTop.def, "小哥吉拉")) ||
+      (hasFx(card.def, "stack_on_godzilla_or_minus00_grade_minus2") &&
+        (hasTrait(destTop.def, "哥吉拉") || hasTrait(destTop.def, "-0.0"))) ||
+      (hasTrait(card.def, "小哥吉拉") && hasFx(destTop.def, "hand_little_stack_ignore_grade_on_this")));
+    if (stacking) {
       p.areas[area].push(card);
       this.logMsg(p.idx, "將「" + card.def.name_zh + "」疊在區域 " + area + " 的交戰卡上出現。");
       this.queueBattleAppear(p, card, false, "hand");
@@ -2431,7 +2565,8 @@
     this.moveMonsterBack(p, FRONT_BACK[p.monster.area], source);
   };
 
-  Game.prototype.repelMonster = function (victim) {
+  Game.prototype.repelMonster = function (victim, source) {
+    source = source || this.opp(victim);
     var cur = this.monsterDef(victim);
     this.logMsg(victim.idx, "的怪獸被擊退！");
     this.retreatMonster(victim);
@@ -2445,6 +2580,23 @@
     victim.monster.stack.push(next);
     this.logMsg(victim.idx, "叫出新的進攻怪獸「" + next.def.name_zh + "」。");
     this.queueMonsterAppear(victim, next, "monster-deck");
+    // Batch 7 SC01-001: when you repel the opponent's monster, this card is
+    // put on the bottom of your deck (not when the repel wins the game).
+    if (source !== victim && !this.state.over) {
+      for (let battle of battleCards(source)) {
+        if (!hasFx(battle.def, "on_repel_put_self_deck_bottom")) continue;
+        this.queueAbility(source, "「" + battle.def.name_zh + "」擊退成功", () => {
+          var area = this.battleAreaOf(source, battle);
+          if (!area) return;
+          var stack = source.areas[area];
+          stack.pop();
+          if (!stack.length) source.areas[area] = null;
+          this.breakBattlePair(source, battle);
+          source.deck.push(battle);
+          this.logMsg(source.idx, "將「" + battle.def.name_zh + "」置於牌庫底。");
+        });
+      }
+    }
   };
 
   Game.prototype.queueRepelStart = function (p, o) {

@@ -541,6 +541,9 @@
  "BP04-010": [
   "start_rage_keep2_discard2"
  ],
+ "BP04-011": [
+  "threat_if_red_blue_battles_10000"
+ ],
  "BP04-012": [
   "biollante_alternate_play",
   "appear_token_tentacles_all"
@@ -552,11 +555,24 @@
  "BP04-015": [
   "discard_battle_destroy_le6_if_opp_rage0"
  ],
+ "BP04-016": [
+  "threat_area_ge_opp_3000"
+ ],
+ "BP04-017": [
+  "repel_bonus_area_ge_opp_5000"
+ ],
  "BP04-018": [
   "threat_area_ge_opp_10000"
  ],
+ "BP04-019": [
+  "threat_area_ge_opp_discard_monsters5_10000",
+  "repel_bonus_area_ge_opp_discard_monsters5_10000"
+ ],
  "BP04-022": [
   "on_repelled_mill5_destroy_per_green_battle"
+ ],
+ "BP04-023": [
+  "threat_per_opp_battle_same_col_10000"
  ],
  "BP04-024": [
   "threat_per_discard_green_battle_1000"
@@ -599,6 +615,12 @@
  "BP04-036": [
   "threat_per_discard_battle_color"
  ],
+ "BP04-037": [
+  "cp_if_grade1_strategy_3000"
+ ],
+ "BP04-038": [
+  "cp_if_other_battles2_3000"
+ ],
  "BP04-039": [
   "move_adjacent_own_monster_on_own_nonred_destroyed"
  ],
@@ -611,6 +633,9 @@
  ],
  "BP04-044": [
   "play_grade_minus2_per_nonred_battle_awaken4"
+ ],
+ "BP04-045": [
+  "play_discard_nonblue_battle_grade_minus2"
  ],
  "BP04-046": [
   "appear_when_opp_effect_discards",
@@ -633,8 +658,14 @@
   "discard_appear_opp_area48",
   "rage_plus2_on_opp_effect_discard_area8"
  ],
+ "BP04-054": [
+  "cp_per_own_strategy_minus_opp_strategy_5000"
+ ],
  "BP04-056": [
   "block_advance_same_col_rage0"
+ ],
+ "BP04-057": [
+  "cp_if_non_green_battle_3000"
  ],
  "BP04-058": [
   "cp_awaken4_adjacent_own_monster_3000"
@@ -656,6 +687,9 @@
  ],
  "BP04-064": [
   "repel_start_destroy_self_opp_rage_minus3_if_discard_green10"
+ ],
+ "BP04-065": [
+  "cp_same_col_opp_monster_3000"
  ],
  "BP04-066": [
   "opp_turn_hand_strategy_grade_plus2_if_non_green_battle"
@@ -733,18 +767,37 @@
   "threat_area68_minus30000",
   "cp_adjacent_trait_aura_5000"
  ],
+ "BP05-012": [
+  "no_advance_by_opp_effect",
+  "threat_per_strategy_5000"
+ ],
  "BP05-013": [
   "rage_gain_mill2_once_per_turn"
  ],
  "BP05-019": [
   "advance_stack_minus_zero_destroy_revive_kg"
  ],
+ "BP05-020": [
+  "discard_no_return_by_opp_battle_effect"
+ ],
  "BP05-021": [
   "rage_gain_stack_ghidorah_from_discard"
+ ],
+ "BP05-022": [
+  "repel_bonus_if_trait_strategy_4000"
+ ],
+ "BP05-023": [
+  "hand_red_godzilla_rodan_battle_grade_minus1_aura"
+ ],
+ "BP05-024": [
+  "scry3_on_own_godzilla_battle_appear"
  ],
  "BP05-025": [
   "repel_start_mill1_stack_icon2_under",
   "cp_if_under_5000"
+ ],
+ "BP05-026": [
+  "cp_requires_mothra"
  ],
  "BP05-028": [
   "cp_awaken6",
@@ -758,6 +811,9 @@
   "to_bottom_on_destroy",
   "play_grade_minus1_overwhelm"
  ],
+ "BP05-031": [
+  "hand_little_stack_ignore_grade_on_this"
+ ],
  "BP05-033": [
   "evolve_godzilla_jr7"
  ],
@@ -767,6 +823,13 @@
  "BP05-036": [
   "cp_overwhelm_5000",
   "end_destroy_self_if_cp_ge5000"
+ ],
+ "BP05-037": [
+  "cp_if_other_destoroyah_battle_3000"
+ ],
+ "BP05-038": [
+  "discard_appear_opp_area48",
+  "cp_if_discard_baby_little_jr_5000"
  ],
  "BP05-039": [
   "cp_no_opp_strategy_5000"
@@ -796,6 +859,13 @@
  ],
  "BP05-046": [
   "rage_on_opp_battle_effect_draw"
+ ],
+ "BP05-047": [
+  "cp_if_monster_under7_10000"
+ ],
+ "BP05-048": [
+  "stack_on_godzilla_or_minus00_grade_minus2",
+  "cp_if_under_godzilla_battle_5000"
  ],
  "BP05-049": [
   "rank23_reduction",
@@ -837,6 +907,9 @@
   "burst3",
   "repel_bonus_fest_neighbors"
  ],
+ "FC01-004": [
+  "play_grade_minus_per_opp_battle"
+ ],
  "FC01-005": [
   "monster_appear_reveal5_take_fes_godzilla_own_turn",
   "own_repel_start_discard_all_hand"
@@ -847,13 +920,24 @@
  "PR-005": [
   "strat_destroy_same_col"
  ],
+ "PR-015": [
+  "cp_if_discard_ride_trait_5000"
+ ],
  "PR-016": [
   "repel_start_stack_trait_destroy_end",
   "cp_if_under_5000"
  ],
+ "PR-019": [
+  "strategy_grade_minus3_if_fes_kg_battle"
+ ],
  "PR-020": [
   "discard_battle_opp_rage_minus1",
   "rage_plus2_when_opp_rage_zero_own_turn"
+ ],
+ "SC01-001": [
+  "play_discard_godzilla_card_grade_minus4",
+  "cp_same_col_opp_monster_3000",
+  "on_repel_put_self_deck_bottom"
  ],
  "SC01-004": [
   "cp_rage3_5000",

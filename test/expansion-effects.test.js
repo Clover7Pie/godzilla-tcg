@@ -64,8 +64,13 @@ test("published expansion effects match their manifest and starter equivalents",
 test("battle readiness blocks incomplete cards from either seat before a game starts", () => {
   const starter = decks.find(deck => deck.id === "SD03");
   const incomplete = { ...swap(starter, "BP01-030", "BP04-037"), id: "CUSTOM" };
-  assert.deepEqual(rules.validateDeck(incomplete, byId), []);
-  const game = new Game(cards, { decks: [...decks, incomplete] });
+  // Batch 7 cleared every real pending card, so synthesize an unsupported
+  // copy of BP04-037 (effect text present, no executable binding).
+  const catalog = cards.map(c => c.id === "BP04-037" ?
+    { ...c, effects: [], effectDefinitions: undefined } : c);
+  const catalogById = Object.fromEntries(catalog.map(card => [card.id, card]));
+  assert.deepEqual(rules.validateDeck(incomplete, catalogById), []);
+  const game = new Game(catalog, { decks: [...decks, incomplete] });
   assert.throws(() => game.start("CUSTOM", "SD04", 0), /BP04-037/);
   assert.throws(() => game.start("SD04", "CUSTOM", 0), /BP04-037/);
   assert.equal(game.state, null);

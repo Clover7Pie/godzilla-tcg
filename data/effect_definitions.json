@@ -2786,6 +2786,34 @@
    ]
   }
  ],
+ "BP04-021": [
+  {
+   "trigger": "repel-start",
+   "when": [
+    {
+     "ownTurn": true
+    }
+   ],
+   "actions": [
+    {
+     "kind": "mill-conditional",
+     "player": "owner",
+     "count": 1,
+     "filter": {
+      "kind": "交戦",
+      "color": "緑"
+     },
+     "actions": [
+      {
+       "kind": "discard-to",
+       "player": "opponent",
+       "count": 4
+      }
+     ]
+    }
+   ]
+  }
+ ],
  "BP04-024": [
   {
    "trigger": "monster-appeared",
@@ -3119,6 +3147,55 @@
    ]
   }
  ],
+ "BP04-077": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "reveal-take-or-appear",
+     "player": "owner",
+     "count": 3,
+     "filter": {
+      "kind": "交戦",
+      "trait": "機械哥吉拉"
+     },
+     "appearNamesJp": [
+      "3式機龍",
+      "ゴジラ×メカゴジラ"
+     ],
+     "area": 8,
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "BP04-078": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "move-monster-vertical",
+     "player": "opponent"
+    }
+   ]
+  }
+ ],
+ "BP04-079": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "reveal-appear-all",
+     "player": "owner",
+     "count": 7,
+     "filter": {
+      "kind": "交戦",
+      "trait": "最後戰役"
+     }
+    }
+   ]
+  }
+ ],
  "BP04-080": [
   {
    "trigger": "strategy-placed",
@@ -3211,6 +3288,24 @@
      "filter": {
       "color": "白"
      }
+    }
+   ]
+  }
+ ],
+ "BP04-088": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "return-discard",
+     "player": "owner",
+     "filter": {
+      "kind": "交戦",
+      "excludeColor": "緑"
+     },
+     "count": 2,
+     "optional": true,
+     "destination": "hand"
     }
    ]
   }
@@ -3656,6 +3751,17 @@
    ]
   }
  ],
+ "BP05-051": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "mill-appear-if-grade-le-monster-area",
+     "player": "owner"
+    }
+   ]
+  }
+ ],
  "BP05-053": [
   {
    "trigger": "strategy-placed",
@@ -3754,6 +3860,17 @@
    ]
   }
  ],
+ "BP05-054": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "shuffle-hands-into-decks",
+     "drawOpponentTo": 3
+    }
+   ]
+  }
+ ],
  "BP05-056": [
   {
    "trigger": "strategy-placed",
@@ -3798,6 +3915,25 @@
        ]
       }
      ]
+    }
+   ]
+  }
+ ],
+ "BP05-061": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "appear",
+     "player": "owner",
+     "from": "discard",
+     "filter": {
+      "kind": "交戦",
+      "trait": "王者基多拉"
+     },
+     "count": 1,
+     "optional": false,
+     "gradeMaxMonsterArea": true
     }
    ]
   }
@@ -3850,6 +3986,18 @@
      "kind": "gain-rage",
      "player": "owner",
      "count": 2
+    }
+   ]
+  }
+ ],
+ "BP05-067": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "advance-monster",
+     "player": "opponent",
+     "to": 8
     }
    ]
   }
@@ -3930,6 +4078,44 @@
      },
      "count": 1,
      "target": "monster"
+    }
+   ]
+  }
+ ],
+ "PR-018": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "requiredIfAble": true
+    },
+    {
+     "kind": "search-deck",
+     "player": "owner",
+     "filter": {
+      "kind": "交戦",
+      "traitsAny": [
+       "機械",
+       "武器",
+       "哥吉拉·極限之乘"
+      ]
+     },
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "PR-019": [
+  {
+   "trigger": "strategy-placed",
+   "actions": [
+    {
+     "kind": "discard-to",
+     "player": "opponent",
+     "count": 3
     }
    ]
   }

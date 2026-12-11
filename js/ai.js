@@ -148,12 +148,17 @@
   }
   function pickArea(game, p, card) {
     var areas = game.battlePlayAreas ? game.battlePlayAreas(p, card) : game.battleAreas(p, card);
-    // BP03-051: prefer stacking on a Little Godzilla battle card.
-    if ((card.def.effects || []).indexOf("stack_on_little_grade_minus2") >= 0) {
-      var little = areas.filter(function (area) {
-        return p.areas[area] && (p.areas[area][p.areas[area].length - 1].def.traits || []).indexOf("小哥吉拉") >= 0;
+    // Stacking plays: prefer the stacking target area.
+    var fx0 = card.def.effects || [];
+    var stackTraits = fx0.indexOf("stack_on_little_grade_minus2") >= 0 ? ["小哥吉拉"] :
+      fx0.indexOf("stack_on_godzilla_or_minus00_grade_minus2") >= 0 ? ["哥吉拉", "-0.0"] : null;
+    if (stackTraits) {
+      var targets = areas.filter(function (area) {
+        return p.areas[area] && stackTraits.some(function (t) {
+          return (p.areas[area][p.areas[area].length - 1].def.traits || []).indexOf(t) >= 0;
+        });
       });
-      if (little.length) return little[0];
+      if (targets.length) return targets[0];
     }
     if (!areas.length) return null;
     var empty = areas.filter(function (area) { return !p.areas[area]; });

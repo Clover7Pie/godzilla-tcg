@@ -17775,7 +17775,9 @@
   "text_jp": "あなたのエリアに赤と青の交戦カードがそれぞれ１枚以上いるなら、これの脅威度＋10000。",
   "text_zh": "若你的區域內有紅色及藍色交戰卡各至少1張，此卡的威脅度＋10000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_if_red_blue_battles_10000"
+  ],
   "image": {
    "picture": "BP04/BP04-011.png",
    "drive_id": "1hoTnFyVw5w89KfM-A3QpCQKpfFKd65o7",
@@ -18119,7 +18121,9 @@
   "text_jp": "これのいるエリアの数字が相手の怪獣カードがいるエリアの数字以上なら、これの脅威度＋3000。",
   "text_zh": "若此卡所在區域的號碼大於或等於對手怪獸卡所在區域的號碼，此卡的威脅度＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_area_ge_opp_3000"
+  ],
   "image": {
    "picture": "BP04/BP04-016.png",
    "drive_id": "1AGKwk1UMIx_KjGvAsnjxjJ9EDUBmWm5M",
@@ -18187,7 +18191,9 @@
   "text_jp": "これのいるエリアの数字が相手の怪獣カードがいるエリアの数字以上なら、あなたの撃退力の合計を＋5000。",
   "text_zh": "若此卡所在區域的號碼大於或等於對手怪獸卡所在區域的號碼，你的擊退力合計＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "repel_bonus_area_ge_opp_5000"
+  ],
   "image": {
    "picture": "BP04/BP04-017.png",
    "drive_id": "13OcbmCQCZbFm8Ehu_d601SUb3FSkYo5R",
@@ -18343,7 +18349,10 @@
   "text_jp": "これのいるエリアの数字が相手の怪獣カードがいるエリアの数字以上で、あなたの捨て札の怪獣カードが５枚以上なら、これの脅威度＋10000、あなたの撃退力の合計を＋10000。",
   "text_zh": "若此卡所在區域的號碼大於或等於對手怪獸卡所在區域的號碼，且你的棄牌區有5張以上怪獸卡，此卡的威脅度＋10000，你的擊退力合計＋10000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_area_ge_opp_discard_monsters5_10000",
+   "repel_bonus_area_ge_opp_discard_monsters5_10000"
+  ],
   "image": {
    "picture": "BP04/BP04-019.png",
    "drive_id": "1QJAYDy-q6Kt6j1YmRtxwXnZeJx8egW5z",
@@ -18521,7 +18530,35 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "repel-start",
+    "when": [
+     {
+      "ownTurn": true
+     }
+    ],
+    "actions": [
+     {
+      "kind": "mill-conditional",
+      "player": "owner",
+      "count": 1,
+      "filter": {
+       "kind": "交戦",
+       "color": "緑"
+      },
+      "actions": [
+       {
+        "kind": "discard-to",
+        "player": "opponent",
+        "count": 4
+       }
+      ]
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-022",
@@ -18615,7 +18652,9 @@
   "text_jp": "これと同じ縦列にいる相手の交戦カード１枚につき、脅威度＋10000。",
   "text_zh": "與此卡同一縱列的對手交戰卡每有1張，此卡的威脅度＋10000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_per_opp_battle_same_col_10000"
+  ],
   "image": {
    "picture": "BP04/BP04-023.png",
    "drive_id": "1xVSt7-Fafk3B_TE7ecHRZnx7t-6F7iJ4",
@@ -19649,7 +19688,9 @@
   "text_jp": "あなたが等級１の戦略カードを置いているなら、これの撃退力＋3000。",
   "text_zh": "若你已放置等級1的戰略卡，此卡的擊退力＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_if_grade1_strategy_3000"
+  ],
   "image": {
    "picture": "BP04/BP04-037.png",
    "drive_id": null,
@@ -19709,7 +19750,9 @@
   "text_jp": "あなたのエリアに他の交戦カードが２枚以上いるなら、これの撃退力＋3000。",
   "text_zh": "若你的區域內有2張以上其他交戰卡，此卡的擊退力＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_if_other_battles2_3000"
+  ],
   "image": {
    "picture": "BP04/BP04-038.png",
    "drive_id": null,
@@ -20248,7 +20291,9 @@
   "text_jp": "これを手札から出現させる際、あなたの手札の、青でない交戦カードを１枚捨てるなら、等級を－２して出現できる。(出現後は等級３)",
   "text_zh": "從手牌使此卡出現時，若你從手牌捨棄1張非藍色的交戰卡，可將此卡等級－2使其出現。（出現後等級為3。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "play_discard_nonblue_battle_grade_minus2"
+  ],
   "image": {
    "picture": "BP04/BP04-045.png",
    "drive_id": null,
@@ -20847,7 +20892,9 @@
   "text_jp": "あなたが置いている戦略カード１枚につき、これの撃退力＋5000。\n相手が置いている戦略カード１枚につき、これの撃退力－5000。",
   "text_zh": "你放置的戰略卡每有1張，此卡的擊退力＋5000。\n對手放置的戰略卡每有1張，此卡的擊退力－5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_per_own_strategy_minus_opp_strategy_5000"
+  ],
   "image": {
    "picture": "BP04/BP04-054.png",
    "drive_id": null,
@@ -21049,7 +21096,9 @@
   "text_jp": "あなたのエリアに、緑でない交戦カードがいるなら、これの撃退力＋3000。",
   "text_zh": "若你的區域內有非綠色的交戰卡，此卡的擊退力＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_if_non_green_battle_3000"
+  ],
   "image": {
    "picture": "BP04/BP04-057.png",
    "drive_id": null,
@@ -21630,7 +21679,9 @@
   "text_jp": "これが相手の怪獣カードと同じ縦列にいるなら、撃退力＋3000。",
   "text_zh": "若此卡與對手的怪獸卡位於同一縱列，擊退力＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_same_col_opp_monster_3000"
+  ],
   "image": {
    "picture": "BP04/BP04-065.png",
    "drive_id": null,
@@ -22450,7 +22501,29 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "reveal-take-or-appear",
+      "player": "owner",
+      "count": 3,
+      "filter": {
+       "kind": "交戦",
+       "trait": "機械哥吉拉"
+      },
+      "appearNamesJp": [
+       "3式機龍",
+       "ゴジラ×メカゴジラ"
+      ],
+      "area": 8,
+      "optional": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-078",
@@ -22507,7 +22580,18 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "move-monster-vertical",
+      "player": "opponent"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-079",
@@ -22564,7 +22648,23 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "reveal-appear-all",
+      "player": "owner",
+      "count": 7,
+      "filter": {
+       "kind": "交戦",
+       "trait": "最後戰役"
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-080",
@@ -23209,7 +23309,25 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "return-discard",
+      "player": "owner",
+      "filter": {
+       "kind": "交戦",
+       "excludeColor": "緑"
+      },
+      "count": 2,
+      "optional": true,
+      "destination": "hand"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-089",
@@ -25501,7 +25619,10 @@
   "text_jp": "これは相手の効果で前進しない。\nあなたが置いている戦略カード１枚につき、これの脅威度＋5000。",
   "text_zh": "此卡不會因對手的效果而前進。\n你放置的戰略卡每有1張，此卡的威脅度＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "no_advance_by_opp_effect",
+   "threat_per_strategy_5000"
+  ],
   "image": {
    "picture": "BP05/BP05-012.png",
    "drive_id": "1c_4lmmGSjvz0N_X4q6k1LmTT9KqsOpbd",
@@ -26124,7 +26245,9 @@
   "text_jp": "あなたの捨て札は相手の交戦カードの効果で山札に戻らない。(例えば山札に戻してシャッフルする場合、シャッフルのみを行う)",
   "text_zh": "你的棄牌區的牌不會因對手交戰卡的效果返回牌庫。（例如要放回牌庫並重洗時，只進行重洗。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "discard_no_return_by_opp_battle_effect"
+  ],
   "image": {
    "picture": "BP05/BP05-020.png",
    "drive_id": null,
@@ -26247,7 +26370,9 @@
   "text_jp": "あなたが特徴を持つ戦略カードを置いているなら、あなたの撃退力の合計を＋4000。",
   "text_zh": "若你已放置具有特徵的戰略卡，你的擊退力合計＋4000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "repel_bonus_if_trait_strategy_4000"
+  ],
   "image": {
    "picture": "BP05/BP05-022.png",
    "drive_id": null,
@@ -26306,7 +26431,9 @@
   "text_jp": "あなたの手札の、【《ゴジラ》】を持つ赤の交戦カードと【《ラドン》】を持つ赤の交戦カードすべては等級を－１して出現できる。(出現後は元の等級)",
   "text_zh": "你手牌中的所有具有《哥吉拉》特徵的紅色交戰卡，以及所有具有《拉頓》特徵的紅色交戰卡，可將等級－1使其出現。（出現後恢復原來的等級。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "hand_red_godzilla_rodan_battle_grade_minus1_aura"
+  ],
   "image": {
    "picture": "BP05/BP05-023.png",
    "drive_id": null,
@@ -26365,7 +26492,9 @@
   "text_jp": "あなたの【《ゴジラ》】を持つ交戦カードが出現するたび、あなたの山札を上から３枚見て、望む枚数山札の上に好きな順で置き、残りを捨て札にする。",
   "text_zh": "每當你具有《哥吉拉》特徵的交戰卡出現時，查看你的牌庫頂3張牌。從中選擇任意張牌，以任意順序放回牌庫頂，其餘置入棄牌區。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "scry3_on_own_godzilla_battle_appear"
+  ],
   "image": {
    "picture": "BP05/BP05-024.png",
    "drive_id": null,
@@ -26488,7 +26617,9 @@
   "text_jp": "あなたのエリアに【《モスラ》】を持つ交戦カードがいないなら、これは相手の怪獣カードと戦闘しない。(撃退フェイズにこれの撃退力は合計されない)",
   "text_zh": "若你的區域內沒有具有《摩斯拉》特徵的交戰卡，此卡不與對手的怪獸卡戰鬥。（擊退階段不計入此卡的擊退力。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_requires_mothra"
+  ],
   "image": {
    "picture": "BP05/BP05-026.png",
    "drive_id": null,
@@ -26820,7 +26951,9 @@
   "text_jp": "あなたの手札の【《リトルゴジラ》】を持つ交戦カードは等級を無視してこれの上に重ねて出現できる。",
   "text_zh": "你手牌中具有《小哥吉拉》特徵的交戰卡，可無視等級，疊放在此卡上方出現。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "hand_little_stack_ignore_grade_on_this"
+  ],
   "image": {
    "picture": "BP05/BP05-031.png",
    "drive_id": null,
@@ -27260,7 +27393,9 @@
   "text_jp": "あなたのエリアに他の【《デストロイア》】を持つ交戦カードがいるなら、これの撃退力＋3000。",
   "text_zh": "若你的區域內有其他具有《戴斯特洛伊亞》特徵的交戰卡，此卡的擊退力＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_if_other_destoroyah_battle_3000"
+  ],
   "image": {
    "picture": "BP05/BP05-037.png",
    "drive_id": null,
@@ -27319,7 +27454,10 @@
   "text_jp": "相手の効果でこれを手札から捨てた時、相手の怪獣カードがエリア４～８にいるなら、これを出現させてよい。\nあなたの捨て札に、【《ベビーゴジラ》】か【《リトルゴジラ》】か【《ゴジラジュニア》】を持つ交戦カードがあるなら、これの撃退力＋5000。",
   "text_zh": "因對手的效果將此卡從手牌捨棄時，若對手的怪獸卡在區域4～8，你可以使此卡出現。\n若你的棄牌區有具有《哥吉拉寶寶》、《小哥吉拉》或《哥吉拉二世》特徵的交戰卡，此卡的擊退力＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "discard_appear_opp_area48",
+   "cp_if_discard_baby_little_jr_5000"
+  ],
   "image": {
    "picture": "BP05/BP05-038.png",
    "drive_id": null,
@@ -27933,7 +28071,9 @@
   "text_jp": "あなたの怪獣カードの下にカードが７枚以上あるなら、これの撃退力＋10000。",
   "text_zh": "若你的怪獸卡下方有7張以上卡，此卡的擊退力＋10000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_if_monster_under7_10000"
+  ],
   "image": {
    "picture": "BP05/BP05-047.png",
    "drive_id": null,
@@ -27993,7 +28133,10 @@
   "text_jp": "これをあなたの、【《ゴジラ》】か【《-0.0》】を持つ交戦カードの上に重ねて出現させるなら、等級を－２して手札から出現できる。(出現後は等級８)\nこれの下に【《ゴジラ》】を持つ交戦カードがあるなら、撃退力＋5000。",
   "text_zh": "若要將此卡疊放在你具有《哥吉拉》或《-0.0》特徵的交戰卡上方使其出現，可將此卡的等級－2，從手牌使其出現。（出現後等級為8。）\n若此卡下方有具有《哥吉拉》特徵的交戰卡，此卡的擊退力＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "stack_on_godzilla_or_minus00_grade_minus2",
+   "cp_if_under_godzilla_battle_5000"
+  ],
   "image": {
    "picture": "BP05/BP05-048.png",
    "drive_id": null,
@@ -28208,7 +28351,18 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "mill-appear-if-grade-le-monster-area",
+      "player": "owner"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-052",
@@ -28548,7 +28702,18 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "shuffle-hands-into-decks",
+      "drawOpponentTo": 3
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-055",
@@ -29024,7 +29189,26 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "appear",
+      "player": "owner",
+      "from": "discard",
+      "filter": {
+       "kind": "交戦",
+       "trait": "王者基多拉"
+      },
+      "count": 1,
+      "optional": false,
+      "gradeMaxMonsterArea": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-062",
@@ -29526,7 +29710,19 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "advance-monster",
+      "player": "opponent",
+      "to": 8
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "Rage-GZ30-2",
@@ -30350,7 +30546,9 @@
   "text_jp": "相手のエリアにいる交戦カード１枚につき、等級を－１して手札から出現できる。",
   "text_zh": "對手的區域內每有1張交戰卡，你可以將此卡的等級降低1級，以該等級從手牌使此卡出現。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "play_grade_minus_per_opp_battle"
+  ],
   "image": {
    "picture": "FC01/FC01-004.png",
    "drive_id": "1oPsNMOqcT71pnv2MxeRDpjhXfH2bbRkM",
@@ -34090,7 +34288,9 @@
   "text_jp": "あなたの捨て札に【《ゴジラ・ザ・ライド》】を持つカードがあるなら、これの撃退力＋5000。",
   "text_zh": "若你的棄牌區有持有《哥吉拉·極限之乘》的卡，此卡的擊退力＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_if_discard_ride_trait_5000"
+  ],
   "image": {
    "picture": "PR/PR-015.png",
    "drive_id": null,
@@ -34356,7 +34556,33 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "requiredIfAble": true
+     },
+     {
+      "kind": "search-deck",
+      "player": "owner",
+      "filter": {
+       "kind": "交戦",
+       "traitsAny": [
+        "機械",
+        "武器",
+        "哥吉拉·極限之乘"
+       ]
+      },
+      "optional": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "PR-019",
@@ -34388,7 +34614,9 @@
   "text_jp": "あなたのエリアに【《フェス・ゴジラ》】と【《キングギドラ》】を両方持つ交戦カードがいるなら、等級を－３して手札から発動できる。\n相手は自分の手札を３枚になるよう捨てる。",
   "text_zh": "若你的區域中有同時持有《祭典哥吉拉》與《王者基多拉》的交戰卡，你可以將此卡的等級降低3級，以該等級從手牌發動此卡。\n對手捨棄手牌，直到只剩3張。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "strategy_grade_minus3_if_fes_kg_battle"
+  ],
   "image": {
    "picture": "PR/PR-019.png",
    "drive_id": null,
@@ -34424,7 +34652,19 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "discard-to",
+      "player": "opponent",
+      "count": 3
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "PR-020",
@@ -35055,7 +35295,11 @@
   "text_jp": "これを手札から出現させる際、あなたの手札の【《ゴジラ》】を持つカードを１枚捨てるなら、等級を－４して出現できる。(出現後は等級８)\nこれが相手の怪獣カードと同じ縦列にいるなら、撃退力＋3000。\nあなたが相手の怪獣カードを撃退した時、これをあなたの山札の下に置く。",
   "text_zh": "從手牌使此卡出現時，你可以捨棄手牌中1張持有《哥吉拉》的卡，將此卡的等級降低4級，並以該等級使它出現。（出現後等級為8。）\n若此卡與對手的怪獸卡位於同一縱列，擊退力＋3000。\n你擊退對手的怪獸卡時，將此卡置於你的牌庫底。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "play_discard_godzilla_card_grade_minus4",
+   "cp_same_col_opp_monster_3000",
+   "on_repel_put_self_deck_bottom"
+  ],
   "image": {
    "picture": "SC01/SC01-001.png",
    "drive_id": "1jXLlrYNbXhdgVp48euUV800qnpKJ8m_q",
