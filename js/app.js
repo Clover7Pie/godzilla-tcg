@@ -60,14 +60,26 @@
   }
 
   // ---------- navigation ----------
+  var battleMenu = $("battleMenu");
+  function closeBattleMenu(restoreFocus) {
+    if (!battleMenu.open) return;
+    battleMenu.open = false;
+    if (restoreFocus) battleMenu.querySelector("summary").focus({ preventScroll: true });
+  }
+  document.addEventListener("click", function (e) {
+    if (!battleMenu.contains(e.target)) closeBattleMenu();
+  });
   document.querySelectorAll("[data-nav]").forEach(function (b) {
     b.addEventListener("click", function () { showScreen(b.getAttribute("data-nav")); });
   });
   function showScreen(name) {
+    var enteringBattle = name === "game" && !$("screen-game").classList.contains("active");
     ["cards", "game", "help"].forEach(function (n) {
       $("screen-" + n).classList.toggle("active", n === name);
     });
+    if (name !== "game") closeBattleMenu();
     if (name === "cards") renderCardList();
+    if (enteringBattle) window.scrollTo(0, 0);
   }
 
   // ---------- data ----------
@@ -567,6 +579,10 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
+      if (battleMenu.open && !$("choiceModalBg").classList.contains("open") && !$("cardModalBg").classList.contains("open")) {
+        closeBattleMenu(true);
+        return;
+      }
       closeCardModal();
       dismissChoice();
     }
@@ -663,7 +679,7 @@
     var def = byId[m.top.num] || byNum[m.top.num];
     var threat = m.threat ?? m.top.threat ?? 0;
     summary.innerHTML = "<h2>" + (isMe ? "你" : "對手") + " · " + esc(p.name) + "（" + esc(p.deckId) + "）" +
-      (!isMe ? "<span class='muted'>手牌 " + p.handCount + " 張</span>" : "") + "</h2>" +
+      (!isMe ? "<span class='muted hand-count'>手牌 " + p.handCount + " 張</span>" : "") + "</h2>" +
       "<div class='monster-summary stat'><button type='button' class='monster-name' data-num='" + esc(m.top.num) + "'>" + esc(m.top.name_zh) + "</button>" +
       "<span>等級 <b>" + m.top.grade + "</b> · 區域 <b>" + m.area + "</b> · 威脅 <b>" + threat + "</b>" +
       (m.under.length ? " · 疊 " + m.under.length + " 張" : "") + "</span>" +
@@ -732,12 +748,12 @@
   function render() {
     if (!snap) return;
     var me = snap.players[myIdx], opp = snap.players[1 - myIdx];
-    $("gameTitle").textContent = (mode === "ai" ? "單機對戰 AI" : mode === "p2p-host" ? "P2P 對戰（房主 · 房間 " + roomCode + "）" : "P2P 對戰（加入 · 房間 " + roomCode + "）") +
-      " — 你：" + me.name + " vs " + opp.name;
+    $("gameTitle").textContent = mode === "ai" ? "單機對戰 AI" : mode === "p2p-host" ? "P2P 對戰（房主 · 房間 " + roomCode + "）" : "P2P 對戰（加入 · 房間 " + roomCode + "）";
     $("turnBadge").textContent = "第 " + snap.turn + " 回合 · " + (snap.current === myIdx ? "你的回合" : "對手回合");
     var phaseName = { start: "開始階段", main: "主要階段", "main-start": "主要階段開始", repel: "擊退階段", end: "結束階段" }[snap.phase] || snap.phase;
     $("phaseBadge").textContent = snap.over ? ("對戰結束：" + (snap.winner === myIdx ? "你獲勝！" : "你落敗") + "（" + snap.winReason + "）") : phaseName;
     renderSide($("oppSide"), $("oppPlaymat"), opp, false);
+    $("oppHand").innerHTML = "<span class='card-back'></span>".repeat(opp.handCount);
     renderSide($("mySide"), $("myPlaymat"), me, true);
     renderHand(me);
     renderLog();
@@ -748,8 +764,8 @@
     $("btnRage").disabled = !myTurn || !me.legal?.rageSources.length;
     $("btnEndMain").disabled = !myTurn;
     $("btnSurrender").disabled = busy;
-    $("btnSurrender").style.display = snap.over ? "none" : "";
-    $("btnRematch").style.display = snap.over ? "" : "none";
+    $("btnSurrender").hidden = snap.over;
+    $("btnRematch").hidden = !snap.over;
     if (!myTurn && !snap.over) {
       if (pending) { pending = null; }
       hint(busy || snap.current === myIdx ? "處理中…" : "對手回合中，請稍候。");
@@ -884,9 +900,14 @@
   });
   $("btnEndMain").addEventListener("click", function () { doAction({ kind: "endMain" }); });
   $("btnSurrender").addEventListener("click", function () {
-    if (confirm("確定投降嗎？")) doAction({ kind: "surrender" });
+    if (!confirm("確定投降嗎？")) return;
+    closeBattleMenu(true);
+    doAction({ kind: "surrender" });
   });
-  $("btnRematch").addEventListener("click", function () { doAction({ kind: "rematch" }); });
+  $("btnRematch").addEventListener("click", function () {
+    closeBattleMenu(true);
+    doAction({ kind: "rematch" });
+  });
   function returnToCards() {
     game = null; mode = null; snap = null;
     pending = null; resolvingGame = null; remoteBusy = false;
@@ -894,7 +915,10 @@
     closeCardModal();
     showScreen("cards");
   }
-  $("btnQuitGame").addEventListener("click", returnToCards);
+  $("btnQuitGame").addEventListener("click", function () {
+    if (roomState === "hosting" || roomState === "joined") leaveRoom();
+    else returnToCards();
+  });
 
   // ---------- battle start (uses right-side current deck) ----------
   function deckProblemsMessage() {
@@ -959,7 +983,7 @@
     $("btnJoin").disabled = connecting;
     $("btnJoin").textContent = state === "joining" ? "連線中…" : "連線加入";
     $("btnVsAI").disabled = state !== "idle";
-    $("btnQuitGame").hidden = inRoom;
+    $("btnCopyCodeInGame").hidden = state !== "hosting";
     if (legacyJoinButton) {
       $("hostBox").style.display = state === "hosting" ? "" : "none";
       if (inRoom) $("joinBox").style.display = "none";
@@ -1137,10 +1161,13 @@
     var ok = await copyText(roomCode);
     if (peer === activePeer) toast(ok ? "[已複製]" : "複製失敗，請手動選取房間碼");
   }
+  function leaveRoom() {
+    if (snap && !snap.over && !confirm("確定離開對戰？房間將會關閉。")) return;
+    closeRoom();
+  }
   $("btnHost").addEventListener("click", function () {
     if (roomState === "hosting" || roomState === "joined") {
-      if (snap && !snap.over && !confirm("確定離開對戰？房間將會關閉。")) return;
-      closeRoom();
+      leaveRoom();
       return;
     }
     if (roomState !== "idle") return;
@@ -1162,6 +1189,7 @@
     });
   });
   $("btnCopyCode").addEventListener("click", copyRoomCode);
+  $("btnCopyCodeInGame").addEventListener("click", copyRoomCode);
   function joinRoom(event) {
     event.preventDefault();
     if (roomState !== "idle") return;
