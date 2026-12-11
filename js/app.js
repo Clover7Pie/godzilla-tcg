@@ -506,7 +506,7 @@
   // fit the viewport (16px margin), with no scrollbar. Long text shrinks
   // the image (font size unchanged); the width may go below 240px only
   // when that is required for the full text to fit. Strategy (landscape)
-  // images are additionally capped at 55% of the viewport width. Sizing
+  // images are additionally capped at 40% of the viewport width. Sizing
   // is measured from the rendered popup, whose image height is reserved
   // by the CSS aspect-ratio, so it is correct before the image loads.
   // Measurement must run with the CSS max-height disabled: otherwise
@@ -522,7 +522,7 @@
     var ratio = landscape ? 63 / 88 : 88 / 63; // image height per width
     var chrome = 14; // popup padding (6+6) + border (1+1)
     var hi = Math.max(40, Math.min(availW - chrome, (availH - chrome) / ratio));
-    if (landscape) hi = Math.min(hi, Math.floor(window.innerWidth * 0.55));
+    if (landscape) hi = Math.min(hi, Math.floor(window.innerWidth * 0.40));
     hp.style.maxHeight = "none";
     function totalAt(imgW) {
       hp.style.width = (imgW + chrome) + "px";
