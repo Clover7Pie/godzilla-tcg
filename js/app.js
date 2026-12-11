@@ -505,9 +505,15 @@
   // Auto-fit: image as large as possible while image + full effect text
   // fit the viewport (16px margin), with no scrollbar. Long text shrinks
   // the image (font size unchanged); the width may go below 240px only
-  // when that is required for the full text to fit. Sizing is measured
-  // from the rendered popup, whose image height is reserved by the CSS
-  // aspect-ratio, so it is correct before the image loads.
+  // when that is required for the full text to fit. Strategy (landscape)
+  // images are additionally capped at 55% of the viewport width. Sizing
+  // is measured from the rendered popup, whose image height is reserved
+  // by the CSS aspect-ratio, so it is correct before the image loads.
+  // Measurement must run with the CSS max-height disabled: otherwise
+  // offsetHeight is clamped to the viewport height, the fit check always
+  // passes at maximum width, and the effect text is clipped below the
+  // image (v0.9.3 bug). The max-height is restored afterwards as a
+  // safety net; the fitted width already keeps the total within bounds.
   function fitHover() {
     var hp = $("hoverPreview");
     if (!hp || hp.style.display === "none") return;
@@ -516,6 +522,8 @@
     var ratio = landscape ? 63 / 88 : 88 / 63; // image height per width
     var chrome = 14; // popup padding (6+6) + border (1+1)
     var hi = Math.max(40, Math.min(availW - chrome, (availH - chrome) / ratio));
+    if (landscape) hi = Math.min(hi, Math.floor(window.innerWidth * 0.55));
+    hp.style.maxHeight = "none";
     function totalAt(imgW) {
       hp.style.width = (imgW + chrome) + "px";
       return hp.offsetHeight;
@@ -545,6 +553,7 @@
       }
     }
     hp.style.width = (Math.floor(w) + chrome) + "px";
+    hp.style.maxHeight = "";
   }
   function hideHover() {
     var hp = $("hoverPreview");
