@@ -199,10 +199,10 @@
   .opt-list button[aria-pressed="true"] { background:var(--gold); border-color:var(--gold); color:#201400; }
   .kv { font-size:14px; line-height:1.9; }
   .kv b { color:var(--gold); }
-  #hoverPreview { position:fixed; z-index:90; display:none; flex-direction:column; width:min(374px,calc(100vw - 16px)); max-height:calc(100vh - 16px); overflow:hidden; pointer-events:none; background:var(--panel); border:1px solid var(--gold); border-radius:10px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.6); }
-  #hoverPreview img { width:360px; max-width:100%; height:auto; aspect-ratio:63 / 88; object-fit:contain; flex:0 0 auto; align-self:center; border-radius:6px; display:block; }
+  #hoverPreview { position:fixed; z-index:90; display:none; flex-direction:column; max-width:calc(100vw - 16px); max-height:calc(100vh - 16px); overflow:hidden; pointer-events:none; background:var(--panel); border:1px solid var(--gold); border-radius:10px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.6); }
+  #hoverPreview img { width:100%; height:auto; aspect-ratio:63 / 88; object-fit:contain; flex:0 0 auto; align-self:center; border-radius:6px; display:block; }
   #hoverPreview.hover-landscape img { aspect-ratio:88 / 63; }
-  #hoverPreview .hover-effect { min-height:0; overflow-y:auto; margin-top:6px; padding:8px 10px 2px; border-top:1px solid var(--line); white-space:pre-line; overflow-wrap:anywhere; font-size:14px; line-height:1.55; }
+  #hoverPreview .hover-effect { margin-top:6px; padding:8px 10px 2px; border-top:1px solid var(--line); white-space:pre-line; overflow-wrap:anywhere; font-size:14px; line-height:1.55; }
   #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#0d0a09; border:1px solid var(--gold); color:#ffe9b0; padding:10px 18px; border-radius:8px; z-index:200; display:none; font-size:14px; box-shadow:0 4px 20px rgba(0,0,0,.5); }
   footer { text-align:center; color:var(--mut); font-size:12px; padding:18px; }
   @media (max-width:1000px){ .builder{grid-template-columns:1fr;} .deckpanel{position:static; max-height:none;} .modal .carddetail{grid-template-columns:1fr;} }
@@ -221,7 +221,7 @@
 </head>
 <body>
 <header>
-  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.2</span></h1>
+  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.3</span></h1>
   <nav>
     <button id="btnVsAI" class="primary">AI 對戰</button>
     <button id="btnHost" class="gold">開房間</button>
@@ -365,10 +365,10 @@
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/effect-definitions.js?v=0.9.2"></script>
-<script src="js/card-rules.js?v=0.9.2"></script>
-<script src="js/engine.js?v=0.9.2"></script>
-<script src="js/ai.js?v=0.9.2"></script>
-<script src="js/app.js?v=0.9.2"></script>
+<script src="js/effect-definitions.js?v=0.9.3"></script>
+<script src="js/card-rules.js?v=0.9.3"></script>
+<script src="js/engine.js?v=0.9.3"></script>
+<script src="js/ai.js?v=0.9.3"></script>
+<script src="js/app.js?v=0.9.3"></script>
 </body>
 </html>

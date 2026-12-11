@@ -499,7 +499,52 @@
     hoverAnchor = anchor;
     hoverFollow = !!follow;
     hoverPoint = point || null;
+    fitHover();
     positionHover(point);
+  }
+  // Auto-fit: image as large as possible while image + full effect text
+  // fit the viewport (16px margin), with no scrollbar. Long text shrinks
+  // the image (font size unchanged); the width may go below 240px only
+  // when that is required for the full text to fit. Sizing is measured
+  // from the rendered popup, whose image height is reserved by the CSS
+  // aspect-ratio, so it is correct before the image loads.
+  function fitHover() {
+    var hp = $("hoverPreview");
+    if (!hp || hp.style.display === "none") return;
+    var availW = window.innerWidth - 16, availH = window.innerHeight - 16;
+    var landscape = hp.classList.contains("hover-landscape");
+    var ratio = landscape ? 63 / 88 : 88 / 63; // image height per width
+    var chrome = 14; // popup padding (6+6) + border (1+1)
+    var hi = Math.max(40, Math.min(availW - chrome, (availH - chrome) / ratio));
+    function totalAt(imgW) {
+      hp.style.width = (imgW + chrome) + "px";
+      return hp.offsetHeight;
+    }
+    var w;
+    if (totalAt(hi) <= availH) {
+      w = hi;
+    } else {
+      // Scan down for the largest fitting width. Total height is not
+      // monotonic in width (a narrower image wraps the text into more
+      // lines), so a binary search could miss the fitting region or
+      // shrink past the optimum. Widths below 240px are reached only
+      // when no larger width fits. If nothing fits (viewport too short
+      // for the text at any width), use the width with the smallest
+      // total height as a best effort.
+      var best = null, minTotal = Infinity, minW = hi;
+      for (var cand = hi - 8; cand >= 60; cand -= 8) {
+        var t = totalAt(cand);
+        if (t < minTotal) { minTotal = t; minW = cand; }
+        if (t <= availH) { best = cand; break; }
+      }
+      if (best === null) {
+        w = minW;
+      } else {
+        w = best;
+        while (w + 1 <= hi && totalAt(w + 1) <= availH) w++;
+      }
+    }
+    hp.style.width = (Math.floor(w) + chrome) + "px";
   }
   function hideHover() {
     var hp = $("hoverPreview");
@@ -557,25 +602,12 @@
     hp.style.left = Math.max(edge, Math.min(Math.max(edge, vw - w - edge), best.left)) + "px";
     hp.style.top = Math.max(edge, Math.min(Math.max(edge, vh - h - edge), best.top)) + "px";
   }
-  window.addEventListener("resize", function () { positionHover(hoverPoint); });
+  window.addEventListener("resize", function () { fitHover(); positionHover(hoverPoint); });
   window.addEventListener("blur", hideHover);
-  document.addEventListener("scroll", function (e) {
-    if (e.target && e.target.classList && e.target.classList.contains("hover-effect")) return;
+  document.addEventListener("scroll", function () {
     validateHoverAnchor();
     positionHover(hoverPoint);
   }, true);
-  // The popup itself is pointer-events:none; let the wheel scroll a long
-  // effect text while the pointer is over the hovered card.
-  document.addEventListener("wheel", function (e) {
-    if (!hoverAnchor) return;
-    var text = $("hoverPreview").querySelector(".hover-effect");
-    if (!text || text.scrollHeight <= text.clientHeight) return;
-    var target = e.target && e.target.closest &&
-      e.target.closest(".mat-card[data-num], #myHand .cardmini[data-uid], .cardtile .thumb, .deckrow[data-id] img");
-    if (!target) return;
-    text.scrollTop += e.deltaY;
-    e.preventDefault();
-  }, { passive: false });
 
   // Battle hover uses delegation on the stable screen element because the
   // playmats and hand are re-rendered after every action.
