@@ -154,7 +154,7 @@
     var p0 = this.newPlayer(0, dA), p1 = this.newPlayer(1, dB);
     this.state = {
       players: [p0, p1], turn: 1, current: (firstIdx == null ? (Math.random() < 0.5 ? 0 : 1) : firstIdx),
-      phase: "main", winner: null, winReason: null, over: false, surrendered: null,
+      phase: "main", winner: null, winReason: null, over: false, surrendered: null, destroyedThisTurn: [0, 0],
     };
     var self = this;
     [p0, p1].forEach(function (p) {
@@ -174,6 +174,7 @@
   Game.prototype.me = function (idx) { return this.state.players[idx]; };
 
   Game.prototype.drawCards = function (p, n) {
+    if (this.state?.phase === "end" && hasFx(this.monsterDef(this.opp(p)), "block_opp_end_draw")) return 0;
     var drawn = 0;
     for (; drawn < n; drawn++) {
       if (!p.deck.length) {
@@ -188,6 +189,7 @@
 
   Game.prototype.beginTurn = function () {
     var s = this.state, p = s.players[s.current];
+    s.destroyedThisTurn = [0, 0];
     s.phase = "start";
     this.logMsg("— 第 " + s.turn + " 回合：", p.idx, "的回合 —");
     if (this.opts.onAutoPhase) {
@@ -284,6 +286,13 @@
       t += 3000 * n;
     }
     if (hasFx(def, "threat_per_opp_grade")) t += 3000 * this.monsterGrade(o);
+    if (hasFx(def, "threat_discard_monsters5_10000") && p.discard.filter(c => c.def.kind === "怪獣").length >= 5) t += 10000;
+    if (hasFx(def, "threat_discard_monsters10_10000") && p.discard.filter(c => c.def.kind === "怪獣").length >= 10) t += 10000;
+    if (hasFx(def, "threat_area_ge_opp_10000") && m.area >= o.monster.area) t += 10000;
+    if (hasFx(def, "threat_per_discard_green_battle_1000")) t += 1000 * p.discard.filter(c => c.def.kind === "交戦" && c.def.colors.includes("緑")).length;
+    if (hasFx(def, "threat_awaken6_5000") && m.area >= 6) t += 5000;
+    if (hasFx(def, "threat_odd_area_5000") && m.area % 2 === 1) t += 5000;
+    if (hasFx(def, "threat_area68_minus30000") && m.area >= 6) t -= 30000;
     // SD04-006: opponent's turn, +5000 per Destoroyah battle in your areas
     if (this.state.current !== p.idx) {
       p.strategies.forEach(function (slot) {
@@ -337,6 +346,24 @@
       }
     }
     if (hasFx(def, "block_advance_same_col") && sameColumn(area, o.monster.area)) cp += 3000;
+    if (hasFx(def, "cp_awaken8_5000") && m.area >= 8) cp += 5000;
+    if (hasFx(def, "cp_no_opp_strategy_3000") && !o.strategies.some(Boolean)) cp += 3000;
+    if (hasFx(def, "cp_no_opp_strategy_5000") && !o.strategies.some(Boolean)) cp += 5000;
+    if (stack.length > 1 && hasFx(def, "cp_awaken4_under_3000") && m.area >= 4) cp += 3000;
+    if (stack.length > 1 && hasFx(def, "cp_awaken6_under_extra3000") && m.area >= 6) cp += 3000;
+    for (var adj of [area - 1, area + 1]) {
+      var otherDef = p.areas[adj] ? top(p.areas[adj]).def : null;
+      if (otherDef && hasFx(otherDef, "cp_adjacent_le5_aura_3000") && (def.grade || 0) <= 5) cp += 3000;
+    }
+    if (area === 8 && hasTrait(def, "機械哥吉拉")) {
+      for (var a3 = 1; a3 <= 8; a3++) {
+        if (a3 !== area && p.areas[a3] && hasFx(top(p.areas[a3]).def, "cp_area8_mechagodzilla_aura_3000")) cp += 3000;
+      }
+    }
+    var mdef2 = this.monsterDef(p);
+    if (hasFx(mdef2, "cp_adjacent_trait_aura_5000") && m.area % 2 === 1 &&
+        Math.abs(area - m.area) === 1 &&
+        ["哥吉拉寶寶", "小哥吉拉", "哥吉拉二世"].some(t => hasTrait(def, t))) cp += 5000;
     return Math.max(0, cp);
   };
 
@@ -364,6 +391,7 @@
     if (hasFx(def, "repel_bonus_fest_neighbors") && AREAS.filter(a => adjacent(a, p.monster.area))
       .every(a => p.areas[a] && hasTrait(top(p.areas[a]).def, "祭典哥吉拉"))) total += 10000;
     if (hasFx(def, "repel_bonus_crystals_awaken6") && p.monster.area >= 6 && crystalCount(p) >= 3) total += 10000;
+    if (hasFx(def, "repel_even_area_5000") && p.monster.area % 2 === 0) total += 5000;
     // SD04-004 overwhelm: +10000 if a Godzilla VS Destoroyah strategy is placed
     // and this monster is in same-or-further area than opponent monster
     if (hasFx(this.monsterDef(p), "repel_bonus_vs_strategy") &&
@@ -401,6 +429,9 @@
     if (hasFx(def, "play_grade_minus1_if_advancing") && p.advanced &&
         this.state.current === p.idx && p.monster.area >= this.opp(p).monster.area) g -= 1;
     if (hasFx(def, "play_grade_minus4_if_area8") && p.monster.area === 8) g -= 4;
+    if (hasFx(def, "play_grade_minus2_if_discard_evolution_biollante") &&
+        p.discard.some(c => (c.def.keywords || []).some(k => k.startsWith("進化")) && hasTrait(c.def, "碧奧蘭蒂"))) g -= 2;
+    if (hasFx(def, "play_grade_minus2_if_opp_strategies2") && this.opp(p).strategies.filter(Boolean).length >= 2) g -= 2;
     return Math.max(0, g);
   };
 
@@ -446,6 +477,7 @@
   Game.prototype.canAdvanceFromDeck = function (p) {
     return p.deck.length > 0 && hasFx(this.monsterDef(p), "invasion_cost_deck_top");
   };
+  Game.prototype.evolutionSpec = function (def) { return evolution(def); };
   Game.prototype.evolveOptions = function (p, maxGrade = Infinity) {
     return AREAS.filter(function (area) {
       var card = p.areas[area] && top(p.areas[area]);
@@ -618,18 +650,26 @@
       discarded.push(card);
     }
     for (let card of discarded) this.discardHandCard(p, card, source);
+    return discarded;
   };
 
   Game.prototype.discardHandCard = function (p, card, source = p) {
     if (!this.takeCard(p.hand, p.discard, card)) return false;
     this.logMsg(p.idx, "捨棄「" + card.def.name_zh + "」。");
+    if (card.def.kind === "交戦" && hasFx(this.monsterDef(p), "discard_battle_rage_swing")) {
+      this.queueAbility(p, "「" + this.monsterDef(p).name_zh + "」捨棄交戰卡", () => {
+        var o = this.opp(p);
+        if (o.monster.rage > 0) this.lowerRage(o, 1);
+        else this.gainRage(p, 1);
+      });
+    }
     if (source !== p && hasFx(card.def, "appear_when_opp_discards") && source.monster.area >= 4) {
       this.queueAbility(p, "「" + card.def.name_zh + "」從棄牌區出現", async () => {
         if (!p.discard.includes(card)) return;
         var area = await this.chooseArea(p, this.battleAreas(p, card), "選擇火焰拉頓出現的區域（可跳過）", true, true);
         if (area !== null) {
           p.discard.splice(p.discard.indexOf(card), 1);
-          this.placeBattle(p, card, area);
+          this.placeBattle(p, card, area, "discard");
         }
       });
     }
@@ -664,8 +704,27 @@
       this.logMsg(owner.idx, "區域 " + area + " 的「" + topCard.def.name_zh + "」改為置於牌庫底。");
       return false;
     }
-    owner.discard.push(...movable);
+    if (cause === "effect" && source !== owner && hasFx(topCard.def, "under_to_hand_on_opp_destroy")) {
+      var under = movable.filter(c => c !== topCard);
+      owner.hand.push(...under);
+      owner.discard.push(topCard);
+      if (under.length) this.logMsg(owner.idx, "將「" + topCard.def.name_zh + "」下方的 " + under.length + " 張卡加入手牌。");
+    } else {
+      owner.discard.push(...movable);
+    }
+    if (this.state.destroyedThisTurn) this.state.destroyedThisTurn[owner.idx]++;
     this.logMsg(owner.idx, "區域 " + area + " 的「" + topCard.def.name_zh + "」被破壞。");
+    var watcher = this.opp(owner);
+    if (cause !== "replace" && hasFx(this.monsterDef(watcher), "destroy_le_destroyed_grade_if_discard_strat1_3") &&
+        sameColumn(area, watcher.monster.area) &&
+        watcher.discard.filter(c => c.def.kind === "戦略" && c.def.grade === 1).length >= 3) {
+      var destroyedGrade = topCard.def.grade;
+      this.queueAbility(watcher, "「" + this.monsterDef(watcher).name_zh + "」連鎖破壞", () => {
+        for (var a = 1; a <= 8; a++) {
+          if (owner.areas[a] && this.battleGrade(owner, a) <= destroyedGrade) this.destroyBattle(owner, a, watcher);
+        }
+      });
+    }
     if (cause !== "replace" && hasFx(topCard.def, "counterattack_return_kg")) {
       this.queueAbility(owner, "區域 " + area + "「" + topCard.def.name_zh + "」【逆襲】", async () => {
         var kg = await this.chooseCard(owner, owner.discard.filter(function (c) {
@@ -763,7 +822,7 @@
         }
       }
       this.queueCardEffects("monster-advanced", p, top(p.monster.stack), {
-        from: area, to: reached, source: source, invasionCost: invasionCost, crushed: crushed,
+        from: area, to: reached, source: source, invasionCost: invasionCost, invasionStart: i === 0, crushed: crushed,
       });
     }
     return moved;
@@ -1042,7 +1101,8 @@
       origin.splice(origin.indexOf(card), 1);
       available.splice(available.indexOf(area), 1);
     }
-    for (var entry of entries) this.placeBattle(p, entry.card, entry.area);
+    var originName = origin === p.deck ? "deck" : origin === p.discard ? "discard" : origin === p.hand ? "hand" : "effect";
+    for (var entry of entries) this.placeBattle(p, entry.card, entry.area, originName);
     return entries.length;
   };
 
@@ -1060,19 +1120,19 @@
     }
     return zones.map(area => {
       var token = { uid: uid(), num: id, def: def };
-      this.placeBattle(p, token, area);
+      this.placeBattle(p, token, area, "token");
       return token;
     });
   };
 
-  Game.prototype.placeBattle = function (p, card, area) {
+  Game.prototype.placeBattle = function (p, card, area, origin = "effect") {
     this.destroyBattle(p, area, p, "replace");
     p.areas[area] = [card];
     this.logMsg(p.idx, "在區域 " + area + " 使「" + card.def.name_zh + "」出現。");
-    this.queueBattleAppear(p, card, false);
+    this.queueBattleAppear(p, card, false, origin);
   };
 
-  Game.prototype.queueBattleAppear = function (p, card, evolved) {
+  Game.prototype.queueBattleAppear = function (p, card, evolved, origin = evolved ? "evolution" : "effect") {
     if (hasFx(card.def, "appear_biollante_shuffle_opp_discard")) {
       this.queueAbility(p, "「" + card.def.name_zh + "」重洗對手棄牌", () => {
         if (p.discard.filter(c => hasTrait(c.def, "碧奧蘭蒂")).length < 2) return;
@@ -1087,7 +1147,7 @@
     })) {
       this.queueAbility(p, "「" + card.def.name_zh + "」【出現時】", () => this.onBattleAppear(p, card, evolved));
     }
-    this.queueCardEffects("battle-appeared", p, card, { area: this.battleAreaOf(p, card), evolved: evolved });
+    this.queueCardEffects("battle-appeared", p, card, { area: this.battleAreaOf(p, card), evolved: evolved, origin: origin });
   };
 
   Game.prototype.onBattleAppear = async function (p, card, evolved) {
@@ -1150,11 +1210,11 @@
     }
   };
 
-  Game.prototype.queueMonsterAppear = function (p, card) {
+  Game.prototype.queueMonsterAppear = function (p, card, origin = "effect") {
     if (card.def.effects?.some(function (tag) { return tag.startsWith("appear_"); })) {
       this.queueAbility(p, "「" + card.def.name_zh + "」【出現時】", () => this.onMonsterAppear(p, card));
     }
-    this.queueCardEffects("monster-appeared", p, card, { area: p.monster.area });
+    this.queueCardEffects("monster-appeared", p, card, { area: p.monster.area, origin: origin });
     if (this.state.current !== p.idx) return;
     for (let area of AREAS) {
       let battle = p.areas[area] && top(p.areas[area]);
@@ -1462,7 +1522,7 @@
       throw new Error("等級 " + this.effectiveBattleGrade(card, p) + " 超過對手怪獸所在區域 " + this.opp(p).monster.area);
     }
     this.removeFromHand(p, uid);
-    this.placeBattle(p, card, area);
+    this.placeBattle(p, card, area, "hand");
     await this.resolveAbilities();
     return true;
   };
@@ -1511,7 +1571,7 @@
     if (mode === "burst") card.burstDiscard = true;
     this.logMsg(p.idx, "使「" + card.def.name_zh + "」" + (mode === "burst" ? "以【強襲】" : "") + "成為新的進攻怪獸。");
     this.gainRage(p, 1);
-    this.queueMonsterAppear(p, card);
+    this.queueMonsterAppear(p, card, "hand");
     await this.resolveAbilities();
     return true;
   };
@@ -1522,6 +1582,11 @@
     if (!this.canAdvance(p)) throw new Error("目前的怪獸不能進攻");
     var fromDeck = uid === null;
     if (fromDeck && !this.canAdvanceFromDeck(p)) throw new Error("目前不能從牌庫頂支付進攻費用");
+    if (!fromDeck) {
+      var costCard = p.hand.find(c => c.uid === uid);
+      if (costCard && costCard.def.advance_icon === 1 && hasFx(this.monsterDef(this.opp(p)), "block_opp_invasion_icon1"))
+        throw new Error("對手怪獸的效果：不能捨棄進攻圖示 1 的卡進攻");
+    }
     var card = fromDeck ? p.deck.shift() : this.removeFromHand(p, uid);
     if (!card) throw new Error("手牌中沒有這張卡");
     p.advanced = true;
@@ -1569,7 +1634,7 @@
     victim.monsterDeck.splice(victim.monsterDeck.indexOf(next), 1);
     victim.monster.stack.push(next);
     this.logMsg(victim.idx, "叫出新的進攻怪獸「" + next.def.name_zh + "」。");
-    this.queueMonsterAppear(victim, next);
+    this.queueMonsterAppear(victim, next, "monster-deck");
   };
 
   Game.prototype.queueRepelStart = function (p, o) {
@@ -1698,6 +1763,8 @@
         if (hasFx(def, "on_repel_base_rage2")) this.queueAbility(p, "「" + def.name_zh + "」擊退後增加怒氣", () => this.gainRage(p, 2));
         if (hasFx(def, "on_repel_base_destroy_le7")) this.queueAbility(p, "「" + def.name_zh + "」擊退後破壞", () =>
           this.destroyChoice(p, o, 7, 1, "選擇 1 張對手等級 7 以下交戰卡破壞"));
+        if (hasFx(def, "repel_retreat_to1_if_base")) this.queueAbility(p, "「" + def.name_zh + "」擊退後退回", () =>
+          this.moveMonsterBack(o, 1, p));
       }
       await this.resolveAbilities();
     } else {
@@ -1783,7 +1850,7 @@
 
   // legal action summary for UI/AI
   Game.prototype.legalActions = function (p) {
-    var acts = { battles: [], strategies: [], monsters: [], rageSources: [], canAdvance: false, advanceFromDeck: false };
+    var acts = { battles: [], strategies: [], monsters: [], rageSources: [], canAdvance: false, advanceFromDeck: false, invasionCosts: [] };
     var self = this;
     p.hand.forEach(function (c) {
       if (c.def.kind === "交戦" && self.canPlayBattle(p, c)) acts.battles.push(c.uid);
@@ -1791,8 +1858,10 @@
       if (c.def.kind === "怪獣" && !p.monsterPlayed && self.canPlayMonster(p, c)) acts.monsters.push(c.uid);
       if (c.def.kind === "怪獣") acts.rageSources.push(c.uid);
     });
+    var icon1Blocked = hasFx(this.monsterDef(this.opp(p)), "block_opp_invasion_icon1");
+    acts.invasionCosts = p.hand.filter(c => !(icon1Blocked && c.def.advance_icon === 1)).map(c => c.uid);
     if (!p.advanced && this.canAdvance(p)) {
-      acts.canAdvance = p.hand.length > 0;
+      acts.canAdvance = acts.invasionCosts.length > 0;
       acts.advanceFromDeck = this.canAdvanceFromDeck(p);
     }
     return acts;

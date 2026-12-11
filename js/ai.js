@@ -131,12 +131,13 @@
       }
       if (!acted && legal.canAdvance) {
         var areaNow = p.monster.area;
-        var fodder = sortLowFirst(p.hand.filter(function (c) { return c.def.kind !== "怪獣"; }));
+        var allowedCosts = legal.invasionCosts ? new Set(legal.invasionCosts) : null;
+        var fodder = sortLowFirst(p.hand.filter(function (c) { return c.def.kind !== "怪獣" && (!allowedCosts || allowedCosts.has(c.uid)); }));
         if (areaNow >= 3 && fodder.length) {
           await game.doAdvance(p, fodder[0].uid);
           acted = true;
         } else if (areaNow >= 6 && p.hand.length) {
-          var any = sortLowFirst(p.hand)[0];
+          var any = sortLowFirst(p.hand.filter(function (c) { return !allowedCosts || allowedCosts.has(c.uid); }))[0];
           await game.doAdvance(p, any.uid);
           acted = true;
         }

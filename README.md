@@ -48,7 +48,7 @@ GitHub Pages：https://clover7pie.github.io/godzilla-tcg/ （啟用後）
 
 ## 未完成／已知限制
 
-- 306 組有專屬效果文的卡尚未完整接入對戰。這些卡仍可查閱及加入牌組，開局時會列出牌組內尚未支援的卡號及卡名。
+- 218 組有專屬效果文的卡尚未完整接入對戰（Batch 1 已實作【出現時】88 組，見 `data/effect_definitions.json`）。這些卡仍可查閱及加入牌組，開局時會列出牌組內尚未支援的卡號及卡名。
 - 抽牌時若牌庫已空，將棄牌區重洗為新牌庫。兩者皆空時結束該次抽牌。
 - P2P 已實作（房主執行引擎、狀態同步、遠端選擇），但本機無 WebRTC 環境，未做雙瀏覽器實測；請以兩台裝置實測
 - AI 為啟發式（出牌、進化、進攻、怒氣），強度普通
@@ -61,7 +61,7 @@ node test/simulate.js 30       # AI 對 AI 無頭測試（30 局）
 node --test "test/*.test.js"   # 固定盤面與共用效果回歸測試
 ```
 
-網頁讀取 `data/cards.json` 和 `data/decks.json`。`data/phase1_cards.json` 提供起始牌組測試資料，`data/card_translations.json` 是兩份卡表共用的譯文來源，`data/expansion_effects.json` 記錄對戰引擎已支援的額外卡效。取得同版本的日文官網匯出 JSON 後，依序執行 `python scripts/build_phase1_data.py <匯出檔>` 與 `python scripts/build_phase2_data.py <匯出檔>` 即可重建。
+網頁讀取 `data/cards.json` 和 `data/decks.json`。`data/phase1_cards.json` 提供起始牌組測試資料，`data/card_translations.json` 是兩份卡表共用的譯文來源，`data/expansion_effects.json` 記錄對戰引擎已支援的額外卡效，`data/effect_definitions.json` 記錄結構化效果定義（重建時由 `build_phase2_data.py` 合併進 `cards.json` 的 `effectDefinitions`）。取得同版本的日文官網匯出 JSON 後，依序執行 `python scripts/build_phase1_data.py <匯出檔>` 與 `python scripts/build_phase2_data.py <匯出檔>` 即可重建。
 
 ### 共用效果註冊
 

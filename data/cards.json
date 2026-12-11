@@ -1029,7 +1029,29 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "reveal-discard-rage-advance",
+      "player": "owner",
+      "count": 5,
+      "ragePerFilter": {
+       "kind": "怪獣"
+      },
+      "advanceIcon": 2,
+      "advanceTo": 6
+     }
+    ],
+    "when": [
+     {
+      "ownTurn": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-016",
@@ -1286,7 +1308,36 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "appear",
+      "from": "deck",
+      "filter": {
+       "kind": "交戦",
+       "trait": "卡瑪庫拉斯"
+      },
+      "count": 2,
+      "optional": true
+     }
+    ],
+    "when": [
+     {
+      "player": "owner",
+      "metric": "monsterArea",
+      "range": {
+       "min": 6
+      }
+     },
+     {
+      "sourceOrigin": "hand"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-020#2",
@@ -1409,7 +1460,25 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "scry",
+      "player": "owner",
+      "count": 2,
+      "mode": "reorder-discard"
+     }
+    ],
+    "when": [
+     {
+      "sourceSameColumnOpponentMonster": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-022",
@@ -1596,7 +1665,19 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-025",
@@ -2059,7 +2140,27 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "appear",
+      "from": "discard",
+      "filter": {
+       "kind": "交戦",
+       "grade": {
+        "max": 4
+       },
+       "keywordPrefix": "進化"
+      },
+      "count": 1,
+      "adjacentToSource": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-035",
@@ -2121,7 +2222,25 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "evolve",
+      "filter": {
+       "grade": {
+        "max": 4
+       },
+       "keywordPrefix": "進化"
+      },
+      "adjacentToSource": true,
+      "all": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-041",
@@ -2217,7 +2336,9 @@
   "text_jp": "【出現時】あなたの捨て札の怪獣カードが５枚以上なら、あなたの手札を１枚捨てることで、相手の【怒り】を１減らす。\nあなたの捨て札の怪獣カードが５枚以上なら、これの脅威度＋10000。",
   "text_zh": "【出現時】若你的棄牌區有5張以上的怪獸卡，你可以捨棄1張手牌，使對手的【怒氣】減少1。\n若你的棄牌區有5張以上的怪獸卡，此卡的威脅度＋10000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_discard_monsters5_10000"
+  ],
   "image": {
    "picture": "BP01/BP01-042_2.png",
    "drive_id": null,
@@ -2245,7 +2366,39 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "optional": true
+     },
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "kind": "怪獣"
+       }
+      },
+      "range": {
+       "min": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-043",
@@ -2432,7 +2585,37 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "sourceSameColumnOpponentMonster": true
+     },
+     {
+      "count": {
+       "player": "owner",
+       "zone": "areas",
+       "filter": {
+        "kind": "交戦"
+       },
+       "excludeSource": true
+      },
+      "range": {
+       "min": 2
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-046",
@@ -2736,7 +2919,24 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "draw",
+      "player": "owner",
+      "count": 1
+     },
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-057#2",
@@ -2769,7 +2969,9 @@
   "text_jp": "【出現時】あなたのエリアにいる交戦カードを２枚選び、それらのいるエリアを入れ替えてよい。\nこれの隣接エリアにいるあなたの等級５以下の交戦カードすべての撃退力＋3000。",
   "text_zh": "【出現時】你可以選擇位於你區域內的2張交戰卡，互換它們所在的區域。\n位於此卡相鄰區域的你的所有等級5以下交戰卡，擊退力各＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_adjacent_le5_aura_3000"
+  ],
   "image": {
    "picture": "BP01/BP01-057_2.png",
    "drive_id": null,
@@ -2797,7 +2999,19 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "swap-battles",
+      "player": "owner",
+      "optional": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-058",
@@ -2831,7 +3045,9 @@
   "text_jp": "あなたの捨て札に【進化】と【《ビオランテ》】を両方持つカードがあるなら、等級を－２して手札から出現できる。（出現後は等級７）\n【出現時】あなたの捨て札をすべて山札に戻してシャッフルする。",
   "text_zh": "若你的棄牌區有同時具有【進化】與《碧奧蘭蒂》特徵的卡，你可以將此卡的等級減少2後使其從手牌出現。（出現後等級為7。）\n【出現時】將你棄牌區的所有牌放回牌庫，然後重洗你的牌庫。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "play_grade_minus2_if_discard_evolution_biollante"
+  ],
   "image": {
    "picture": "BP01/BP01-058_2.png",
    "drive_id": null,
@@ -2859,7 +3075,18 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "shuffle-discard-into-deck",
+      "player": "owner"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-061",
@@ -3281,7 +3508,20 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "scry",
+      "player": "owner",
+      "count": 1,
+      "mode": "top-or-discard"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-072",
@@ -3344,7 +3584,35 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "mill-conditional",
+      "player": "owner",
+      "count": 1,
+      "filter": {
+       "kind": "交戦"
+      },
+      "actions": [
+       {
+        "kind": "retreat-monster",
+        "player": "opponent",
+        "steps": 1,
+        "threatMax": 50000
+       }
+      ]
+     }
+    ],
+    "when": [
+     {
+      "sourceSameColumnOpponentMonster": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-076#2",
@@ -4743,7 +5011,20 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "move-battle",
+      "player": "owner",
+      "excludeSource": true,
+      "optional": false
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-011",
@@ -4928,7 +5209,28 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "advance-monster",
+      "player": "owner",
+      "to": 5
+     }
+    ],
+    "when": [
+     {
+      "player": "owner",
+      "metric": "rage",
+      "range": {
+       "min": 2
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-014",
@@ -4989,7 +5291,29 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "mill-conditional",
+      "player": "owner",
+      "count": 1,
+      "filter": {
+       "kind": "怪獣"
+      },
+      "actions": [
+       {
+        "kind": "advance-monster",
+        "player": "owner",
+        "to": 6
+       }
+      ]
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-015",
@@ -5516,7 +5840,9 @@
   "text_jp": "【出現時】あなたの捨て札の怪獣カードが５枚以上なら、相手の脅威度50000以下の怪獣カードを１エリア後退させる。\nあなたの捨て札の怪獣カードが10枚以上なら、これの脅威度＋10000。",
   "text_zh": "【出現時】若你的棄牌區有5張以上的怪獸卡，使對手威脅度50000以下的怪獸卡後退1個區域。\n若你的棄牌區有10張以上的怪獸卡，此卡的威脅度＋10000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_discard_monsters10_10000"
+  ],
   "image": {
    "picture": "BP02/BP02-023.png",
    "drive_id": "1lnTR8ZqA72hEwLWZwlK22LahwRBnaizj",
@@ -5544,7 +5870,34 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "retreat-monster",
+      "player": "opponent",
+      "steps": 1,
+      "threatMax": 50000
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "kind": "怪獣"
+       }
+      },
+      "range": {
+       "min": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-024",
@@ -5732,7 +6085,30 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "destroy-area-cluster",
+      "player": "opponent",
+      "gradeMax": 5
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "strategies"
+      },
+      "range": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-027",
@@ -6272,7 +6648,51 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "optional": true,
+      "filter": {
+       "traitsAny": [
+        "王者基多拉",
+        "美加洛"
+       ]
+      }
+     },
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "trigger": "end-start",
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "player": "opponent",
+      "metric": "monsterArea",
+      "range": {
+       "min": 1,
+       "max": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-042#2",
@@ -6327,7 +6747,51 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "optional": true,
+      "filter": {
+       "traitsAny": [
+        "王者基多拉",
+        "美加洛"
+       ]
+      }
+     },
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "trigger": "end-start",
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "player": "opponent",
+      "metric": "monsterArea",
+      "range": {
+       "min": 1,
+       "max": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-044",
@@ -6454,7 +6918,61 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "choice",
+      "options": [
+       {
+        "label": "破壞對手等級 6 以下交戰卡 3 張",
+        "actions": [
+         {
+          "kind": "destroy-battle",
+          "player": "opponent",
+          "count": 3,
+          "filter": {
+           "grade": {
+            "max": 6
+           }
+          }
+         }
+        ]
+       },
+       {
+        "label": "對手捨棄手牌至 2 張",
+        "actions": [
+         {
+          "kind": "discard-to",
+          "player": "opponent",
+          "count": 2
+         }
+        ]
+       },
+       {
+        "label": "怒氣 +3",
+        "actions": [
+         {
+          "kind": "gain-rage",
+          "player": "owner",
+          "count": 3
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "when": [
+     {
+      "underCount": {
+       "min": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-051",
@@ -7507,7 +8025,33 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "areas",
+       "filter": {
+        "nameJp": "ちびメカゴジラ"
+       }
+      },
+      "range": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-076",
@@ -7693,7 +8237,31 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "reveal-take-all",
+      "player": "owner",
+      "count": 2,
+      "filter": {
+       "kind": "交戦",
+       "grade": {
+        "max": 5
+       }
+      },
+      "remainder": "discard"
+     }
+    ],
+    "when": [
+     {
+      "sourceSameColumnOpponentMonster": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-079",
@@ -9464,7 +10032,43 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "discard-to",
+      "player": "opponent",
+      "count": 4,
+      "ifDiscardedFilter": {
+       "kind": "交戦"
+      },
+      "actions": [
+       {
+        "kind": "gain-rage",
+        "player": "owner",
+        "count": 1
+       }
+      ]
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "areas",
+       "filter": {
+        "kind": "交戦"
+       }
+      },
+      "range": {
+       "min": 2
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-011",
@@ -9592,7 +10196,37 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "place-strategy",
+      "from": "hand",
+      "filter": {
+       "kind": "戦略",
+       "color": "青",
+       "grade": {
+        "max": 6
+       }
+      },
+      "optional": true
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "strategies"
+      },
+      "range": {
+       "max": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-013",
@@ -9882,7 +10516,9 @@
   "text_jp": "あなたが手札から交戦カードを捨てるたび、相手の【怒り】を１減らす。相手の【怒り】が０なら、かわりにこれの【怒り】を１増やす。\n【出現時】あなたの手札の交戦カードを１枚捨てることで、相手の等級６以下の交戦カードを１枚【破壊】する。",
   "text_zh": "你每次從手牌捨棄交戰卡時，對手的【怒氣】減少1。若對手的【怒氣】為0，改為使此卡的【怒氣】增加1。\n【出現時】你可以捨棄手牌中的1張交戰卡，【破壞】1張對手等級6以下的交戰卡。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "discard_battle_rage_swing"
+  ],
   "image": {
    "picture": "BP03/BP03-017.png",
    "drive_id": "1kfIweV2yGX0Yn9xdt62XcJfMKqS2m77F",
@@ -9910,7 +10546,33 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "optional": true,
+      "filter": {
+       "kind": "交戦"
+      }
+     },
+     {
+      "kind": "destroy-battle",
+      "player": "opponent",
+      "count": 1,
+      "filter": {
+       "grade": {
+        "max": 6
+       }
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-018",
@@ -10176,7 +10838,24 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "return-discard",
+      "player": "owner",
+      "filter": {
+       "kind": "戦略",
+       "keyword": "拠点"
+      },
+      "count": 1,
+      "destination": "hand"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-022",
@@ -10276,7 +10955,9 @@
   "text_jp": "【出現時】あなたの【進化】と【《モスラ》】を両方持つ交戦カードをすべて進化させる。\nあなたが相手の怪獣カードを撃退した時、あなたが【拠点】を置いているなら、相手の怪獣カードをエリア１まで後退させる。",
   "text_zh": "【出現時】使你所有同時持有【進化】及《摩斯拉》的交戰卡進化。\n你擊退對手的怪獸卡時，若你放置著【據點】，使對手的怪獸卡後退至區域1。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "repel_retreat_to1_if_base"
+  ],
   "image": {
    "picture": "BP03/BP03-023.png",
    "drive_id": "1LbK0S3Xrc5YKrMMV3qtD0PIa0agyPwM9",
@@ -10304,7 +10985,22 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "evolve",
+      "filter": {
+       "trait": "摩斯拉",
+       "keywordPrefix": "進化"
+      },
+      "all": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-024",
@@ -10762,7 +11458,9 @@
   "text_jp": "あなたのエリア８にいる【《メカゴジラ》】を持つ交戦カードの撃退力＋3000。\n【出現時】あなたのエリアにいる他の交戦カードを１枚、空いているエリアに移動させてよい。",
   "text_zh": "你在區域8內持有《機械哥吉拉》的交戰卡，擊退力＋3000。\n【出現時】你可以將你區域內1張其他交戰卡移動至空置的區域。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_area8_mechagodzilla_aura_3000"
+  ],
   "image": {
    "picture": "BP03/BP03-030.png",
    "drive_id": null,
@@ -10790,7 +11488,20 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "move-battle",
+      "player": "owner",
+      "excludeSource": true,
+      "optional": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-031",
@@ -10984,7 +11695,34 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "optional": true,
+      "filter": {
+       "kind": "交戦",
+       "grade": {
+        "min": 5
+       }
+      }
+     },
+     {
+      "kind": "search-deck",
+      "player": "owner",
+      "filter": {
+       "nameJp": "スペースビーム"
+      },
+      "optional": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-034",
@@ -11047,7 +11785,28 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "optional": true,
+      "filter": {
+       "kind": "戦略"
+      }
+     },
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-035",
@@ -11108,7 +11867,33 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "optional": true,
+      "filter": {
+       "kind": "戦略"
+      }
+     },
+     {
+      "kind": "advance-monster",
+      "player": "owner",
+      "to": 6
+     }
+    ],
+    "when": [
+     {
+      "sourceSameColumnOpponentMonster": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-036",
@@ -11170,7 +11955,35 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "appear",
+      "from": "deck",
+      "filter": {
+       "kind": "交戦",
+       "trait": "摩格拉"
+      },
+      "count": 1,
+      "optional": true
+     }
+    ],
+    "when": [
+     {
+      "sourceOrigin": "hand"
+     },
+     {
+      "sourceArea": {
+       "min": 8,
+       "max": 8
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-037",
@@ -11205,7 +12018,9 @@
   "text_jp": "【覚醒８】【出現時】あなたの怪獣カードの【怒り】を１増やす。\n【覚醒８】これの撃退力＋5000。",
   "text_zh": "【覺醒8】【出現時】你的怪獸卡的【怒氣】增加1。\n【覺醒8】此卡的擊退力＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_awaken8_5000"
+  ],
   "image": {
    "picture": "BP03/BP03-037.png",
    "drive_id": null,
@@ -11233,7 +12048,28 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "player": "owner",
+      "metric": "monsterArea",
+      "range": {
+       "min": 8
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-038",
@@ -11451,7 +12287,9 @@
   "text_jp": "【出現時】これが相手の怪獣カードと同じ縦列にいて、あなたの怪獣カードの【怒り】が２以上なら、相手の【怒り】を２減らす。\nこれが【破壊】される際、かわりにあなたの山札の下に置く。",
   "text_zh": "【出現時】若此卡與對手的怪獸卡位於同一縱列，且你的怪獸卡有2點以上的【怒氣】，對手的【怒氣】減少2。\n此卡將被【破壞】時，改將它放到你的牌庫底。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "to_bottom_on_destroy"
+  ],
   "image": {
    "picture": "BP03/BP03-041.png",
    "drive_id": null,
@@ -11479,7 +12317,31 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 2
+     }
+    ],
+    "when": [
+     {
+      "sourceSameColumnOpponentMonster": true
+     },
+     {
+      "player": "owner",
+      "metric": "rage",
+      "range": {
+       "min": 2
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-042",
@@ -11787,7 +12649,60 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "choice",
+      "options": [
+       {
+        "label": "破壞對手戰略卡 1 張",
+        "actions": [
+         {
+          "kind": "destroy-strategy",
+          "player": "opponent",
+          "count": 1
+         }
+        ]
+       },
+       {
+        "label": "對手怒氣 -1",
+        "actions": [
+         {
+          "kind": "lose-rage",
+          "player": "opponent",
+          "count": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "when": [
+     {
+      "player": "owner",
+      "metric": "monsterArea",
+      "range": {
+       "min": 4
+      }
+     },
+     {
+      "count": {
+       "player": "owner",
+       "zone": "areas",
+       "filter": {
+        "nameJp": "スターファルコン"
+       }
+      },
+      "range": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-047",
@@ -11909,7 +12824,34 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "areas",
+       "filter": {
+        "kind": "交戦"
+       },
+       "excludeSource": true
+      },
+      "range": {
+       "min": 2
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-049",
@@ -11979,7 +12921,32 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "draw",
+      "player": "owner",
+      "count": 2
+     },
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 2
+     }
+    ],
+    "when": [
+     {
+      "sourceArea": {
+       "min": 8,
+       "max": 8
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-050",
@@ -12140,7 +13107,9 @@
   "text_jp": "これが相手の効果で【破壊】される際、これの下にあるカードをすべて手札に加える。\n【覚醒６】【出現時】これの下にカードがないなら、あなたの山札から「ランドモゲラー」と「スターファルコン」をそれぞれ１枚まで探してこれの下に重ね、山札をシャッフルする。",
   "text_zh": "此卡將被對手的效果【破壞】時，將此卡下方的所有卡加入手牌。\n【覺醒6】【出現時】若此卡下方沒有卡，從你的牌庫各找出最多1張「陸地摩格拉」及「星際獵鷹」，將它們疊放於此卡下方，然後重洗你的牌庫。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "under_to_hand_on_opp_destroy"
+  ],
   "image": {
    "picture": "BP03/BP03-052.png",
    "drive_id": null,
@@ -12168,7 +13137,48 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "stack",
+      "from": "deck",
+      "filter": {
+       "nameJp": "ランドモゲラー"
+      },
+      "count": 1,
+      "optional": true,
+      "target": "source"
+     },
+     {
+      "kind": "stack",
+      "from": "deck",
+      "filter": {
+       "nameJp": "スターファルコン"
+      },
+      "count": 1,
+      "optional": true,
+      "target": "source"
+     }
+    ],
+    "when": [
+     {
+      "player": "owner",
+      "metric": "monsterArea",
+      "range": {
+       "min": 6
+      }
+     },
+     {
+      "underCount": {
+       "max": 0
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-053",
@@ -12293,7 +13303,40 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "retreat-monster",
+      "player": "opponent",
+      "steps": 1,
+      "threatMax": 60000
+     }
+    ],
+    "when": [
+     {
+      "sourceArea": {
+       "min": 8,
+       "max": 8
+      }
+     },
+     {
+      "count": {
+       "player": "owner",
+       "zone": "strategies",
+       "filter": {
+        "keyword": "拠点"
+       }
+      },
+      "range": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-055",
@@ -12354,7 +13397,25 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "return-discard",
+      "player": "owner",
+      "filter": {
+       "kind": "交戦",
+       "trait": "摩斯拉"
+      },
+      "count": 1,
+      "optional": true,
+      "destination": "deck-top"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-056",
@@ -12457,7 +13518,9 @@
   "text_jp": "【出現時】相手の空いているエリアが３つ以上なら、相手の戦略カードを１枚【破壊】する。\n相手が戦略カードを置いていないなら、これの撃退力＋3000。",
   "text_zh": "【出現時】若對手有3個以上空置的區域，【破壞】1張對手的戰略卡。\n若對手未放置戰略卡，此卡的擊退力＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_no_opp_strategy_3000"
+  ],
   "image": {
    "picture": "BP03/BP03-057.png",
    "drive_id": null,
@@ -12485,7 +13548,30 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "destroy-strategy",
+      "player": "opponent",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "opponent",
+       "zone": "emptyAreas"
+      },
+      "range": {
+       "min": 3
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-058",
@@ -12904,7 +13990,10 @@
   "text_jp": "【出現時】このターン相手の交戦カードが【破壊】されていたら、あなたの捨て札から交戦カードを１枚、これの下に重ねてよい。\n【覚醒４】これの下にカードがあるなら、撃退力＋3000。\n【覚醒６】これの下にカードがあるなら、さらに撃退力＋3000。",
   "text_zh": "【出現時】若本回合曾有對手的交戰卡被【破壞】，你可以將自己棄牌區中的1張交戰卡疊放於此卡下方。\n【覺醒4】若此卡下方有卡，擊退力＋3000。\n【覺醒6】若此卡下方有卡，擊退力再＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_awaken4_under_3000",
+   "cp_awaken6_under_extra3000"
+  ],
   "image": {
    "picture": "BP03/BP03-064.png",
    "drive_id": null,
@@ -12932,7 +14021,32 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "stack",
+      "from": "discard",
+      "filter": {
+       "kind": "交戦"
+      },
+      "count": 1,
+      "optional": true,
+      "target": "source"
+     }
+    ],
+    "when": [
+     {
+      "destroyedThisTurn": "opponent",
+      "range": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-065",
@@ -13026,7 +14140,9 @@
   "text_jp": "相手が戦略カードを２枚以上置いているなら、等級を－２して手札から出現できる。(出現後は等級８)\n【出現時】相手の戦略カードを１枚【破壊】する。",
   "text_zh": "若對手放置了2張以上的戰略卡，此卡可以等級－2從手牌出現。（出現後等級為8）\n【出現時】【破壞】1張對手的戰略卡。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "play_grade_minus2_if_opp_strategies2"
+  ],
   "image": {
    "picture": "BP03/BP03-066.png",
    "drive_id": null,
@@ -13054,7 +14170,19 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "destroy-strategy",
+      "player": "opponent",
+      "count": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-067",
@@ -14838,7 +15966,36 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 2
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "strategies",
+       "filter": {
+        "grade": {
+         "min": 1,
+         "max": 1
+        }
+       }
+      },
+      "range": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-005",
@@ -14872,7 +16029,9 @@
   "text_jp": "【出現時】あなたが置いている戦略カードが１枚以下なら、あなたの山札から等級１の戦略カードを１枚まで探して置き、山札をシャッフルし、置いたカードを発動させる。\nこれと同じ縦列にいる相手の交戦カードが【破壊】されるたび、あなたの捨て札の等級１の戦略カードが３枚以上なら、その【破壊】されたカードの等級以下の相手の交戦カードをすべて【破壊】する。",
   "text_zh": "【出現時】若你放置的戰略卡有1張以下，從你的牌庫尋找最多1張等級1的戰略卡並放置，重洗牌庫，然後發動放置的卡。\n每當與此卡同一縱列的對手交戰卡被【破壞】時，若你的棄牌區有3張以上等級1的戰略卡，【破壞】對手所有等級不高於該張被【破壞】卡片的交戰卡。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "destroy_le_destroyed_grade_if_discard_strat1_3"
+  ],
   "image": {
    "picture": "BP04/BP04-005.png",
    "drive_id": "14rBeN-29v3EzEBlpOS6DNb2RWsphdvjs",
@@ -14900,7 +16059,37 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "place-strategy",
+      "from": "deck",
+      "filter": {
+       "kind": "戦略",
+       "grade": {
+        "min": 1,
+        "max": 1
+       }
+      },
+      "optional": true
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "strategies"
+      },
+      "range": {
+       "max": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-006",
@@ -15403,7 +16592,33 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "destroy-by-reveal-grades",
+      "player": "owner",
+      "count": 3
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "kind": "怪獣"
+       }
+      },
+      "range": {
+       "min": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-014",
@@ -15693,7 +16908,9 @@
   "text_jp": "【出現時】あなたの捨て札の怪獣カードが５枚以上なら、相手の等級６以下の交戦カードを１枚【破壊】する。\nこれのいるエリアの数字が相手の怪獣カードがいるエリアの数字以上なら、これの脅威度＋10000。",
   "text_zh": "【出現時】若你的棄牌區有5張以上怪獸卡，【破壞】1張對手等級6以下的交戰卡。\n若此卡所在區域的號碼大於或等於對手怪獸卡所在區域的號碼，此卡的威脅度＋10000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_area_ge_opp_10000"
+  ],
   "image": {
    "picture": "BP04/BP04-018.png",
    "drive_id": "1RJXRMfB_4uSeBvWD_WTWrHlojwIdXH46",
@@ -15721,7 +16938,38 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "destroy-battle",
+      "player": "opponent",
+      "count": 1,
+      "filter": {
+       "grade": {
+        "max": 6
+       }
+      }
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "kind": "怪獣"
+       }
+      },
+      "range": {
+       "min": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-019",
@@ -15845,7 +17093,34 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "destroy-battle",
+      "player": "opponent",
+      "all": true,
+      "adjacentToOpponentMonster": true
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "strategies",
+       "filter": {
+        "keyword": "拠点"
+       }
+      },
+      "range": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-021",
@@ -16058,7 +17333,9 @@
   "text_jp": "【出現時】あなたの捨て札の緑の交戦カードが10枚以上なら、相手の交戦カードを等級が合計７以下になるよう望む枚数【破壊】する。\nあなたの捨て札の緑の交戦カード１枚につき、これの脅威度＋1000。",
   "text_zh": "【出現時】若你的棄牌區有10張以上綠色交戰卡，可【破壞】任意張對手的交戰卡，這些卡的等級合計須為7以下。\n你的棄牌區每有1張綠色交戰卡，此卡的威脅度＋1000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_per_discard_green_battle_1000"
+  ],
   "image": {
    "picture": "BP04/BP04-024.png",
    "drive_id": "1iYIw_udkj70n42yuZ4P0KQk6Ua_Ogm0B",
@@ -16086,7 +17363,36 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "destroy-battle",
+      "player": "opponent",
+      "count": 8,
+      "optional": true,
+      "totalGradeMax": 7
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "kind": "交戦",
+        "color": "緑"
+       }
+      },
+      "range": {
+       "min": 10
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-025",
@@ -16149,7 +17455,47 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "destroy-strategy",
+      "player": "opponent",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "trigger": "monster-advanced",
+    "actions": [
+     {
+      "kind": "discard-to",
+      "player": "opponent",
+      "count": 3
+     }
+    ],
+    "when": [
+     {
+      "eventInvasionStart": true
+     },
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "kind": "交戦",
+        "color": "緑"
+       }
+      },
+      "range": {
+       "min": 10
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-026",
@@ -16375,7 +17721,9 @@
   "text_jp": "相手は進攻で手札から【足１】を捨てることができない。\n【出現時】相手の怪獣カードがエリア１～５にいるなら、あなたの捨て札の【《ガイガン》】を持つ怪獣カードを１枚まで手札に戻す。",
   "text_zh": "對手進攻時，不能從手牌捨棄具有【進攻圖示1】的卡。\n【出現時】若對手的怪獸卡在區域1～5，將你的棄牌區中最多1張具有《蓋剛》特徵的怪獸卡返回手牌。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "block_opp_invasion_icon1"
+  ],
   "image": {
    "picture": "BP04/BP04-029.png",
    "drive_id": null,
@@ -16403,7 +17751,35 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "return-discard",
+      "player": "owner",
+      "filter": {
+       "kind": "怪獣",
+       "trait": "蓋剛"
+      },
+      "count": 1,
+      "optional": true,
+      "destination": "hand"
+     }
+    ],
+    "when": [
+     {
+      "player": "opponent",
+      "metric": "monsterArea",
+      "range": {
+       "min": 1,
+       "max": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-030",
@@ -16439,7 +17815,9 @@
   "text_jp": "【相手のターン中】エンドフェイズ中、相手はカードを引くことができない。\n【出現時】相手のエリア１～５にいる交戦カードを１枚【破壊】する。",
   "text_zh": "【對手回合中】對手在結束階段中不能抽牌。\n【出現時】【破壞】1張位於對手區域1～5的交戰卡。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "block_opp_end_draw"
+  ],
   "image": {
    "picture": "BP04/BP04-030.png",
    "drive_id": null,
@@ -16467,7 +17845,23 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "destroy-battle",
+      "player": "opponent",
+      "count": 1,
+      "areaRange": {
+       "min": 1,
+       "max": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-031",
@@ -16798,7 +18192,18 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "destroy-by-discard-colors",
+      "player": "owner"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-036",
@@ -17109,7 +18514,52 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 3
+     }
+    ],
+    "when": [
+     {
+      "player": "owner",
+      "metric": "monsterArea",
+      "range": {
+       "min": 6
+      }
+     },
+     {
+      "count": {
+       "player": "owner",
+       "zone": "areas",
+       "filter": {
+        "trait": "拉頓"
+       }
+      },
+      "range": {
+       "min": 1
+      }
+     },
+     {
+      "count": {
+       "player": "owner",
+       "zone": "areas",
+       "filter": {
+        "trait": "西薩王"
+       }
+      },
+      "range": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-041",
@@ -17144,7 +18594,9 @@
   "text_jp": "あなたの撃退フェイズ開始時、これがエリア８にいるなら、あなたの怪獣カードが持つ【出現時】能力をすべて誘発させる。\n【覚醒６】これの撃退力＋3000。(あなたの怪獣カードがエリア６以降にいるなら有効)",
   "text_zh": "你的擊退階段開始時，若此卡在區域8，觸發你的怪獸卡所具有的所有【出現時】能力。\n【覺醒6】此卡的擊退力＋3000。（你的怪獸卡在區域6～8時有效。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_awaken6_3000"
+  ],
   "image": {
    "picture": "BP04/BP04-041.png",
    "drive_id": null,
@@ -17172,7 +18624,25 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "repel-start",
+    "actions": [
+     {
+      "kind": "retrigger-monster-appearance"
+     }
+    ],
+    "when": [
+     {
+      "sourceArea": {
+       "min": 8,
+       "max": 8
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-042",
@@ -17235,7 +18705,37 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "kind": "戦略",
+        "grade": {
+         "min": 1,
+         "max": 1
+        }
+       }
+      },
+      "range": {
+       "min": 3
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-043",
@@ -17793,7 +19293,25 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "retreat-monster",
+      "player": "opponent",
+      "steps": 1,
+      "threatMax": 30000
+     }
+    ],
+    "when": [
+     {
+      "sourceSameColumnOpponentMonster": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-052",
@@ -17916,7 +19434,19 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "swap-battles",
+      "player": "owner",
+      "optional": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-054",
@@ -18039,7 +19569,22 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "destroy-own-or-source",
+      "filter": {
+       "kind": "交戦",
+       "color": "緑"
+      },
+      "count": 4
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-056",
@@ -18411,7 +19956,38 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "search-to-discard",
+      "player": "owner",
+      "filter": {
+       "color": "緑"
+      },
+      "optional": true
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "areas",
+       "filter": {
+        "kind": "交戦",
+        "color": "緑"
+       },
+       "excludeSource": true
+      },
+      "range": {
+       "min": 4
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-062",
@@ -19261,7 +20837,19 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "destroy-strategy",
+      "player": "opponent",
+      "count": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-075",
@@ -20994,7 +22582,24 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "draw",
+      "player": "owner",
+      "count": 1
+     },
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-069",
@@ -21073,7 +22678,33 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "draw",
+      "player": "owner",
+      "count": 2
+     },
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 2
+     }
+    ],
+    "when": [
+     {
+      "player": "owner",
+      "metric": "monsterArea",
+      "range": {
+       "min": 6
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-071",
@@ -21542,7 +23173,9 @@
   "text_jp": "【出現時】あなたの山札を上から、これがいるエリアの数字と同じ枚数公開してよい。公開したら、その中の【足２】を１枚手札に加え、残りを山札に戻してシャッフルし、あなたのエリアにいる交戦カードをすべて【破壊】する。\n【覚醒６】これの脅威度＋5000。",
   "text_zh": "【出現時】你可以從牌庫頂公開與此卡所在區域號碼相同張數的牌。若你公開了牌，從中將1張具有【進攻圖示2】的卡加入手牌，其餘放回牌庫並重洗，然後【破壞】你區域內的所有交戰卡。\n【覺醒6】此卡的威脅度＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_awaken6_5000"
+  ],
   "image": {
    "picture": "BP05/BP05-003.png",
    "drive_id": "1dtducvxZaiRxyomIbDQpPPuq12PsTE7_",
@@ -21570,7 +23203,20 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "reveal-area-take-icon",
+      "player": "owner",
+      "advanceIcon": 2,
+      "optional": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-004",
@@ -21632,7 +23278,33 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "advance-monster",
+      "player": "owner",
+      "to": 5
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "trait": "-0.0"
+       }
+      },
+      "range": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-005",
@@ -21897,7 +23569,32 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "appear",
+      "from": "discard",
+      "filter": {
+       "kind": "交戦",
+       "traitsAny": [
+        "哥吉拉寶寶",
+        "小哥吉拉"
+       ],
+       "keywordPrefix": "進化"
+      },
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "sourceAreaParity": "odd"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-009",
@@ -21931,7 +23628,10 @@
   "text_jp": "これが奇数エリアにいるなら、脅威度＋5000。\nこれが偶数エリアにいるなら、あなたの撃退力の合計を＋5000。\n【出現時】これがエリア１～５にいるなら、相手の【怒り】を１減らす。",
   "text_zh": "若此卡在奇數區域，此卡的威脅度＋5000。\n若此卡在偶數區域，你的擊退力合計＋5000。\n【出現時】若此卡在區域1～5，對手的【怒氣】減少1。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_odd_area_5000",
+   "repel_even_area_5000"
+  ],
   "image": {
    "picture": "BP05/BP05-009.png",
    "drive_id": "1YDt0sl2HOhaak90pzqAmXJSdleGKldqL",
@@ -21959,7 +23659,27 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "sourceArea": {
+       "min": 1,
+       "max": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-010",
@@ -21993,7 +23713,10 @@
   "text_jp": "これがエリア６～８にいるなら、脅威度－30000。\nこれが奇数エリアにいるなら、これの隣接エリアにいるあなたの、【《ベビーゴジラ》】か【《リトルゴジラ》】か【《ゴジラジュニア》】を持つ交戦カードすべての撃退力＋5000。\n【出現時】これが偶数エリアにいるなら、あなたのエリアにいる青の交戦カード１枚につき、相手の【怒り】を１減らす。",
   "text_zh": "若此卡在區域6～8，此卡的威脅度－30000。\n若此卡在奇數區域，此卡的相鄰區域內，你的所有具有《哥吉拉寶寶》、《小哥吉拉》或《哥吉拉二世》特徵的交戰卡，擊退力＋5000。\n【出現時】若此卡在偶數區域，你的區域內每有1張藍色交戰卡，對手的【怒氣】就減少1。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "threat_area68_minus30000",
+   "cp_adjacent_trait_aura_5000"
+  ],
   "image": {
    "picture": "BP05/BP05-010.png",
    "drive_id": "12xDSGzNR8UAPwaPZLx54jBXqg_Zw7Eq8",
@@ -22021,7 +23744,32 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1,
+      "per": {
+       "player": "owner",
+       "zone": "areas",
+       "filter": {
+        "kind": "交戦",
+        "color": "青"
+       }
+      }
+     }
+    ],
+    "when": [
+     {
+      "sourceAreaParity": "even"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-011",
@@ -22082,7 +23830,35 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "place-strategy",
+      "from": "discard",
+      "filter": {
+       "kind": "戦略",
+       "nameJp": "ゴジラVSデストロイア"
+      },
+      "optional": true,
+      "ignoreGrade": true
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "strategies"
+      },
+      "range": {
+       "max": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-012",
@@ -22274,7 +24050,22 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "search-to-discard",
+      "player": "owner",
+      "filter": {
+       "trait": "王者基多拉"
+      },
+      "optional": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-015",
@@ -22400,7 +24191,24 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "appear",
+      "from": "discard",
+      "filter": {
+       "kind": "交戦",
+       "keyword": "逆襲"
+      },
+      "count": 1,
+      "adjacentToSource": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-017",
@@ -22525,7 +24333,33 @@
    }
   ],
   "stats_status": "card_image",
-  "source": "數值由卡圖直接判讀（Drive 卡圖 BP05-018）。"
+  "source": "數值由卡圖直接判讀（Drive 卡圖 BP05-018）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "discard-to",
+      "player": "opponent",
+      "count": 2
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "trait": "-0.0"
+       }
+      },
+      "range": {
+       "min": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-019",
@@ -23080,7 +24914,24 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "invadedThisTurn": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-028",
@@ -23387,7 +25238,37 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "count": {
+       "player": "owner",
+       "zone": "areas",
+       "filter": {
+        "traitsAny": [
+         "哥吉拉寶寶",
+         "小哥吉拉",
+         "哥吉拉二世"
+        ]
+       }
+      },
+      "range": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-033",
@@ -23574,7 +25455,41 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "stack",
+      "from": "hand",
+      "filter": {
+       "nameJp": "冷凍メーサー作戦！"
+      },
+      "count": 1,
+      "optional": true,
+      "target": "source"
+     }
+    ]
+   },
+   {
+    "trigger": "repel-start",
+    "actions": [
+     {
+      "kind": "discard-under",
+      "optional": true,
+      "loseRage": 3
+     }
+    ],
+    "when": [
+     {
+      "underCount": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-036",
@@ -23789,7 +25704,9 @@
   "text_jp": "相手の戦略カードが置かれていないなら、これの撃退力＋5000。\n【出現時】相手の戦略カードを１枚【破壊】する。これの下にカードがあるなら、かわりに相手の戦略カードをすべて【破壊】する。",
   "text_zh": "若對手沒有放置戰略卡，此卡的擊退力＋5000。\n【出現時】【破壞】1張對手的戰略卡。若此卡下方有卡，改為【破壞】對手所有戰略卡。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_no_opp_strategy_5000"
+  ],
   "image": {
    "picture": "BP05/BP05-039.png",
    "drive_id": null,
@@ -23817,7 +25734,44 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "destroy-strategy",
+      "player": "opponent",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "underCount": {
+       "max": 0
+      }
+     }
+    ]
+   },
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "destroy-strategy",
+      "player": "opponent",
+      "count": 1,
+      "all": true
+     }
+    ],
+    "when": [
+     {
+      "underCount": {
+       "min": 1
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-040",
@@ -26330,7 +28284,39 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "mill-conditional",
+      "player": "owner",
+      "count": 1,
+      "filter": {
+       "kind": "交戦"
+      },
+      "actions": [
+       {
+        "kind": "return-discard",
+        "player": "owner",
+        "filter": {
+         "kind": "怪獣"
+        },
+        "count": 1,
+        "optional": true,
+        "destination": "hand"
+       }
+      ]
+     }
+    ],
+    "when": [
+     {
+      "sourceAdjacentOwnMonster": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "FC01-003",
@@ -26386,7 +28372,39 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "optional": true,
+      "filter": {
+       "traitsAll": [
+        "蓋剛",
+        "祭典哥吉拉"
+       ]
+      }
+     },
+     {
+      "kind": "search-deck",
+      "player": "owner",
+      "filter": {
+       "kind": "交戦",
+       "traitsAny": [
+        "武器",
+        "機械"
+       ],
+       "advanceIcon": 2
+      },
+      "optional": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "FC01-004",
@@ -27155,7 +29173,22 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "evolve",
+      "filter": {
+       "keywordPrefix": "進化"
+      },
+      "adjacentToSource": true,
+      "all": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-037",
@@ -27448,7 +29481,51 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "destroy-battle",
+      "player": "opponent",
+      "count": 1,
+      "filter": {
+       "grade": {
+        "max": 7
+       }
+      }
+     }
+    ]
+   },
+   {
+    "trigger": "monster-advanced",
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "eventInvasionStart": true
+     },
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "kind": "怪獣"
+       }
+      },
+      "range": {
+       "min": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-040#2",
@@ -27504,7 +29581,51 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "destroy-battle",
+      "player": "opponent",
+      "count": 1,
+      "filter": {
+       "grade": {
+        "max": 7
+       }
+      }
+     }
+    ]
+   },
+   {
+    "trigger": "monster-advanced",
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 1
+     }
+    ],
+    "when": [
+     {
+      "eventInvasionStart": true
+     },
+     {
+      "count": {
+       "player": "owner",
+       "zone": "discard",
+       "filter": {
+        "kind": "怪獣"
+       }
+      },
+      "range": {
+       "min": 5
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-048",
@@ -27752,7 +29873,9 @@
   "text_jp": "【出現時】あなたのエリアにいる交戦カードを２枚選び、それらのいるエリアを入れ替えてよい。\nこれの隣接エリアにいるあなたの等級５以下の交戦カードすべての撃退力＋3000。",
   "text_zh": "【出現時】你可以選擇位於你區域內的2張交戰卡，互換它們所在的區域。\n位於此卡相鄰區域的你的所有等級5以下交戰卡，擊退力各＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_adjacent_le5_aura_3000"
+  ],
   "image": {
    "picture": "PR/BP01-057_3.png",
    "drive_id": "1H5iA63WVPZy0bx5A7y3rRljB8_mjb4Ap",
@@ -27772,7 +29895,19 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "swap-battles",
+      "player": "owner",
+      "optional": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-060",
@@ -27970,7 +30105,35 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "mill-conditional",
+      "player": "owner",
+      "count": 1,
+      "filter": {
+       "kind": "交戦"
+      },
+      "actions": [
+       {
+        "kind": "retreat-monster",
+        "player": "opponent",
+        "steps": 1,
+        "threatMax": 50000
+       }
+      ]
+     }
+    ],
+    "when": [
+     {
+      "sourceSameColumnOpponentMonster": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-073#2",
@@ -30006,7 +32169,23 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "stack",
+      "from": "discard",
+      "filter": {
+       "trait": "哥吉拉·極限之乘"
+      },
+      "count": 1,
+      "target": "monster"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "PR-018",
@@ -30860,7 +33039,27 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-appeared",
+    "actions": [
+     {
+      "kind": "appear",
+      "from": "discard",
+      "filter": {
+       "kind": "交戦",
+       "grade": {
+        "max": 3
+       },
+       "keywordPrefix": "進化"
+      },
+      "count": 1,
+      "thenEvolve": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "SC01-003",
@@ -30922,7 +33121,39 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "optional": true,
+      "filter": {
+       "kind": "戦略"
+      }
+     },
+     {
+      "kind": "advance-monster",
+      "player": "owner",
+      "steps": 1
+     }
+    ],
+    "when": [
+     {
+      "sourceArea": {
+       "min": 8,
+       "max": 8
+      }
+     },
+     {
+      "invadedThisTurn": true
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "SC01-004",
@@ -31108,7 +33339,22 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "battle-appeared",
+    "actions": [
+     {
+      "kind": "discard-all",
+      "player": "owner",
+      "optional": true,
+      "ragePerFilter": {
+       "kind": "戦略"
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "Rage-GZ30",

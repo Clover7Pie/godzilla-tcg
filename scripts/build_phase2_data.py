@@ -13,6 +13,7 @@ PHASE1 = DATA_DIR / "phase1_cards.json"
 DECKS = DATA_DIR / "decks.json"
 OUT = DATA_DIR / "cards.json"
 EXPANSION_EFFECTS = DATA_DIR / "expansion_effects.json"
+EFFECT_DEFINITIONS = DATA_DIR / "effect_definitions.json"
 
 TRAIT_ZH = dict(PHASE1_TRAIT_ZH)
 TRAIT_ZH.update({
@@ -57,6 +58,7 @@ def main(cards_path=OFFICIAL):
     drive_files = read_json(DATA_DIR / "drive_mapping.json")["files"]
     translations = read_json(TRANSLATIONS)
     expansion_effects = read_json(EXPANSION_EFFECTS)
+    effect_definitions = read_json(EFFECT_DEFINITIONS) if EFFECT_DEFINITIONS.exists() else {}
     phase1_by_num = {c["number"]: c for c in read_json(PHASE1)}
     groups = {}
     for c in official:
@@ -176,10 +178,12 @@ def main(cards_path=OFFICIAL):
             "keywords": sorted(set(kws)),
             "text_jp": text_jp, "text_zh": text_zh, "text_status": tstatus,
             "effects": fx, "image": primary, "variants": var_list,
+            **({"effectDefinitions": effect_definitions[gid]} if gid in effect_definitions else {}),
             "stats_status": sstatus, "source": source,
         })
     cards.sort(key=lambda c: (exp_order.get(c["expansion"], 99), c["number"], c["name_jp"]))
     assert {*expansion_effects}.issubset({c["id"] for c in cards})
+    assert {*effect_definitions}.issubset({c["id"] for c in cards})
     write_json(OUT, cards)
     return cards, group_id, kw_counts, stats_status, name_status, text_status, drive_primary, drive_any, no_text
 

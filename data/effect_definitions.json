@@ -1,0 +1,2197 @@
+{
+ "BP01-015": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "reveal-discard-rage-advance",
+     "player": "owner",
+     "count": 5,
+     "ragePerFilter": {
+      "kind": "怪獣"
+     },
+     "advanceIcon": 2,
+     "advanceTo": 6
+    }
+   ],
+   "when": [
+    {
+     "ownTurn": true
+    }
+   ]
+  }
+ ],
+ "BP01-019": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "appear",
+     "from": "deck",
+     "filter": {
+      "kind": "交戦",
+      "trait": "卡瑪庫拉斯"
+     },
+     "count": 2,
+     "optional": true
+    }
+   ],
+   "when": [
+    {
+     "player": "owner",
+     "metric": "monsterArea",
+     "range": {
+      "min": 6
+     }
+    },
+    {
+     "sourceOrigin": "hand"
+    }
+   ]
+  }
+ ],
+ "BP01-021": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "scry",
+     "player": "owner",
+     "count": 2,
+     "mode": "reorder-discard"
+    }
+   ],
+   "when": [
+    {
+     "sourceSameColumnOpponentMonster": true
+    }
+   ]
+  }
+ ],
+ "BP01-024": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "BP01-034": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "appear",
+     "from": "discard",
+     "filter": {
+      "kind": "交戦",
+      "grade": {
+       "max": 4
+      },
+      "keywordPrefix": "進化"
+     },
+     "count": 1,
+     "adjacentToSource": true
+    }
+   ]
+  }
+ ],
+ "BP01-035": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "evolve",
+     "filter": {
+      "grade": {
+       "max": 4
+      },
+      "keywordPrefix": "進化"
+     },
+     "adjacentToSource": true,
+     "all": true
+    }
+   ]
+  }
+ ],
+ "BP01-036": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "evolve",
+     "filter": {
+      "keywordPrefix": "進化"
+     },
+     "adjacentToSource": true,
+     "all": true
+    }
+   ]
+  }
+ ],
+ "BP01-040": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "destroy-battle",
+     "player": "opponent",
+     "count": 1,
+     "filter": {
+      "grade": {
+       "max": 7
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trigger": "monster-advanced",
+   "actions": [
+    {
+     "kind": "gain-rage",
+     "player": "owner",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "eventInvasionStart": true
+    },
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "kind": "怪獣"
+      }
+     },
+     "range": {
+      "min": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP01-040#2": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "destroy-battle",
+     "player": "opponent",
+     "count": 1,
+     "filter": {
+      "grade": {
+       "max": 7
+      }
+     }
+    }
+   ]
+  },
+  {
+   "trigger": "monster-advanced",
+   "actions": [
+    {
+     "kind": "gain-rage",
+     "player": "owner",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "eventInvasionStart": true
+    },
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "kind": "怪獣"
+      }
+     },
+     "range": {
+      "min": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP01-042": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "optional": true
+    },
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "kind": "怪獣"
+      }
+     },
+     "range": {
+      "min": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP01-045": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "sourceSameColumnOpponentMonster": true
+    },
+    {
+     "count": {
+      "player": "owner",
+      "zone": "areas",
+      "filter": {
+       "kind": "交戦"
+      },
+      "excludeSource": true
+     },
+     "range": {
+      "min": 2
+     }
+    }
+   ]
+  }
+ ],
+ "BP01-047": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "draw",
+     "player": "owner",
+     "count": 1
+    },
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "BP01-055": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "draw",
+     "player": "owner",
+     "count": 1
+    },
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "BP01-057": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "swap-battles",
+     "player": "owner",
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "BP01-057#2": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "swap-battles",
+     "player": "owner",
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "BP01-058": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "shuffle-discard-into-deck",
+     "player": "owner"
+    }
+   ]
+  }
+ ],
+ "BP01-069": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "draw",
+     "player": "owner",
+     "count": 2
+    },
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 2
+    }
+   ],
+   "when": [
+    {
+     "player": "owner",
+     "metric": "monsterArea",
+     "range": {
+      "min": 6
+     }
+    }
+   ]
+  }
+ ],
+ "BP01-070": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "scry",
+     "player": "owner",
+     "count": 1,
+     "mode": "top-or-discard"
+    }
+   ]
+  }
+ ],
+ "BP01-072": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "mill-conditional",
+     "player": "owner",
+     "count": 1,
+     "filter": {
+      "kind": "交戦"
+     },
+     "actions": [
+      {
+       "kind": "retreat-monster",
+       "player": "opponent",
+       "steps": 1,
+       "threatMax": 50000
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "sourceSameColumnOpponentMonster": true
+    }
+   ]
+  }
+ ],
+ "BP01-072#2": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "mill-conditional",
+     "player": "owner",
+     "count": 1,
+     "filter": {
+      "kind": "交戦"
+     },
+     "actions": [
+      {
+       "kind": "retreat-monster",
+       "player": "opponent",
+       "steps": 1,
+       "threatMax": 50000
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "sourceSameColumnOpponentMonster": true
+    }
+   ]
+  }
+ ],
+ "BP02-010": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "move-battle",
+     "player": "owner",
+     "excludeSource": true,
+     "optional": false
+    }
+   ]
+  }
+ ],
+ "BP02-013": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "advance-monster",
+     "player": "owner",
+     "to": 5
+    }
+   ],
+   "when": [
+    {
+     "player": "owner",
+     "metric": "rage",
+     "range": {
+      "min": 2
+     }
+    }
+   ]
+  }
+ ],
+ "BP02-014": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "mill-conditional",
+     "player": "owner",
+     "count": 1,
+     "filter": {
+      "kind": "怪獣"
+     },
+     "actions": [
+      {
+       "kind": "advance-monster",
+       "player": "owner",
+       "to": 6
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "BP02-023": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "retreat-monster",
+     "player": "opponent",
+     "steps": 1,
+     "threatMax": 50000
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "kind": "怪獣"
+      }
+     },
+     "range": {
+      "min": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP02-026": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "destroy-area-cluster",
+     "player": "opponent",
+     "gradeMax": 5
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "strategies"
+     },
+     "range": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP02-042": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "optional": true,
+     "filter": {
+      "traitsAny": [
+       "王者基多拉",
+       "美加洛"
+      ]
+     }
+    },
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "trigger": "end-start",
+   "actions": [
+    {
+     "kind": "gain-rage",
+     "player": "owner",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "player": "opponent",
+     "metric": "monsterArea",
+     "range": {
+      "min": 1,
+      "max": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP02-042#2": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "optional": true,
+     "filter": {
+      "traitsAny": [
+       "王者基多拉",
+       "美加洛"
+      ]
+     }
+    },
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "trigger": "end-start",
+   "actions": [
+    {
+     "kind": "gain-rage",
+     "player": "owner",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "player": "opponent",
+     "metric": "monsterArea",
+     "range": {
+      "min": 1,
+      "max": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP02-050": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "choice",
+     "options": [
+      {
+       "label": "破壞對手等級 6 以下交戰卡 3 張",
+       "actions": [
+        {
+         "kind": "destroy-battle",
+         "player": "opponent",
+         "count": 3,
+         "filter": {
+          "grade": {
+           "max": 6
+          }
+         }
+        }
+       ]
+      },
+      {
+       "label": "對手捨棄手牌至 2 張",
+       "actions": [
+        {
+         "kind": "discard-to",
+         "player": "opponent",
+         "count": 2
+        }
+       ]
+      },
+      {
+       "label": "怒氣 +3",
+       "actions": [
+        {
+         "kind": "gain-rage",
+         "player": "owner",
+         "count": 3
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "underCount": {
+      "min": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP02-075": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "areas",
+      "filter": {
+       "nameJp": "ちびメカゴジラ"
+      }
+     },
+     "range": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP02-078": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "reveal-take-all",
+     "player": "owner",
+     "count": 2,
+     "filter": {
+      "kind": "交戦",
+      "grade": {
+       "max": 5
+      }
+     },
+     "remainder": "discard"
+    }
+   ],
+   "when": [
+    {
+     "sourceSameColumnOpponentMonster": true
+    }
+   ]
+  }
+ ],
+ "BP03-010": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "discard-to",
+     "player": "opponent",
+     "count": 4,
+     "ifDiscardedFilter": {
+      "kind": "交戦"
+     },
+     "actions": [
+      {
+       "kind": "gain-rage",
+       "player": "owner",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "areas",
+      "filter": {
+       "kind": "交戦"
+      }
+     },
+     "range": {
+      "min": 2
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-012": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "place-strategy",
+     "from": "hand",
+     "filter": {
+      "kind": "戦略",
+      "color": "青",
+      "grade": {
+       "max": 6
+      }
+     },
+     "optional": true
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "strategies"
+     },
+     "range": {
+      "max": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-017": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "optional": true,
+     "filter": {
+      "kind": "交戦"
+     }
+    },
+    {
+     "kind": "destroy-battle",
+     "player": "opponent",
+     "count": 1,
+     "filter": {
+      "grade": {
+       "max": 6
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-021": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "return-discard",
+     "player": "owner",
+     "filter": {
+      "kind": "戦略",
+      "keyword": "拠点"
+     },
+     "count": 1,
+     "destination": "hand"
+    }
+   ]
+  }
+ ],
+ "BP03-023": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "evolve",
+     "filter": {
+      "trait": "摩斯拉",
+      "keywordPrefix": "進化"
+     },
+     "all": true
+    }
+   ]
+  }
+ ],
+ "BP03-030": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "move-battle",
+     "player": "owner",
+     "excludeSource": true,
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "BP03-033": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "optional": true,
+     "filter": {
+      "kind": "交戦",
+      "grade": {
+       "min": 5
+      }
+     }
+    },
+    {
+     "kind": "search-deck",
+     "player": "owner",
+     "filter": {
+      "nameJp": "スペースビーム"
+     },
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "BP03-034": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "optional": true,
+     "filter": {
+      "kind": "戦略"
+     }
+    },
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "BP03-035": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "optional": true,
+     "filter": {
+      "kind": "戦略"
+     }
+    },
+    {
+     "kind": "advance-monster",
+     "player": "owner",
+     "to": 6
+    }
+   ],
+   "when": [
+    {
+     "sourceSameColumnOpponentMonster": true
+    }
+   ]
+  }
+ ],
+ "BP03-036": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "appear",
+     "from": "deck",
+     "filter": {
+      "kind": "交戦",
+      "trait": "摩格拉"
+     },
+     "count": 1,
+     "optional": true
+    }
+   ],
+   "when": [
+    {
+     "sourceOrigin": "hand"
+    },
+    {
+     "sourceArea": {
+      "min": 8,
+      "max": 8
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-037": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "gain-rage",
+     "player": "owner",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "player": "owner",
+     "metric": "monsterArea",
+     "range": {
+      "min": 8
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-041": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 2
+    }
+   ],
+   "when": [
+    {
+     "sourceSameColumnOpponentMonster": true
+    },
+    {
+     "player": "owner",
+     "metric": "rage",
+     "range": {
+      "min": 2
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-046": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "choice",
+     "options": [
+      {
+       "label": "破壞對手戰略卡 1 張",
+       "actions": [
+        {
+         "kind": "destroy-strategy",
+         "player": "opponent",
+         "count": 1
+        }
+       ]
+      },
+      {
+       "label": "對手怒氣 -1",
+       "actions": [
+        {
+         "kind": "lose-rage",
+         "player": "opponent",
+         "count": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "player": "owner",
+     "metric": "monsterArea",
+     "range": {
+      "min": 4
+     }
+    },
+    {
+     "count": {
+      "player": "owner",
+      "zone": "areas",
+      "filter": {
+       "nameJp": "スターファルコン"
+      }
+     },
+     "range": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-048": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "areas",
+      "filter": {
+       "kind": "交戦"
+      },
+      "excludeSource": true
+     },
+     "range": {
+      "min": 2
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-049": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "draw",
+     "player": "owner",
+     "count": 2
+    },
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 2
+    }
+   ],
+   "when": [
+    {
+     "sourceArea": {
+      "min": 8,
+      "max": 8
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-052": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "stack",
+     "from": "deck",
+     "filter": {
+      "nameJp": "ランドモゲラー"
+     },
+     "count": 1,
+     "optional": true,
+     "target": "source"
+    },
+    {
+     "kind": "stack",
+     "from": "deck",
+     "filter": {
+      "nameJp": "スターファルコン"
+     },
+     "count": 1,
+     "optional": true,
+     "target": "source"
+    }
+   ],
+   "when": [
+    {
+     "player": "owner",
+     "metric": "monsterArea",
+     "range": {
+      "min": 6
+     }
+    },
+    {
+     "underCount": {
+      "max": 0
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-054": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "retreat-monster",
+     "player": "opponent",
+     "steps": 1,
+     "threatMax": 60000
+    }
+   ],
+   "when": [
+    {
+     "sourceArea": {
+      "min": 8,
+      "max": 8
+     }
+    },
+    {
+     "count": {
+      "player": "owner",
+      "zone": "strategies",
+      "filter": {
+       "keyword": "拠点"
+      }
+     },
+     "range": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-055": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "return-discard",
+     "player": "owner",
+     "filter": {
+      "kind": "交戦",
+      "trait": "摩斯拉"
+     },
+     "count": 1,
+     "optional": true,
+     "destination": "deck-top"
+    }
+   ]
+  }
+ ],
+ "BP03-057": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "destroy-strategy",
+     "player": "opponent",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "opponent",
+      "zone": "emptyAreas"
+     },
+     "range": {
+      "min": 3
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-064": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "stack",
+     "from": "discard",
+     "filter": {
+      "kind": "交戦"
+     },
+     "count": 1,
+     "optional": true,
+     "target": "source"
+    }
+   ],
+   "when": [
+    {
+     "destroyedThisTurn": "opponent",
+     "range": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP03-066": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "destroy-strategy",
+     "player": "opponent",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "BP04-004": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "gain-rage",
+     "player": "owner",
+     "count": 2
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "strategies",
+      "filter": {
+       "grade": {
+        "min": 1,
+        "max": 1
+       }
+      }
+     },
+     "range": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-005": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "place-strategy",
+     "from": "deck",
+     "filter": {
+      "kind": "戦略",
+      "grade": {
+       "min": 1,
+       "max": 1
+      }
+     },
+     "optional": true
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "strategies"
+     },
+     "range": {
+      "max": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-013": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "destroy-by-reveal-grades",
+     "player": "owner",
+     "count": 3
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "kind": "怪獣"
+      }
+     },
+     "range": {
+      "min": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-018": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "destroy-battle",
+     "player": "opponent",
+     "count": 1,
+     "filter": {
+      "grade": {
+       "max": 6
+      }
+     }
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "kind": "怪獣"
+      }
+     },
+     "range": {
+      "min": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-020": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "destroy-battle",
+     "player": "opponent",
+     "all": true,
+     "adjacentToOpponentMonster": true
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "strategies",
+      "filter": {
+       "keyword": "拠点"
+      }
+     },
+     "range": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-024": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "destroy-battle",
+     "player": "opponent",
+     "count": 8,
+     "optional": true,
+     "totalGradeMax": 7
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "kind": "交戦",
+       "color": "緑"
+      }
+     },
+     "range": {
+      "min": 10
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-025": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "destroy-strategy",
+     "player": "opponent",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "trigger": "monster-advanced",
+   "actions": [
+    {
+     "kind": "discard-to",
+     "player": "opponent",
+     "count": 3
+    }
+   ],
+   "when": [
+    {
+     "eventInvasionStart": true
+    },
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "kind": "交戦",
+       "color": "緑"
+      }
+     },
+     "range": {
+      "min": 10
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-029": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "return-discard",
+     "player": "owner",
+     "filter": {
+      "kind": "怪獣",
+      "trait": "蓋剛"
+     },
+     "count": 1,
+     "optional": true,
+     "destination": "hand"
+    }
+   ],
+   "when": [
+    {
+     "player": "opponent",
+     "metric": "monsterArea",
+     "range": {
+      "min": 1,
+      "max": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-030": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "destroy-battle",
+     "player": "opponent",
+     "count": 1,
+     "areaRange": {
+      "min": 1,
+      "max": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-035": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "destroy-by-discard-colors",
+     "player": "owner"
+    }
+   ]
+  }
+ ],
+ "BP04-040": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "gain-rage",
+     "player": "owner",
+     "count": 3
+    }
+   ],
+   "when": [
+    {
+     "player": "owner",
+     "metric": "monsterArea",
+     "range": {
+      "min": 6
+     }
+    },
+    {
+     "count": {
+      "player": "owner",
+      "zone": "areas",
+      "filter": {
+       "trait": "拉頓"
+      }
+     },
+     "range": {
+      "min": 1
+     }
+    },
+    {
+     "count": {
+      "player": "owner",
+      "zone": "areas",
+      "filter": {
+       "trait": "西薩王"
+      }
+     },
+     "range": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-041": [
+  {
+   "trigger": "repel-start",
+   "actions": [
+    {
+     "kind": "retrigger-monster-appearance"
+    }
+   ],
+   "when": [
+    {
+     "sourceArea": {
+      "min": 8,
+      "max": 8
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-042": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "kind": "戦略",
+       "grade": {
+        "min": 1,
+        "max": 1
+       }
+      }
+     },
+     "range": {
+      "min": 3
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-051": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "retreat-monster",
+     "player": "opponent",
+     "steps": 1,
+     "threatMax": 30000
+    }
+   ],
+   "when": [
+    {
+     "sourceSameColumnOpponentMonster": true
+    }
+   ]
+  }
+ ],
+ "BP04-053": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "swap-battles",
+     "player": "owner",
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "BP04-055": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "destroy-own-or-source",
+     "filter": {
+      "kind": "交戦",
+      "color": "緑"
+     },
+     "count": 4
+    }
+   ]
+  }
+ ],
+ "BP04-061": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "search-to-discard",
+     "player": "owner",
+     "filter": {
+      "color": "緑"
+     },
+     "optional": true
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "areas",
+      "filter": {
+       "kind": "交戦",
+       "color": "緑"
+      },
+      "excludeSource": true
+     },
+     "range": {
+      "min": 4
+     }
+    }
+   ]
+  }
+ ],
+ "BP04-074": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "destroy-strategy",
+     "player": "opponent",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "BP05-003": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "reveal-area-take-icon",
+     "player": "owner",
+     "advanceIcon": 2,
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "BP05-004": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "advance-monster",
+     "player": "owner",
+     "to": 5
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "trait": "-0.0"
+      }
+     },
+     "range": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP05-008": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "appear",
+     "from": "discard",
+     "filter": {
+      "kind": "交戦",
+      "traitsAny": [
+       "哥吉拉寶寶",
+       "小哥吉拉"
+      ],
+      "keywordPrefix": "進化"
+     },
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "sourceAreaParity": "odd"
+    }
+   ]
+  }
+ ],
+ "BP05-009": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "sourceArea": {
+      "min": 1,
+      "max": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP05-010": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 1,
+     "per": {
+      "player": "owner",
+      "zone": "areas",
+      "filter": {
+       "kind": "交戦",
+       "color": "青"
+      }
+     }
+    }
+   ],
+   "when": [
+    {
+     "sourceAreaParity": "even"
+    }
+   ]
+  }
+ ],
+ "BP05-011": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "place-strategy",
+     "from": "discard",
+     "filter": {
+      "kind": "戦略",
+      "nameJp": "ゴジラVSデストロイア"
+     },
+     "optional": true,
+     "ignoreGrade": true
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "strategies"
+     },
+     "range": {
+      "max": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP05-014": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "search-to-discard",
+     "player": "owner",
+     "filter": {
+      "trait": "王者基多拉"
+     },
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "BP05-016": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "appear",
+     "from": "discard",
+     "filter": {
+      "kind": "交戦",
+      "keyword": "逆襲"
+     },
+     "count": 1,
+     "adjacentToSource": true
+    }
+   ]
+  }
+ ],
+ "BP05-018": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "discard-to",
+     "player": "opponent",
+     "count": 2
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "discard",
+      "filter": {
+       "trait": "-0.0"
+      }
+     },
+     "range": {
+      "min": 5
+     }
+    }
+   ]
+  }
+ ],
+ "BP05-027": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "gain-rage",
+     "player": "owner",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "invadedThisTurn": true
+    }
+   ]
+  }
+ ],
+ "BP05-032": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "lose-rage",
+     "player": "opponent",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "count": {
+      "player": "owner",
+      "zone": "areas",
+      "filter": {
+       "traitsAny": [
+        "哥吉拉寶寶",
+        "小哥吉拉",
+        "哥吉拉二世"
+       ]
+      }
+     },
+     "range": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP05-035": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "stack",
+     "from": "hand",
+     "filter": {
+      "nameJp": "冷凍メーサー作戦！"
+     },
+     "count": 1,
+     "optional": true,
+     "target": "source"
+    }
+   ]
+  },
+  {
+   "trigger": "repel-start",
+   "actions": [
+    {
+     "kind": "discard-under",
+     "optional": true,
+     "loseRage": 3
+    }
+   ],
+   "when": [
+    {
+     "underCount": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "BP05-039": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "destroy-strategy",
+     "player": "opponent",
+     "count": 1
+    }
+   ],
+   "when": [
+    {
+     "underCount": {
+      "max": 0
+     }
+    }
+   ]
+  },
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "destroy-strategy",
+     "player": "opponent",
+     "count": 1,
+     "all": true
+    }
+   ],
+   "when": [
+    {
+     "underCount": {
+      "min": 1
+     }
+    }
+   ]
+  }
+ ],
+ "FC01-002": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "mill-conditional",
+     "player": "owner",
+     "count": 1,
+     "filter": {
+      "kind": "交戦"
+     },
+     "actions": [
+      {
+       "kind": "return-discard",
+       "player": "owner",
+       "filter": {
+        "kind": "怪獣"
+       },
+       "count": 1,
+       "optional": true,
+       "destination": "hand"
+      }
+     ]
+    }
+   ],
+   "when": [
+    {
+     "sourceAdjacentOwnMonster": true
+    }
+   ]
+  }
+ ],
+ "FC01-003": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "optional": true,
+     "filter": {
+      "traitsAll": [
+       "蓋剛",
+       "祭典哥吉拉"
+      ]
+     }
+    },
+    {
+     "kind": "search-deck",
+     "player": "owner",
+     "filter": {
+      "kind": "交戦",
+      "traitsAny": [
+       "武器",
+       "機械"
+      ],
+      "advanceIcon": 2
+     },
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "PR-017": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "stack",
+     "from": "discard",
+     "filter": {
+      "trait": "哥吉拉·極限之乘"
+     },
+     "count": 1,
+     "target": "monster"
+    }
+   ]
+  }
+ ],
+ "SC01-002": [
+  {
+   "trigger": "monster-appeared",
+   "actions": [
+    {
+     "kind": "appear",
+     "from": "discard",
+     "filter": {
+      "kind": "交戦",
+      "grade": {
+       "max": 3
+      },
+      "keywordPrefix": "進化"
+     },
+     "count": 1,
+     "thenEvolve": true
+    }
+   ]
+  }
+ ],
+ "SC01-003": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 1,
+     "optional": true,
+     "filter": {
+      "kind": "戦略"
+     }
+    },
+    {
+     "kind": "advance-monster",
+     "player": "owner",
+     "steps": 1
+    }
+   ],
+   "when": [
+    {
+     "sourceArea": {
+      "min": 8,
+      "max": 8
+     }
+    },
+    {
+     "invadedThisTurn": true
+    }
+   ]
+  }
+ ],
+ "SC01-006": [
+  {
+   "trigger": "battle-appeared",
+   "actions": [
+    {
+     "kind": "discard-all",
+     "player": "owner",
+     "optional": true,
+     "ragePerFilter": {
+      "kind": "戦略"
+     }
+    }
+   ]
+  }
+ ]
+}
