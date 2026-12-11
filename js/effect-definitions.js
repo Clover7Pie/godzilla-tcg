@@ -19,6 +19,7 @@
     ["draw", ({ game }, player, count) => game.drawCards(player, count)],
     ["gain-rage", ({ game }, player, count) => game.gainRage(player, count)],
     ["lose-rage", ({ game, owner }, player, count) => game.lowerRage(player, count, owner)],
+    ["mill", ({ game }, player, count) => game.mill(player, count)],
   ]);
 
   function object(value, keys, path) {
@@ -41,6 +42,51 @@
         [min, max].some(value => value !== undefined && (!Number.isSafeInteger(value) || value < 0)) ||
         (min !== undefined && max !== undefined && min > max)) throw new TypeError(path + " 的範圍無效");
     return value => Number.isFinite(value) && value >= (min ?? 0) && value <= (max ?? Infinity);
+  }
+
+  function countOf(action, path) {
+    if (!Number.isSafeInteger(action.count) || action.count <= 0) throw new TypeError(path + ".count 須為正整數");
+    return action.count;
+  }
+
+  function cardFilter(def, path) {
+    object(def, ["kind", "trait", "grade"], path);
+    const { kind, trait, grade } = def;
+    for (const field of ["kind", "trait"]) {
+      if (Object.hasOwn(def, field) && (typeof def[field] !== "string" || !def[field].trim())) {
+        throw new TypeError(path + "." + field + " 須為非空文字");
+      }
+    }
+    const matchesGrade = grade === undefined ? () => true : range(grade, path + ".grade");
+    return ({ def: card }) => (kind === undefined || card.kind === kind) &&
+      (trait === undefined || card.traits?.includes(trait)) && matchesGrade(card.grade);
+  }
+
+  function compileZoneAction(action, path) {
+    const { kind } = action;
+    const reveal = kind === "reveal-top";
+    const keys = ["kind", "player", "filter", "optional"];
+    object(action, reveal ? [...keys, "count", "remainder"] : keys, path);
+    const getPlayer = playerFor(action.player, path + ".player");
+    const matches = action.filter === undefined ? () => true : cardFilter(action.filter, path + ".filter");
+    const optional = action.optional === undefined ? !reveal : action.optional;
+    if (typeof optional !== "boolean") throw new TypeError(path + ".optional 須為布林值");
+    if (reveal) {
+      const count = countOf(action, path);
+      const { remainder } = action;
+      if (!["keep", "discard", "shuffle"].includes(remainder)) throw new TypeError(path + ".remainder 為未知處理方式");
+      return context => context.game.resolveReveal(getPlayer(context), count, [matches], remainder, optional);
+    }
+    if (kind === "search-deck") return context => context.game.searchDeckToHand(getPlayer(context), matches, "從牌庫選一張牌", optional);
+    return async context => {
+      const { game } = context;
+      const state = game.state;
+      const player = getPlayer(context);
+      const card = await game.chooseCard(player, player.discard.filter(matches), "從棄牌區選一張牌", optional);
+      if (card && state === game.state && !state.over && game.takeCard(player.discard, player.hand, card)) {
+        game.logMsg(player.idx, "將棄牌區的「" + card.def.name_zh + "」（" + card.num + "）加入手牌。");
+      }
+    };
   }
 
   function compileCondition(def, path, trigger) {
@@ -118,12 +164,12 @@
         if (i !== 0 || target?.kind !== requiredTarget) throw new TypeError(at + " 須為首個動作並搭配 " + requiredTarget);
         return target.apply;
       }
+      if (["search-deck", "reveal-top", "recover-discard"].includes(kind)) return compileZoneAction(action, at);
       object(action, ["kind", "player", "count"], at);
       const execute = counters.get(kind);
       if (!execute) throw new TypeError(at + ".kind 為未知動作");
       const getPlayer = playerFor(action.player, at + ".player");
-      const { count } = action;
-      if (!Number.isSafeInteger(count) || count <= 0) throw new TypeError(at + ".count 須為正整數");
+      const count = countOf(action, at);
       return context => execute(context, getPlayer(context), count);
     });
     if (target && !["discard-selected", "destroy-selected"].includes(def.actions[0].kind)) {
@@ -133,9 +179,12 @@
       trigger: def.trigger, label: def.label,
       when: conditions("when"), canResolve: conditions("canResolve"),
       choose: target?.choose,
-      resolve(context, selection) {
+      async resolve(context, selection) {
+        const { game } = context;
+        const state = game.state;
         for (const action of actions) {
-          if (context.game.state.over || action(context, selection) === false) break;
+          if (game.state !== state || state.over) break;
+          if (await action(context, selection) === false) break;
         }
       },
     };

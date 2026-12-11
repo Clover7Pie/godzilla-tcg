@@ -88,4 +88,7 @@ node --test "test/*.test.js"   # 固定盤面與共用效果回歸測試
 
 - `when` 和 `canResolve` 中的條件需全部成立。條件可指定 `player`（`owner` 或 `opponent`）、`metric`（`handSize`、`monsterArea` 或 `rage`）和包含上下限的 `range`。亦可用 `event` 指定觸發資料的數值欄位（例如 `area` 或 `to`），與 `range` 比較。
 - `select` 可指定 `hand-card` 或 `battle-area`，並依 `player` 和選填的 `grade` 篩選。手牌由持有者選擇。`optional: true` 時可略過。
-- 動作支援 `draw`、`gain-rage`、`lose-rage`，以 `player` 和正整數 `count` 指定對象及數量。選牌效果須以 `discard-selected` 或 `destroy-selected` 為第一個動作。略過、目標失效或第一個動作失敗時，後續動作停止結算。
+- `draw`、`gain-rage`、`lose-rage` 和 `mill` 以 `player` 和正整數 `count` 指定對象及數量。`mill` 將牌庫頂置入棄牌區，牌庫張數不足時處理現有的牌。
+- 規則使用 `select` 時，須以 `discard-selected` 或 `destroy-selected` 為第一個動作。略過、目標失效或第一個動作失敗時，後續動作停止結算。
+- `search-deck` 和 `recover-discard` 從指定玩家的牌庫或棄牌區選一張加入手牌。選填的 `filter` 可按卡種 `kind`、特徵 `trait` 和等級範圍 `grade` 篩選。指定區域的持有者負責選牌，預設可以略過。搜尋會在選牌後重洗牌庫。
+- `reveal-top` 公開牌庫頂 `count` 張並依 `filter` 提供選牌，預設有符合條件的卡就要選一張。`optional: true` 時可略過。`remainder` 指定剩下的公開卡留在牌庫頂（`keep`）、置入棄牌區（`discard`）或洗回牌庫（`shuffle`）。

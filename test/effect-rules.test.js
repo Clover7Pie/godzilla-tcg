@@ -38,6 +38,12 @@ function putInHand(player, id) {
   return card;
 }
 
+function arrangeDeckTop(game, player, ids) {
+  const arranged = ids.map(id => game.removeFromHand(player, putInHand(player, id).uid));
+  player.deck.unshift(...arranged);
+  return arranged;
+}
+
 test("appearance effects check the event and use the existing card chooser before moving a card", async () => {
   const game = fixture({
     "TEST-0": [{
@@ -301,4 +307,109 @@ test("malformed data identifies the card and invalid field without disabling unr
   game.cards.ALT = { ...game.cards["TEST-1"], id: "ALT", number: "ALT" };
   game.decks.decks.push(alternate);
   assert.doesNotThrow(() => game.start("ALT", "ALT", 0));
+});
+
+test("structured effects search by card attributes and resolve later actions after the search", async () => {
+  const game = fixture(undefined, {
+    "TEST-11": [{ trigger: "strategy-placed", actions: [
+      { kind: "search-deck", player: "owner", filter: { kind: "怪獣", trait: "測試", grade: { max: 1 } } },
+      { kind: "gain-rage", player: "owner", count: 2 },
+    ] }],
+  });
+  const [owner] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  const moved = putInHand(owner, "TEST-10");
+  game.takeCard(owner.hand, owner.deck, moved);
+  const source = putInHand(owner, "TEST-11");
+  const requests = [];
+  game.chooser = { choose(request) {
+    requests.push({ cards: request.hand.map(card => card.num), rage: owner.monster.rage });
+    return { uid: moved.uid };
+  } };
+  await game.playStrategy(owner, source.uid);
+  assert.equal(requests.length, 1);
+  assert.ok(requests[0].cards.length);
+  assert.ok(requests[0].cards.every(id => id === "TEST-10"));
+  assert.equal(requests[0].rage, 0);
+  assert.ok(owner.hand.includes(moved));
+  assert.ok(!owner.deck.includes(moved));
+  assert.equal(owner.monster.rage, 2);
+});
+
+test("revealing a bounded number of cards applies the specified remainder rule", async t => {
+  for (const remainder of ["keep", "discard", "shuffle"]) await t.test(remainder, async () => {
+    const game = fixture(undefined, {
+      "TEST-11": [{ trigger: "strategy-placed", actions: [
+        { kind: "reveal-top", player: "owner", count: 2, filter: { kind: "怪獣" }, remainder },
+      ] }],
+    });
+    const [owner] = game.start("TEST", "TEST", 0).players;
+    await game.openingTurn;
+    const source = putInHand(owner, "TEST-11");
+    const [remainderCard, pickedCard, hiddenCard] = arrangeDeckTop(game, owner, ["TEST-1", "TEST-10", "TEST-8"]);
+    const deckBefore = owner.deck.slice();
+    const requests = [];
+    game.chooser = { choose(request) { requests.push(request); return { uid: pickedCard.uid }; } };
+    await game.playStrategy(owner, source.uid);
+
+    assert.deepEqual(requests.map(request => request.hand.map(card => card.uid)), [[pickedCard.uid]]);
+    const revealed = game.log.find(line => line.includes("公開牌庫頂"));
+    assert.ok(revealed.includes(pickedCard.num) && revealed.includes(remainderCard.num));
+    assert.ok(!revealed.includes(hiddenCard.num));
+    assert.ok(owner.hand.includes(pickedCard));
+    if (remainder === "keep") assert.deepEqual(owner.deck.slice(0, 2), [remainderCard, hiddenCard]);
+    if (remainder === "discard") {
+      assert.deepEqual(owner.discard, [remainderCard]);
+      assert.equal(owner.deck[0], hiddenCard);
+    }
+    if (remainder === "shuffle") {
+      assert.deepEqual(new Set(owner.deck), new Set(deckBefore.filter(card => card !== pickedCard)));
+      assert.equal(owner.deck.length, deckBefore.length - 1);
+    }
+  });
+});
+
+test("milling and recovery share the same discard pile and recover only a filtered card", async () => {
+  const game = fixture(undefined, {
+    "TEST-11": [{ trigger: "strategy-placed", actions: [
+      { kind: "mill", player: "opponent", count: 2 },
+      { kind: "recover-discard", player: "opponent", filter: { trait: "測試" }, optional: false },
+    ] }],
+  });
+  const [owner, opponent] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  const [keepDiscarded, recover, untouched] = arrangeDeckTop(game, opponent, ["TEST-1", "TEST-10", "TEST-8"]);
+  const requests = [];
+  game.chooser = { choose(request) { requests.push(request); return { uid: recover.uid }; } };
+  await game.playStrategy(owner, putInHand(owner, "TEST-11").uid);
+  assert.deepEqual(requests.map(request => [request.player, request.skippable, request.hand.map(card => card.uid)]),
+    [[opponent.idx, false, [recover.uid]]]);
+  assert.deepEqual(opponent.discard, [keepDiscarded]);
+  assert.ok(opponent.hand.includes(recover));
+  assert.equal(opponent.deck[0], untouched);
+});
+
+test("a pending deck search makes no changes when the match ends", { timeout: 1000 }, async () => {
+  const game = fixture(undefined, {
+    "TEST-11": [{ trigger: "strategy-placed", actions: [
+      { kind: "search-deck", player: "owner" }, { kind: "gain-rage", player: "owner", count: 2 },
+    ] }],
+  });
+  const [owner] = game.start("TEST", "TEST", 0).players;
+  await game.openingTurn;
+  const source = putInHand(owner, "TEST-11");
+  const initialDeck = owner.deck.slice();
+  const initialHand = owner.hand.filter(card => card !== source);
+  let respond;
+  const prompted = new Promise(resolve => {
+    game.chooser = { choose: () => new Promise(finish => { respond = finish; resolve(); }) };
+  });
+  const placing = game.playStrategy(owner, source.uid);
+  await prompted;
+  game.surrender(owner.idx);
+  respond({ uid: initialDeck[0].uid });
+  await placing;
+  assert.deepEqual(owner.hand, initialHand);
+  assert.deepEqual(owner.deck, initialDeck);
+  assert.equal(owner.monster.rage, 0);
 });

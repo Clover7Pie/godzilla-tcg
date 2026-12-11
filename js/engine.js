@@ -575,33 +575,36 @@
     return true;
   };
 
-  Game.prototype.searchDeckToHand = async function (p, matches, prompt) {
-    var card = await this.chooseCard(p, p.deck.filter(matches), prompt, true);
-    if (card) {
-      this.takeCard(p.deck, p.hand, card);
+  Game.prototype.searchDeckToHand = async function (p, matches, prompt, optional = true) {
+    var state = this.state;
+    var card = await this.chooseCard(p, p.deck.filter(matches), prompt, optional);
+    if (state !== this.state || state.over) return;
+    if (card && this.takeCard(p.deck, p.hand, card)) {
       this.logMsg(p.idx, "公開「" + card.def.name_zh + "」（" + card.num + "）並加入手牌。");
     }
     shuffle(p.deck);
   };
 
-  Game.prototype.resolveReveal = async function (p, count, filters, remainder) {
+  Game.prototype.resolveReveal = async function (p, count, filters, remainder, optional = false) {
+    var state = this.state;
     var revealed = p.deck.slice(0, count);
     if (revealed.length) this.logMsg(p.idx, "公開牌庫頂：" + revealed.map(c => c.def.name_zh + "（" + c.num + "）").join("、") + "。");
     for (var i = 0; i < filters.length; i++) {
-      var candidates = revealed.filter(filters[i]);
+      var available = revealed.filter(card => p.deck.includes(card));
+      var candidates = available.filter(filters[i]);
       var nextFilter = filters[i + 1];
       if (nextFilter) {
-        var canTakeBoth = candidates.filter(c => revealed.some(other => other !== c && nextFilter(other)));
+        var canTakeBoth = candidates.filter(c => available.some(other => other !== c && nextFilter(other)));
         if (canTakeBoth.length) candidates = canTakeBoth;
       }
-      var selected = await this.chooseCard(p, candidates, "選擇公開卡片加入手牌");
-      if (selected) {
-        this.takeCard(p.deck, p.hand, selected);
+      var selected = await this.chooseCard(p, candidates, "選擇公開卡片加入手牌", optional);
+      if (state !== this.state || state.over) return;
+      if (selected && this.takeCard(p.deck, p.hand, selected)) {
         revealed.splice(revealed.indexOf(selected), 1);
       }
     }
     if (remainder === "shuffle") shuffle(p.deck);
-    else for (var rest of revealed) this.takeCard(p.deck, p.discard, rest);
+    else if (remainder === "discard") for (var rest of revealed) this.takeCard(p.deck, p.discard, rest);
   };
 
   Game.prototype.discardTo = async function (p, n, source = p) {
