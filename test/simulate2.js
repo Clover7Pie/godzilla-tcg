@@ -20,6 +20,7 @@ function countCards(p) {
   let n = p.deck.length + p.hand.length + p.discard.length + p.monsterDeck.length + p.monster.stack.length;
   for (let a = 1; a <= 8; a++) if (p.areas[a]) n += p.areas[a].length;
   n += p.strategies.filter(Boolean).length;
+  for (const slot of p.strategies) if (slot?.under) for (const st of slot.under) n += st.length;
   return n;
 }
 async function playOne(seed) {

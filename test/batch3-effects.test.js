@@ -77,7 +77,7 @@ test("batch 3 binds 36 rage groups, all battle-ready, pending drops to 129", () 
     assert.ok(definitions[id] || expansionEffects[id], id);
   }
   const notReady = cards.filter(c => !rules.isBattleReady(c)).map(c => c.id);
-  assert.equal(notReady.length, 131); // 129 pending + 2 token groups
+  assert.equal(notReady.length, 104); // 102 pending + 2 token groups (Batch 4)
   assert.ok(notReady.includes("BP02-T02") && notReady.includes("BP04-T01"));
 });
 

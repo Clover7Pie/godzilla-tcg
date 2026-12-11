@@ -280,7 +280,7 @@ const { game} = context;
 const state = game.state;
 const player = getPlayer(context);
 const card = await game.chooseCard(player, player.discard.filter(matches), "從棄牌區選一張牌", optional);
-if (card && state === game.state &&!state.over && game.takeCard(player.discard, player.hand, card)) {
+if (card && state === game.state &&!state.over && game.returnDiscardToHand(player, card)) {
 game.logMsg(player.idx, "將棄牌區的「" + card.def.name_zh + "」（" + card.num + "）加入手牌。");
 }
 };
@@ -604,7 +604,8 @@ const getPlayer = playerFor(action.player?? "owner", path + ".player");
 const optional = bool(action.optional, path + ".optional", true);
 return async context => {
 const player = getPlayer(context);
-const occupied = AREAS.filter(area => player.areas[area]);
+const occupied = AREAS.filter(area => player.areas[area] &&
+!(top(player.areas[area]).def.effects || []).includes("immobile"));
 if (occupied.length < 2) return true;
 const first = await context.game.chooseArea(context.owner, occupied, "選擇要交換位置的第 1 張交戰卡", optional, false, player);
 if (first === null) return true;
@@ -750,14 +751,17 @@ selected.push(card);
 candidates = candidates.filter(candidate => candidate!== card);
 }
 }
+if (action.destination === "hand") {
+for (const card of selected) context.game.returnDiscardToHand(player, card);
+} else {
 for (const card of selected) player.discard.splice(player.discard.indexOf(card), 1);
-if (action.destination === "hand") player.hand.push(...selected);
-else if (action.destination === "deck-top") player.deck.unshift(...selected);
+if (action.destination === "deck-top") player.deck.unshift(...selected);
 else {
 player.deck.push(...selected);
 for (let i = player.deck.length - 1; i > 0; i--) {
 const j = Math.floor(Math.random() * (i + 1));
 [player.deck[i], player.deck[j]] = [player.deck[j], player.deck[i]];
+}
 }
 }
 return true;

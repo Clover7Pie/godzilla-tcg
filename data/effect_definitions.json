@@ -3374,5 +3374,84 @@
     }
    ]
   }
+ ],
+ "BP03-027": [
+  {
+   "trigger": "monster-advanced",
+   "when": [
+    {
+     "ownTurn": true
+    },
+    {
+     "eventInvasionStart": true
+    },
+    {
+     "underCount": {
+      "min": 5
+     }
+    }
+   ],
+   "actions": [
+    {
+     "kind": "discard-to",
+     "player": "opponent",
+     "count": 4
+    }
+   ]
+  }
+ ],
+ "BP05-007": [
+  {
+   "trigger": "monster-advanced",
+   "when": [
+    {
+     "ownTurn": true
+    },
+    {
+     "anyOf": [
+      {
+       "event": "to",
+       "range": {
+        "min": 2,
+        "max": 2
+       }
+      },
+      {
+       "event": "to",
+       "range": {
+        "min": 4,
+        "max": 4
+       }
+      },
+      {
+       "event": "to",
+       "range": {
+        "min": 6,
+        "max": 6
+       }
+      },
+      {
+       "event": "to",
+       "range": {
+        "min": 8,
+        "max": 8
+       }
+      }
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "kind": "draw",
+     "player": "owner",
+     "count": 2
+    },
+    {
+     "kind": "discard-hand",
+     "player": "owner",
+     "count": 2
+    }
+   ]
+  }
  ]
 }

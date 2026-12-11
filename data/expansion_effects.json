@@ -608,5 +608,93 @@
  "PR-020": [
   "discard_battle_opp_rage_minus1",
   "rage_plus2_when_opp_rage_zero_own_turn"
+ ],
+ "BP01-014": [
+  "opp_turn_cannot_battle_le5_if_2_battles_awaken4"
+ ],
+ "BP01-014#2": [
+  "opp_turn_cannot_battle_le5_if_2_battles_awaken4"
+ ],
+ "BP01-028": [
+  "cannot_battle_le3_opp_turn"
+ ],
+ "BP01-038": [
+  "repel_retreat_only_50000_awaken6_opp_turn"
+ ],
+ "BP02-017": [
+  "strat_repel_bonus_5000_if_4_battles_own_turn"
+ ],
+ "BP02-029": [
+  "opp_turn_repel_double_same_col_cp"
+ ],
+ "BP02-039": [
+  "hand_biollante_battle_grade_minus3_own_turn"
+ ],
+ "BP03-027": [
+  "reduce_opp_battle_grade2_under3"
+ ],
+ "BP03-063": [
+  "appear_from_discard_on_own_monster_appear_awaken4_own_turn"
+ ],
+ "BP03-068": [
+  "no_invade_own_turn",
+  "strat_move_monster_area3_to8"
+ ],
+ "BP04-006": [
+  "opp_turn_cannot_battle_le5_if_discard_grade1_strategies3"
+ ],
+ "BP04-027": [
+  "no_forward",
+  "main_start_discard_icon2_repel_self"
+ ],
+ "BP04-028": [
+  "opp_turn_hand_strategy_grade_plus3",
+  "opp_deck_appear_discard1_opp_turn"
+ ],
+ "BP04-066": [
+  "opp_turn_hand_strategy_grade_plus2_if_non_green_battle"
+ ],
+ "BP04-068": [
+  "own_turn_hand_strategy_grade_minus_discard_battle_colors_if_no_strategy"
+ ],
+ "BP04-072": [
+  "opp_deck_appear_search1_if_area5_opp_turn"
+ ],
+ "BP04-073": [
+  "opp_return_discard_return1_if_area1_opp_turn"
+ ],
+ "BP04-081": [
+  "no_forward_or_invade_own_turn"
+ ],
+ "BP05-044": [
+  "immobile",
+  "cp_same_col_opp_monster_3000",
+  "cp_nearest_same_col_opp_battle_own_turn"
+ ],
+ "BP05-045": [
+  "cp_plus3000_if_godzilla_tower",
+  "opp_turn_block_strategy_grade_equals_area_if_no_strategy"
+ ],
+ "BP05-052": [
+  "cannot_battle_le6_if_2_battles_opp_turn"
+ ],
+ "BP05-058": [
+  "end_store_own_battles_le4_under_strategy",
+  "strategy_leave_appear_under_battles"
+ ],
+ "BP05-059": [
+  "opp_effect_discard_destoroyah_appear_opp_turn"
+ ],
+ "BP05-060": [
+  "ignore_grade_if_godzilla_iv",
+  "strat_repel_bonus_10000_if_baby_little_jr",
+  "opp_turn_godzilla_monster_loses_abilities"
+ ],
+ "BP05-065": [
+  "hand_battle_grade_plus1_opp_turn"
+ ],
+ "FC01-005": [
+  "monster_appear_reveal5_take_fes_godzilla_own_turn",
+  "own_repel_start_discard_all_hand"
  ]
 }

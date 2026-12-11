@@ -1013,7 +1013,9 @@
   "text_jp": "【相手のターン中】【覚醒４】あなたのエリアに交戦カードが２枚以上いるなら、相手の等級５以下の交戦カードすべては、これと戦闘できない。（撃退フェイズにそれらの撃退力は合計されない）",
   "text_zh": "【對手回合中】【覺醒4】若你的區域內共有2張以上的交戰卡，對手所有等級5以下的交戰卡都無法與此卡戰鬥。（擊退階段不計入這些卡的擊退力。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "opp_turn_cannot_battle_le5_if_2_battles_awaken4"
+  ],
   "image": {
    "picture": "BP01/BP01-014_2.png",
    "drive_id": "1snob4geeIBx7b7awowzb3QnAvcvEyXdl",
@@ -2015,7 +2017,9 @@
   "text_jp": "【相手のターン中】相手の等級３以下の交戦カードすべては、あなたの怪獣カードと戦闘できない。（撃退フェイズにそれらの撃退力は合計されない）",
   "text_zh": "【對手回合中】對手所有等級3以下的交戰卡都無法與你的怪獸卡戰鬥。（擊退階段不計入這些卡的擊退力。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cannot_battle_le3_opp_turn"
+  ],
   "image": {
    "picture": "BP01/BP01-028_2.png",
    "drive_id": null,
@@ -5688,7 +5692,9 @@
   "text_jp": "【あなたのターン中】あなたのエリアに交戦カードが４枚以上いるなら、あなたの撃退力の合計を＋5000。",
   "text_zh": "【你的回合中】若你的區域內有4張以上的交戰卡，你的擊退力合計＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "strat_repel_bonus_5000_if_4_battles_own_turn"
+  ],
   "image": {
    "picture": "BP02/BP02-017.png",
    "drive_id": "1lTmyfKhZGwePPp0gTkC2LAdNj6DBkd5Q",
@@ -6506,7 +6512,9 @@
   "text_jp": "【相手のターン中】撃退フェイズ開始時、そのターン中、これと同じ縦列にいる相手の交戦カードすべての撃退力を２倍にする。(この効果解決時の撃退力を参照する)",
   "text_zh": "【對手回合中】擊退階段開始時，直到該回合結束，使與此卡位於同一縱列的所有對手交戰卡的擊退力變為2倍。（以本效果結算時的擊退力為準）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "opp_turn_repel_double_same_col_cp"
+  ],
   "image": {
    "picture": "BP02/BP02-029.png",
    "drive_id": null,
@@ -6737,7 +6745,9 @@
   "text_jp": "【あなたのターン中】あなたの手札の【《ビオランテ》】を持つ交戦カードすべては等級を－３して出現できる。(出現後は元の等級)",
   "text_zh": "【你的回合中】你手牌中持有《碧奧蘭蒂》的所有交戰卡都可以將等級－3後出現。（出現後恢復原等級）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "hand_biollante_battle_grade_minus3_own_turn"
+  ],
   "image": {
    "picture": "BP02/BP02-039.png",
    "drive_id": null,
@@ -11756,7 +11766,9 @@
   "text_jp": "【あなたのターン中】これの下にカードが３枚以上あるなら、相手のエリアにいる交戦カードすべての等級－２。\n【進攻時】これの下にカードが５枚以上あるなら、相手は自分の手札を４枚になるよう捨てる。",
   "text_zh": "【你的回合中】若此卡下方有3張以上的卡，位於對手區域內的所有交戰卡等級－2。\n【進攻時】若此卡下方有5張以上的卡，對手捨棄自己的手牌至剩下4張。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "reduce_opp_battle_grade2_under3"
+  ],
   "image": {
    "picture": "BP03/BP03-027.png",
    "drive_id": null,
@@ -11784,7 +11796,32 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-advanced",
+    "when": [
+     {
+      "ownTurn": true
+     },
+     {
+      "eventInvasionStart": true
+     },
+     {
+      "underCount": {
+       "min": 5
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "discard-to",
+      "player": "opponent",
+      "count": 4
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-028",
@@ -14531,7 +14568,9 @@
   "text_jp": "【あなたのターン中】【覚醒４】あなたの怪獣カードが出現した時、あなたの捨て札からこれを出現させてよい。(あなたの怪獣カードがエリア４以降にいるなら有効)",
   "text_zh": "【你的回合中】【覺醒4】你的怪獸卡出現時，你可以使此卡從你的棄牌區出現。（你的怪獸卡在區域4或其後時有效）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "appear_from_discard_on_own_monster_appear_awaken4_own_turn"
+  ],
   "image": {
    "picture": "BP03/BP03-063.png",
    "drive_id": null,
@@ -14885,7 +14924,10 @@
   "text_jp": "【あなたのターン中】あなたの怪獣カードは進攻できない。\nエリア３にいるあなたの等級Ⅲ以上の怪獣カードをエリア８に縦方向に移動させる。(その際、エリア４～７にいるあなたの交戦カードは破壊されない)",
   "text_zh": "【你的回合中】你的怪獸卡無法進攻。\n使你位於區域3的等級Ⅲ以上怪獸卡沿縱向移動至區域8。（這次移動不會破壞你位於區域4～7的交戰卡）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "no_invade_own_turn",
+   "strat_move_monster_area3_to8"
+  ],
   "image": {
    "picture": "BP03/BP03-068.png",
    "drive_id": null,
@@ -16833,7 +16875,9 @@
   "text_jp": "【相手のターン中】あなたの捨て札の等級１の戦略カードが３枚以上なら、相手の等級５以下の交戦カードすべては、これと戦闘できない。(撃退フェイズにそれらの撃退力は合計されない)",
   "text_zh": "【對手回合中】若你的棄牌區有3張以上等級1的戰略卡，對手所有等級5以下的交戰卡都不能與此卡戰鬥。（擊退階段不計入這些卡的擊退力。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "opp_turn_cannot_battle_le5_if_discard_grade1_strategies3"
+  ],
   "image": {
    "picture": "BP04/BP04-006.png",
    "drive_id": "1bs9Kj0uUtBFYCzd5dDDmTHHKIAlE6ccv",
@@ -18347,7 +18391,10 @@
   "text_jp": "これは前進も進攻もできない。\n【あなたのターン中】メインフェイズ開始時、あなたの手札の【足２】を１枚捨ててよい。捨てたら、これを撃退する。\n【相手のターン中】メインフェイズ開始時、相手は自分の手札の【足２】を１枚捨ててよい。捨てたら、これを撃退する。",
   "text_zh": "此卡不能前進，也不能進攻。\n【你的回合中】主要階段開始時，你可以捨棄1張手牌中具有【進攻圖示2】的卡。若如此，擊退此卡。\n【對手回合中】主要階段開始時，對手可以捨棄1張自己手牌中具有【進攻圖示2】的卡。若如此，擊退此卡。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "no_forward",
+   "main_start_discard_icon2_repel_self"
+  ],
   "image": {
    "picture": "BP04/BP04-027.png",
    "drive_id": null,
@@ -18409,7 +18456,10 @@
   "text_jp": "【相手のターン中】相手の手札の戦略カードすべての等級＋３。(置いた後は元の等級)\n【相手のターン中】相手が山札から交戦カードを出現させるたび、相手は自分の手札を１枚捨てる。",
   "text_zh": "【對手回合中】對手手牌中的所有戰略卡等級＋3。（放置後恢復原來的等級。）\n【對手回合中】每當對手從牌庫使交戰卡出現時，對手捨棄1張自己的手牌。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "opp_turn_hand_strategy_grade_plus3",
+   "opp_deck_appear_discard1_opp_turn"
+  ],
   "image": {
    "picture": "BP04/BP04-028.png",
    "drive_id": null,
@@ -21082,7 +21132,9 @@
   "text_jp": "【相手のターン中】あなたのエリアに、緑でない交戦カードがいるなら、相手の手札の戦略カードすべての等級＋２。(置いた後は元の等級)",
   "text_zh": "【對手回合中】若你的區域內有非綠色的交戰卡，對手手牌中的所有戰略卡等級＋2。（放置後恢復原來的等級。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "opp_turn_hand_strategy_grade_plus2_if_non_green_battle"
+  ],
   "image": {
    "picture": "BP04/BP04-066.png",
    "drive_id": null,
@@ -21210,7 +21262,9 @@
   "text_jp": "【あなたのターン中】あなたが置いている戦略カードがないなら、あなたの捨て札の交戦カードの色数１につき、あなたの手札の戦略カードすべての等級－１。(置いた後は元の等級)",
   "text_zh": "【你的回合中】若你沒有放置戰略卡，你的棄牌區中交戰卡每有1種顏色，你手牌中的所有戰略卡等級－1。（放置後恢復原來的等級。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "own_turn_hand_strategy_grade_minus_discard_battle_colors_if_no_strategy"
+  ],
   "image": {
    "picture": "BP04/BP04-068.png",
    "drive_id": null,
@@ -21454,7 +21508,9 @@
   "text_jp": "【相手のターン中】相手が山札から交戦カードを出現させるたび、これがエリア５にいるなら、あなたは自分の山札からカードを１枚まで探して手札に加え、山札をシャッフルする。",
   "text_zh": "【對手回合中】每當對手從牌庫使交戰卡出現時，若此卡在區域5，你從自己的牌庫尋找最多1張牌並加入手牌，然後重洗牌庫。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "opp_deck_appear_search1_if_area5_opp_turn"
+  ],
   "image": {
    "picture": "BP04/BP04-072.png",
    "drive_id": null,
@@ -21515,7 +21571,9 @@
   "text_jp": "【相手のターン中】相手が捨て札のカードを手札に戻すたび、これがエリア１にいるなら、あなたは自分の捨て札のカードを１枚まで手札に戻す。",
   "text_zh": "【對手回合中】每當對手將棄牌區的牌返回手牌時，若此卡在區域1，將你自己棄牌區的最多1張牌返回手牌。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "opp_return_discard_return1_if_area1_opp_turn"
+  ],
   "image": {
    "picture": "BP04/BP04-073.png",
    "drive_id": null,
@@ -22029,7 +22087,9 @@
   "text_jp": "【あなたのターン中】あなたの怪獣カードは前進も進攻もできない。",
   "text_zh": "【你的回合中】你的怪獸卡不能前進，也不能進攻。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "no_forward_or_invade_own_turn"
+  ],
   "image": {
    "picture": "BP04/BP04-081.png",
    "drive_id": null,
@@ -24411,7 +24471,61 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-advanced",
+    "when": [
+     {
+      "ownTurn": true
+     },
+     {
+      "anyOf": [
+       {
+        "event": "to",
+        "range": {
+         "min": 2,
+         "max": 2
+        }
+       },
+       {
+        "event": "to",
+        "range": {
+         "min": 4,
+         "max": 4
+        }
+       },
+       {
+        "event": "to",
+        "range": {
+         "min": 6,
+         "max": 6
+        }
+       },
+       {
+        "event": "to",
+        "range": {
+         "min": 8,
+         "max": 8
+        }
+       }
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "kind": "draw",
+      "player": "owner",
+      "count": 2
+     },
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 2
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-008",
@@ -27020,7 +27134,11 @@
   "text_jp": "これは移動しない。(破壊はされる)\nこれが相手の怪獣カードと同じ縦列にいるなら、撃退力＋3000。\n【あなたのターン中】これの撃退力に、これから見て、同じ縦列にいる最も近い相手の交戦カード１枚の撃退力を加える。",
   "text_zh": "此卡不會移動。（仍可被破壞。）\n若此卡與對手的怪獸卡在同一縱列，此卡的擊退力＋3000。\n【你的回合中】此卡的擊退力，加上與此卡同一縱列且距離此卡最近的1張對手交戰卡的擊退力。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "immobile",
+   "cp_same_col_opp_monster_3000",
+   "cp_nearest_same_col_opp_battle_own_turn"
+  ],
   "image": {
    "picture": "BP05/BP05-044.png",
    "drive_id": null,
@@ -27082,7 +27200,10 @@
   "text_jp": "あなたのエリアに「ゴジラタワー」がいるなら、これの撃退力＋3000。\n【相手のターン中】相手が戦略カードを置いていないなら、相手は手札から、元の等級がこれがいるエリアの数字と同じ等級の戦略カードを置くことができない。（例えばエリア３にいるなら、元の等級が３の戦略カードは置けない）",
   "text_zh": "若你的區域內有「哥吉拉塔」，此卡的擊退力＋3000。\n【對手回合中】若對手沒有放置戰略卡，對手不能從手牌放置原始等級與此卡所在區域號碼相同的戰略卡。（例如此卡在區域3時，對手不能放置原始等級為3的戰略卡。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_plus3000_if_godzilla_tower",
+   "opp_turn_block_strategy_grade_equals_area_if_no_strategy"
+  ],
   "image": {
    "picture": "BP05/BP05-045.png",
    "drive_id": null,
@@ -27508,7 +27629,9 @@
   "text_jp": "【相手のターン中】あなたのエリアに交戦カードが２枚以上いるなら、相手の等級６以下の交戦カードすべてはあなたの怪獣カードと戦闘できない。(撃退フェイズにそれらの撃退力は合計されない)",
   "text_zh": "【對手回合中】若你的區域內有2張以上交戰卡，對手所有等級6以下的交戰卡都不能與你的怪獸卡戰鬥。（擊退階段不計入這些卡的擊退力。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cannot_battle_le6_if_2_battles_opp_turn"
+  ],
   "image": {
    "picture": "BP05/BP05-052.png",
    "drive_id": null,
@@ -28077,7 +28200,10 @@
   "text_jp": "【あなたのターン中】エンドフェイズ開始時、あなたのエリアにいる等級４以下の交戦カードをすべて、重ねたままでこれの下に置く。\nこれが戦略カード置き場から離れた時、これの下の交戦カードをそれぞれ、重ねたままで出現させる。(進化などは重ねたまま移動する。出現させるエリアは選べる)",
   "text_zh": "【你的回合中】結束階段開始時，將你區域內所有等級4以下的交戰卡放在此卡下方，原本疊放的牌維持疊放。\n此卡離開戰略卡放置區時，使此卡下方的各張交戰卡分別出現，原本疊放的牌維持疊放。（因進化等原因疊放的牌一起移動。可選擇出現的區域。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "end_store_own_battles_le4_under_strategy",
+   "strategy_leave_appear_under_battles"
+  ],
   "image": {
    "picture": "BP05/BP05-058.png",
    "drive_id": null,
@@ -28136,7 +28262,9 @@
   "text_jp": "【相手のターン中】相手の効果であなたが【《デストロイア＠》⁆を持つ交戦カードを手札から捨てた時、それを出現させてよい。(等級は無視できる)",
   "text_zh": "【對手回合中】因對手的效果從手牌捨棄具有《戴斯特洛伊亞》特徵的交戰卡時，你可以使該卡出現。（可無視等級。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "opp_effect_discard_destoroyah_appear_opp_turn"
+  ],
   "image": {
    "picture": "BP05/BP05-059.png",
    "drive_id": null,
@@ -28195,7 +28323,11 @@
   "text_jp": "あなたの怪獣カードが【《ゴジラ》】を持つ等級Ⅳなら、これは等級を無視して手札から発動できる。\nあなたのエリアに、【《ベビーゴジラ》】か【《リトルゴジラ》】か【《ゴジラジュニア》】を持つ交戦カードがいるなら、あなたの撃退力の合計を＋10000。\n【相手のターン中】あなたの【《ゴジラ》】を持つ怪獣カードは能力を失う。",
   "text_zh": "若你的怪獸卡為等級Ⅳ且具有《哥吉拉》特徵，此卡可無視等級從手牌發動。\n若你的區域內有具有《哥吉拉寶寶》、《小哥吉拉》或《哥吉拉二世》特徵的交戰卡，你的擊退力合計＋10000。\n【對手回合中】你具有《哥吉拉》特徵的怪獸卡失去能力。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "ignore_grade_if_godzilla_iv",
+   "strat_repel_bonus_10000_if_baby_little_jr",
+   "opp_turn_godzilla_monster_loses_abilities"
+  ],
   "image": {
    "picture": "BP05/BP05-060.png",
    "drive_id": null,
@@ -28605,7 +28737,9 @@
   "text_jp": "【相手のターン中】相手の手札の交戦カードすべての等級＋１。(出現後は元の等級)",
   "text_zh": "【對手回合中】對手手牌中的所有交戰卡等級＋1。（出現後恢復原來的等級。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "hand_battle_grade_plus1_opp_turn"
+  ],
   "image": {
    "picture": "BP05/BP05-065.png",
    "drive_id": null,
@@ -29657,7 +29791,10 @@
   "text_jp": "【あなたのターン中】あなたの怪獣カードが出現した時、あなたの山札を上から５枚公開し、その中の【《フェス・ゴジラ》】を持つカードをすべて手札に加え、残りを捨て札にする。\nあなたの撃退フェイズ開始時、あなたの手札をすべて捨てる。",
   "text_zh": "【你的回合中】你的怪獸卡出現時，公開你牌庫頂的5張牌。將其中所有持有《祭典哥吉拉》的卡加入手牌，其餘置入棄牌區。\n你的擊退階段開始時，捨棄你所有的手牌。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "monster_appear_reveal5_take_fes_godzilla_own_turn",
+   "own_repel_start_discard_all_hand"
+  ],
   "image": {
    "picture": "FC01/FC01-005.png",
    "drive_id": "1Yp9AJPfDa1y16sv1KS7bWEdsp_3VRow8",
@@ -29935,7 +30072,9 @@
   "text_jp": "【相手のターン中】【覚醒４】あなたのエリアに交戦カードが２枚以上いるなら、相手の等級５以下の交戦カードすべては、これと戦闘できない。",
   "text_zh": "【對手回合中】【覺醒4】若你的區域內共有2張以上的交戰卡，對手所有等級5以下的交戰卡都無法與此卡戰鬥。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "opp_turn_cannot_battle_le5_if_2_battles_awaken4"
+  ],
   "image": {
    "picture": "PR/BP01-014_2.png",
    "drive_id": "1qZKtgDHWXmCZxhv5wapm7yVyMest3xFQ",
@@ -30509,7 +30648,9 @@
   "text_jp": "【相手のターン中】【覚醒６】これは撃退力50000以下では撃退されず、その際に撃退されたかのように移動のみ行う。（これがエリア６以降にいて相手の撃退力が合計50000以下なら有効）",
   "text_zh": "【對手回合中】【覺醒6】擊退力為50000以下時，此卡不會被擊退，只會執行被擊退時的移動。（此卡位於區域6或其後，且對手的總擊退力為50000以下時有效。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "repel_retreat_only_50000_awaken6_opp_turn"
+  ],
   "image": {
    "picture": "PR/BP01-038_1.png",
    "drive_id": "1chJtpbiNjaILPMzKHoSiVaOBHrDbsZzd",

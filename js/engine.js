@@ -27,6 +27,15 @@
     if (Math.abs(a - b) === 1) return true;
     return FRONT_BACK[a] === b;
   }
+  // Playmat coordinates (index.html) for "nearest" comparisons across mats;
+  // the opponent mat is rotated 180 degrees.
+  var AREA_X = { 1: 14.55, 2: 29.45, 3: 44.24, 8: 44.24, 4: 59.10, 7: 59.10, 5: 73.99, 6: 73.99 };
+  var AREA_Y = { 1: 59.17, 2: 59.17, 3: 59.17, 4: 59.17, 5: 59.17, 6: 18.33, 7: 18.33, 8: 6.57 };
+  function areaDistance(myArea, oppArea) {
+    var dx = (AREA_X[myArea] + 5.76) - (100 - AREA_X[oppArea] - 5.76);
+    var dy = (100 + AREA_Y[myArea] + 14.73) - (100 - AREA_Y[oppArea] - 14.73);
+    return Math.hypot(dx, dy);
+  }
   function hasFx(def, tag) { return def.effects && def.effects.indexOf(tag) >= 0; }
   function hasTrait(def, trait) { return def.traits && def.traits.indexOf(trait) >= 0; }
   function nameAliasJp(def) {
@@ -232,8 +241,10 @@
       if (slot && slot.placedTurn < s.turn && !hasFx(slot.card.def, "base") && !hasFx(slot.card.def, "persistent_strategy")) {
         this.logMsg(p.idx, "捨棄上回合的戰略卡「" + p.strategies[i].card.def.name_zh + "」。");
         var discardedStrategy = p.strategies[i].card;
+        var leavingSlot = p.strategies[i];
         p.discard.push(discardedStrategy);
         p.strategies[i] = null;
+        this.onStrategyLeave(p, leavingSlot);
         this.onStrategyToDiscard(p, discardedStrategy);
       }
     }
@@ -284,6 +295,21 @@
         }
       });
     }
+    // Batch 4 BP04-027: at either player's main phase start, the turn player
+    // may discard an advance-icon-2 hand card to repel this monster.
+    for (let owner of [p, o]) {
+      if (!hasFx(this.monsterDef(owner), "main_start_discard_icon2_repel_self")) continue;
+      let monsterCard = top(owner.monster.stack);
+      this.queueAbility(owner, "「" + monsterCard.def.name_zh + "」主要階段開始", async () => {
+        if (top(owner.monster.stack) !== monsterCard) return;
+        var candidates = p.hand.filter(c => c.def.advance_icon === 2);
+        if (!candidates.length) return;
+        var paid = await this.chooseCard(p, candidates,
+          "捨棄 1 張進攻圖示 2 的手牌，使「" + monsterCard.def.name_zh + "」被擊退（可跳過）", true, true);
+        if (paid && this.discardHandCard(p, paid, p) &&
+            top(owner.monster.stack) === monsterCard) this.repelMonster(owner);
+      });
+    }
     this.queueFieldEffects("main-start", p);
     if (!this.abilities.length) { s.phase = "main"; return; }
     return this.resolveAbilities().then(function () { if (!s.over) s.phase = "main"; });
@@ -291,7 +317,19 @@
 
   // ---- stats ----
   Game.prototype.monsterGrade = function (p) { return top(p.monster.stack).def.grade; };
-  Game.prototype.monsterDef = function (p) { return top(p.monster.stack).def; };
+  // Batch 4: BP05-060 makes a Godzilla-trait monster lose its abilities
+  // during the opponent's turn. monsterDef returns a tagless copy then, so
+  // every hasFx(monsterDef) check (threat, grades, advance, watchers) is off.
+  Game.prototype.monsterAbilitiesLost = function (p) {
+    if (!this.state || this.state.current === p.idx) return false;
+    var def = top(p.monster.stack)?.def;
+    return !!def && hasTrait(def, "哥吉拉") &&
+      p.strategies.some(slot => slot && hasFx(slot.card.def, "opp_turn_godzilla_monster_loses_abilities"));
+  };
+  Game.prototype.monsterDef = function (p) {
+    var def = top(p.monster.stack).def;
+    return this.monsterAbilitiesLost(p) ? Object.assign({}, def, { effects: [] }) : def;
+  };
   Game.prototype.monsterThreat = function (p) {
     var m = p.monster, def = this.monsterDef(p);
     var t = def.threat || 0;
@@ -407,6 +445,23 @@
     if (hasFx(mdef2, "cp_adjacent_trait_aura_5000") && m.area % 2 === 1 &&
         Math.abs(area - m.area) === 1 &&
         ["哥吉拉寶寶", "小哥吉拉", "哥吉拉二世"].some(t => hasTrait(def, t))) cp += 5000;
+    // Batch 4: BP02-029 doubles same-column opponent CP for the turn; the
+    // bonus snapshot is stored on the card at repel-start resolution.
+    var selfCard = top(stack);
+    if (selfCard.cpDoubleBonus && selfCard.cpDoubleTurn === this.state.turn) cp += selfCard.cpDoubleBonus;
+    // Batch 4: Godzilla Tower (BP05-044) and Gigan 1972 (BP05-045).
+    if (hasFx(def, "cp_same_col_opp_monster_3000") && sameColumn(area, o.monster.area)) cp += 3000;
+    if (hasFx(def, "cp_plus3000_if_godzilla_tower") &&
+        battleCards(p).some(c => hasNameJp(c.def, "ゴジラタワー"))) cp += 3000;
+    if (hasFx(def, "cp_nearest_same_col_opp_battle_own_turn") && this.state.current === p.idx) {
+      var nearest = null, nearestDist = Infinity;
+      for (var oa of COL[area] || []) {
+        if (!o.areas[oa]) continue;
+        var dist = areaDistance(area, oa);
+        if (dist < nearestDist) { nearestDist = dist; nearest = oa; }
+      }
+      if (nearest !== null) cp += this.battleCP(o, nearest);
+    }
     return Math.max(0, cp);
   };
 
@@ -423,13 +478,29 @@
     return Math.max(0, grade);
   };
 
+  // Batch 4: battle cards that "cannot battle" the defender monster do not
+  // add their CP to the repel total (rule 5.16.1).
+  Game.prototype.battleCannotFight = function (p, area) {
+    var o = this.opp(p), grade = this.battleGrade(p, area), odef = this.monsterDef(o);
+    if (hasFx(odef, "opp_turn_cannot_battle_le5_if_2_battles_awaken4") &&
+        o.monster.area >= 4 && battleCards(o).length >= 2 && grade <= 5) return true;
+    if (hasFx(odef, "opp_turn_cannot_battle_le5_if_discard_grade1_strategies3") &&
+        o.discard.filter(c => c.def.kind === "戦略" && c.def.grade === 1).length >= 3 &&
+        grade <= 5) return true;
+    return o.strategies.some(slot => slot &&
+      ((hasFx(slot.card.def, "cannot_battle_le3_opp_turn") && grade <= 3) ||
+       (hasFx(slot.card.def, "cannot_battle_le6_if_2_battles_opp_turn") &&
+        battleCards(o).length >= 2 && grade <= 6)));
+  };
+
   Game.prototype.repelTotal = function (p) {
     var o = this.opp(p);
     var def = this.monsterDef(p);
     var hasMothra = battleCards(p).some(c => hasTrait(c.def, "摩斯拉"));
     var total = AREAS.reduce((sum, area) => {
       var stack = p.areas[area];
-      return !stack || (hasFx(top(stack).def, "cp_requires_mothra") && !hasMothra) ? sum : sum + this.battleCP(p, area);
+      return !stack || this.battleCannotFight(p, area) ||
+        (hasFx(top(stack).def, "cp_requires_mothra") && !hasMothra) ? sum : sum + this.battleCP(p, area);
     }, 0);
     if (hasFx(def, "repel_bonus_fest_neighbors") && AREAS.filter(a => adjacent(a, p.monster.area))
       .every(a => p.areas[a] && hasTrait(top(p.areas[a]).def, "祭典哥吉拉"))) total += 10000;
@@ -444,9 +515,16 @@
       });
       if (hasVS) total += 10000;
     }
-    // BP01-062: +10000 per copy while a Destoroyah battle is in your areas
+    // Batch 4: BP05-060 repel bonus has no turn restriction in its text.
+    p.strategies.forEach(function (s) {
+      if (s && hasFx(s.card.def, "strat_repel_bonus_10000_if_baby_little_jr") &&
+          battleCards(p).some(c => ["哥吉拉寶寶", "小哥吉拉", "哥吉拉二世"]
+            .some(t => hasTrait(c.def, t)))) total += 10000;
+    });
     if (this.state.current !== p.idx) return total;
     p.strategies.forEach(function (s) {
+      if (s && hasFx(s.card.def, "strat_repel_bonus_5000_if_4_battles_own_turn") &&
+          battleCards(p).length >= 4) total += 5000;
       if (s && hasFx(s.card.def, "strat_repel_bonus_crystals") && crystalCount(p) >= 3) total += 20000;
       if (s && hasFx(s.card.def, "strat_repel_bonus_5000_ghidorah_own_turn") &&
           (hasTrait(def, "基多拉") || hasTrait(def, "王者基多拉"))) total += 5000;
@@ -478,6 +556,11 @@
     if (hasFx(def, "play_grade_minus2_if_discard_evolution_biollante") &&
         p.discard.some(c => (c.def.keywords || []).some(k => k.startsWith("進化")) && hasTrait(c.def, "碧奧蘭蒂"))) g -= 2;
     if (hasFx(def, "play_grade_minus2_if_opp_strategies2") && this.opp(p).strategies.filter(Boolean).length >= 2) g -= 2;
+    // Batch 4 hand battle grade modifiers (field grade stays original).
+    if (this.state.current === p.idx && hasTrait(def, "碧奧蘭蒂") &&
+        p.strategies.some(slot => slot && hasFx(slot.card.def, "hand_biollante_battle_grade_minus3_own_turn"))) g -= 3;
+    if (this.state.current === p.idx &&
+        this.opp(p).strategies.some(slot => slot && hasFx(slot.card.def, "hand_battle_grade_plus1_opp_turn"))) g += 1;
     return Math.max(0, g);
   };
 
@@ -489,12 +572,44 @@
     return p.strategies.some(slot => !slot) && !(this.state.current === p.idx &&
       this.opp(p).strategies.some(slot => slot && hasFx(slot.card.def, "block_opp_strategy")));
   };
-  Game.prototype.canPlayStrategy = function (p, card) {
-    var grade = card.def.grade;
-    if (hasFx(card.def, "strategy_grade_minus2_overwhelm") && p.monster.area >= this.opp(p).monster.area) grade -= 2;
-    if (hasFx(card.def, "strategy_grade_minus2_if_opp_strategy") && this.opp(p).strategies.some(Boolean)) grade -= 2;
+  // Effective grade of a strategy card in hand (Batch 4 modifiers included).
+  Game.prototype.effectiveStrategyGrade = function (card, p) {
+    var grade = card.def.grade, o = this.opp(p);
+    if (hasFx(card.def, "strategy_grade_minus2_overwhelm") && p.monster.area >= o.monster.area) grade -= 2;
+    if (hasFx(card.def, "strategy_grade_minus2_if_opp_strategy") && o.strategies.some(Boolean)) grade -= 2;
     if (hasFx(card.def, "strategy_grade_minus1_per_invaded_step")) grade -= (p.invadedSteps || 0);
-    return Math.max(0, grade) <= p.monster.area && this.canPlaceStrategy(p);
+    if (this.state.current === p.idx) {
+      // Opponent's monster / field battle raising your hand strategy grades.
+      if (hasFx(this.monsterDef(o), "opp_turn_hand_strategy_grade_plus3")) grade += 3;
+      if (battleCards(o).some(c => hasFx(c.def, "opp_turn_hand_strategy_grade_plus2_if_non_green_battle")) &&
+          battleCards(o).some(c => !rules.colorsOf(c.def).includes("緑"))) grade += 2;
+      // BP04-068 on your field: -1 per color among discard battle cards.
+      if (!p.strategies.some(Boolean) &&
+          battleCards(p).some(c => hasFx(c.def, "own_turn_hand_strategy_grade_minus_discard_battle_colors_if_no_strategy"))) {
+        var discardColors = new Set();
+        for (var c of p.discard) {
+          if (c.def.kind === "交戦") for (var color of rules.colorsOf(c.def)) discardColors.add(color);
+        }
+        grade -= discardColors.size;
+      }
+      // BP05-060 may be activated ignoring grade beside a grade IV Godzilla.
+      if (hasFx(card.def, "ignore_grade_if_godzilla_iv") && this.monsterGrade(p) === 4 &&
+          hasTrait(top(p.monster.stack).def, "哥吉拉")) grade = 0;
+    }
+    return Math.max(0, grade);
+  };
+  Game.prototype.canPlayStrategy = function (p, card) {
+    // Batch 4 BP05-045: with no strategy placed, the opponent cannot place a
+    // hand strategy whose original grade equals this card's area number.
+    if (this.state.current === p.idx && !p.strategies.some(Boolean)) {
+      var o = this.opp(p);
+      for (var area of AREAS) {
+        var stack = o.areas[area];
+        if (stack && hasFx(top(stack).def, "opp_turn_block_strategy_grade_equals_area_if_no_strategy") &&
+            card.def.grade === area) return false;
+      }
+    }
+    return this.effectiveStrategyGrade(card, p) <= p.monster.area && this.canPlaceStrategy(p);
   };
   Game.prototype.monsterPlayMode = function (p, card) {
     var cur = this.monsterDef(p);
@@ -512,6 +627,10 @@
   };
   Game.prototype.canAdvance = function (p) {
     if (hasFx(this.monsterDef(p), "no_forward")) return false;
+    // Batch 4: BP03-068 / BP04-081 forbid invasion on your own turn.
+    if (this.state.current === p.idx && p.strategies.some(slot => slot &&
+        (hasFx(slot.card.def, "no_invade_own_turn") ||
+         hasFx(slot.card.def, "no_forward_or_invade_own_turn")))) return false;
     var o = this.opp(p);
     // BP02-068: opponent battle in same column as your monster blocks advance
     for (var a = 1; a <= 8; a++) {
@@ -549,6 +668,8 @@
   Game.prototype.queueCardEffects = function (trigger, owner, card, event) {
     var effects = this.effectRules.get(card.num);
     if (!effects || this.state.over) return;
+    // Batch 4: a monster that lost its abilities (BP05-060) triggers nothing.
+    if (top(owner.monster.stack) === card && this.monsterAbilitiesLost(owner)) return;
     var state = this.state;
     var context = { game: this, owner: owner, card: card, event: event };
     for (let effect of effects) {
@@ -687,6 +808,25 @@
     else if (remainder === "discard") for (var rest of revealed) this.takeCard(p.deck, p.discard, rest);
   };
 
+  // Central discard -> hand path (Batch 4 BP04-073 watches this).
+  Game.prototype.returnDiscardToHand = function (p, card) {
+    if (!this.takeCard(p.discard, p.hand, card)) return false;
+    if (this.state.current === p.idx) {
+      var o = this.opp(p);
+      for (let battle of battleCards(o)) {
+        if (!hasFx(battle.def, "opp_return_discard_return1_if_area1_opp_turn") ||
+            this.battleAreaOf(o, battle) !== 1) continue;
+        this.queueAbility(o, "「" + battle.def.name_zh + "」棄牌回手", async () => {
+          if (this.battleAreaOf(o, battle) !== 1 || !o.discard.length) return;
+          var back = await this.chooseCard(o, o.discard.slice(),
+            "選擇至多 1 張棄牌區卡片加入手牌", true, true);
+          if (back) this.returnDiscardToHand(o, back);
+        });
+      }
+    }
+    return true;
+  };
+
   Game.prototype.discardTo = async function (p, n, source = p) {
     var keepCount = Math.max(0, n);
     var choices = p.hand.slice();
@@ -716,6 +856,21 @@
         if (!p.discard.includes(card)) return;
         var area = await this.chooseArea(p, this.battleAreas(p, card), "選擇火焰拉頓出現的區域（可跳過）", true, true);
         if (area !== null) {
+          p.discard.splice(p.discard.indexOf(card), 1);
+          this.placeBattle(p, card, area, "discard");
+        }
+      });
+    }
+    // Batch 4 BP05-059: on the opponent's turn, a Destoroyah battle card
+    // discarded by an opponent effect may appear ignoring grade.
+    if (source !== p && this.state.current !== p.idx && card.def.kind === "交戦" &&
+        hasTrait(card.def, "戴斯特洛伊亞") &&
+        p.strategies.some(slot => slot && hasFx(slot.card.def, "opp_effect_discard_destoroyah_appear_opp_turn"))) {
+      this.queueAbility(p, "「" + card.def.name_zh + "」從棄牌區出現", async () => {
+        if (!p.discard.includes(card)) return;
+        var area = await this.chooseArea(p, this.battleAreas(p, card),
+          "選擇「" + card.def.name_zh + "」出現的區域（可跳過）", true, true);
+        if (area !== null && p.discard.includes(card)) {
           p.discard.splice(p.discard.indexOf(card), 1);
           this.placeBattle(p, card, area, "discard");
         }
@@ -874,8 +1029,7 @@
           return c.def.kind === "怪獣" && hasTrait(c.def, "王者基多拉");
         }), "【逆襲】選擇要從棄牌區返回手牌的《王者基多拉》怪獸卡", true);
         if (kg) {
-          owner.discard.splice(owner.discard.indexOf(kg), 1);
-          owner.hand.push(kg);
+          this.returnDiscardToHand(owner, kg);
           this.logMsg(owner.idx, "將棄牌區的「" + kg.def.name_zh + "」返回手牌。");
         }
       });
@@ -885,7 +1039,7 @@
         if (owner.discard.filter(c => c.def.kind === "交戦" && rules.colorsOf(c.def).includes("緑")).length < 5) return;
         var rodan = await this.chooseCard(owner, owner.discard.filter(c => c.def.kind === "交戦" && hasTrait(c.def, "拉頓")),
           "選擇最多 1 張《拉頓》交戰卡返回手牌", true);
-        if (rodan) this.takeCard(owner.discard, owner.hand, rodan);
+        if (rodan) this.returnDiscardToHand(owner, rodan);
       });
     }
     // Batch 2 destroy watchers
@@ -930,7 +1084,7 @@
         var target = await this.chooseCard(owner, owner.discard.filter(c =>
           c.def.kind === "怪獣" && hasTrait(c.def, "護國聖獸")),
           "【逆襲】選擇最多 1 張《護國聖獸》怪獸卡返回手牌", true);
-        if (target) this.takeCard(owner.discard, owner.hand, target);
+        if (target) this.returnDiscardToHand(owner, target);
       });
     }
     this.queueCardEffects("battle-destroyed", owner, topCard, { area: area, source: source, cause: cause });
@@ -940,6 +1094,7 @@
   // Move a battle stack, destroying any occupant of the destination (replace).
   Game.prototype.moveBattleTo = function (p, from, to) {
     if (!p.areas[from] || from === to) return;
+    if (hasFx(top(p.areas[from]).def, "immobile")) return;
     if (p.areas[to]) this.destroyBattle(p, to, p, "replace");
     this.moveBattle(p, from, to);
   };
@@ -959,8 +1114,27 @@
     this.queueAbility(p, "「" + card.def.name_zh + "」返回手牌", async () => {
       if (!p.discard.includes(card)) return;
       var req = { kind: "yes-no", player: p.idx, prompt: "要將「" + card.def.name_zh + "」從棄牌區返回手牌嗎？" };
-      if ((await this.chooseOrDefault(req, { yes: false }))?.yes && this.takeCard(p.discard, p.hand, card)) {
+      if ((await this.chooseOrDefault(req, { yes: false }))?.yes && this.returnDiscardToHand(p, card)) {
         this.logMsg(p.idx, "將「" + card.def.name_zh + "」返回手牌。");
+      }
+    });
+  };
+
+  // Batch 4 BP05-058: battle stacks stored under this strategy appear
+  // (stacks intact, areas chosen) when it leaves the strategy area.
+  Game.prototype.onStrategyLeave = function (p, slot) {
+    if (!slot?.under?.length) return;
+    var stacks = slot.under.splice(0);
+    this.queueAbility(p, "「" + slot.card.def.name_zh + "」下方交戰卡出現", async () => {
+      for (let stack of stacks) {
+        var card = top(stack);
+        var area = await this.chooseArea(p, this.battleAreas(p, card),
+          "選擇「" + card.def.name_zh + "」出現的區域", false, true);
+        if (area === null) area = this.battleAreas(p, card)[0];
+        if (p.areas[area]) this.destroyBattle(p, area, p, "replace");
+        p.areas[area] = stack;
+        this.logMsg(p.idx, "的「" + card.def.name_zh + "」在區域 " + area + " 出現。");
+        this.queueBattleAppear(p, card, false, "effect");
       }
     });
   };
@@ -972,9 +1146,11 @@
       this.logMsg(p.idx, "的戰略卡「" + card.def.name_zh + "」不受", source?.idx ?? this.opp(p).idx, "效果破壞。");
       return false;
     }
+    var leaving = p.strategies[slot];
     p.strategies[slot] = null;
     p.discard.push(card);
     this.logMsg(p.idx, "的「" + card.def.name_zh + "」被破壞。");
+    this.onStrategyLeave(p, leaving);
     this.onStrategyToDiscard(p, card);
     return true;
   };
@@ -992,6 +1168,11 @@
   Game.prototype.advanceMonster = function (p, steps, invasionCost = null, source = p) {
     var def = this.monsterDef(p);
     if (hasFx(def, "no_forward") || this.blockedEffectMovement(p, source)) return false;
+    // Batch 4: BP04-081 forbids forward movement and invasion on your turn;
+    // BP03-068 forbids invasion only.
+    if (this.state.current === p.idx && p.strategies.some(slot => slot &&
+        (hasFx(slot.card.def, "no_forward_or_invade_own_turn") ||
+         (invasionCost && hasFx(slot.card.def, "no_invade_own_turn"))))) return false;
     var moved = false, basesQueued = false;
     for (var i = 0; i < steps; i++) {
       if (this.state.over) return moved;
@@ -1365,10 +1546,13 @@
 
   Game.prototype.moveBattle = function (p, from, to) {
     var card = top(p.areas[from]);
+    // Batch 4 BP05-044 does not move.
+    if (hasFx(card.def, "immobile")) return false;
     p.areas[to] = p.areas[from];
     p.areas[from] = null;
     this.logMsg(p.idx, "的「" + card.def.name_zh + "」移至區域 " + to + "。");
     if (card.pairedUid) this.destroyBattle(p, to);
+    return true;
   };
 
   Game.prototype.appearFrom = async function (p, origin, predicate, count, optional = false, allowed = AREAS) {
@@ -1444,6 +1628,22 @@
         });
       }
     }
+    // Batch 4: opponent-turn watchers for battle cards appearing from deck.
+    if (origin === "deck" && this.state.current === p.idx) {
+      var watcher = this.opp(p);
+      if (hasFx(this.monsterDef(watcher), "opp_deck_appear_discard1_opp_turn")) {
+        this.queueAbility(watcher, "「" + this.monsterDef(watcher).name_zh + "」對手從牌庫出現交戰卡",
+          () => this.discardTo(p, p.hand.length - 1, watcher));
+      }
+      for (let battle of battleCards(watcher)) {
+        if (!hasFx(battle.def, "opp_deck_appear_search1_if_area5_opp_turn") ||
+            this.battleAreaOf(watcher, battle) !== 5) continue;
+        this.queueAbility(watcher, "「" + battle.def.name_zh + "」對手從牌庫出現交戰卡", async () => {
+          if (this.battleAreaOf(watcher, battle) !== 5) return;
+          await this.searchDeckToHand(watcher, () => true, "從牌庫搜尋至多 1 張卡加入手牌", true);
+        });
+      }
+    }
   };
 
   Game.prototype.onBattleAppear = async function (p, card, evolved) {
@@ -1507,11 +1707,41 @@
   };
 
   Game.prototype.queueMonsterAppear = function (p, card, origin = "effect") {
-    if (card.def.effects?.some(function (tag) { return tag.startsWith("appear_"); })) {
+    if (!this.monsterAbilitiesLost(p) &&
+        card.def.effects?.some(function (tag) { return tag.startsWith("appear_"); })) {
       this.queueAbility(p, "「" + card.def.name_zh + "」【出現時】", () => this.onMonsterAppear(p, card));
     }
     this.queueCardEffects("monster-appeared", p, card, { area: p.monster.area, origin: origin });
     if (this.state.current !== p.idx) return;
+    // Batch 4 BP03-063: may appear from discard when your monster appears.
+    if (p.monster.area >= 4) {
+      for (let candidate of p.discard.filter(c =>
+        hasFx(c.def, "appear_from_discard_on_own_monster_appear_awaken4_own_turn"))) {
+        this.queueAbility(p, "「" + candidate.def.name_zh + "」從棄牌區出現", async () => {
+          if (!p.discard.includes(candidate) || p.monster.area < 4) return;
+          var area = await this.chooseArea(p, this.battleAreas(p, candidate),
+            "選擇「" + candidate.def.name_zh + "」出現的區域（可跳過）", true, true);
+          if (area !== null && p.discard.includes(candidate)) {
+            p.discard.splice(p.discard.indexOf(candidate), 1);
+            this.placeBattle(p, candidate, area, "discard");
+          }
+        });
+      }
+    }
+    // Batch 4 FC01-005: reveal top 5, take every Fes Godzilla, discard rest.
+    for (let slot of p.strategies) {
+      if (!slot || !hasFx(slot.card.def, "monster_appear_reveal5_take_fes_godzilla_own_turn")) continue;
+      let strategyCard = slot.card;
+      this.queueAbility(p, "「" + strategyCard.def.name_zh + "」怪獸出現", () => {
+        if (!p.strategies.some(s => s?.card === strategyCard)) return;
+        var revealed = p.deck.slice(0, 5);
+        if (revealed.length) this.logMsg(p.idx, "公開牌庫頂：" +
+          revealed.map(c => c.def.name_zh + "（" + c.num + "）").join("、") + "。");
+        for (var c of revealed) {
+          this.takeCard(p.deck, hasTrait(c.def, "祭典哥吉拉") ? p.hand : p.discard, c);
+        }
+      });
+    }
     for (let area of AREAS) {
       let battle = p.areas[area] && top(p.areas[area]);
       if (!battle || !hasFx(battle.def, "move_on_own_monster_appear")) continue;
@@ -1676,8 +1906,7 @@
         return c.def.kind === "戦略" && hasNameJp(c.def, VS_DESTOROYAH);
       }), "選擇 1 張「哥吉拉VS戴斯特洛伊亞」返回手牌");
       if (vs) {
-        p.discard.splice(p.discard.indexOf(vs), 1);
-        p.hand.push(vs);
+        this.returnDiscardToHand(p, vs);
         this.logMsg(p.idx, "將棄牌區的「" + vs.def.name_zh + "」返回手牌。");
       }
     }
@@ -1717,6 +1946,14 @@
 
   Game.prototype.resolveStrategy = async function (p, card) {
     var def = card.def, o = this.opp(p);
+    // Batch 4 BP03-068: grade III+ monster in area 3 moves vertically to 8;
+    // own battles in areas 4-7 are not destroyed by this movement.
+    if (hasFx(def, "strat_move_monster_area3_to8") &&
+        p.monster.area === 3 && this.monsterGrade(p) >= 3) {
+      this.destroyBattle(p, 8, p, "crush");
+      p.monster.area = 8;
+      this.logMsg(p.idx, "的怪獸從區域 3 縱向移動至區域 8。");
+    }
     if (hasFx(def, "strat_draw2")) this.logMsg(p.idx, "抽 " + this.drawCards(p, 2, card) + " 張牌。");
     if (hasFx(def, "strat_token_train") && p.discard.filter(c => c.def.kind === "戦略").length >= 5) {
       await this.summonTokens(p, "BP02-T01", 7, AREAS.filter(a => !p.areas[a]));
@@ -2133,6 +2370,26 @@
         }
       });
     }
+    // Batch 4 BP02-029: same-column attacker battle CP doubles until end of
+    // turn, based on CP at resolution (snapshot bonus on each card).
+    if (hasFx(defender, "opp_turn_repel_double_same_col_cp")) {
+      this.queueAbility(o, "「" + defender.name_zh + "」擊退力加倍", () => {
+        for (var area of COL[o.monster.area] || []) {
+          if (!p.areas[area]) continue;
+          var card = top(p.areas[area]);
+          card.cpDoubleBonus = this.battleCP(p, area);
+          card.cpDoubleTurn = this.state.turn;
+        }
+      });
+    }
+    // Batch 4 FC01-005: discard your whole hand at your repel phase start.
+    for (let slot of p.strategies) {
+      if (!slot || !hasFx(slot.card.def, "own_repel_start_discard_all_hand")) continue;
+      let strategyCard = slot.card;
+      this.queueAbility(p, "「" + strategyCard.def.name_zh + "」擊退階段開始", async () => {
+        if (p.strategies.some(s => s?.card === strategyCard)) await this.discardTo(p, 0, p);
+      });
+    }
   };
 
   Game.prototype.endMainPhase = async function () {
@@ -2177,6 +2434,12 @@
       this.logMsg(o.idx, "的「" + defender.name_zh + "」以擊退防護抵擋擊退（擊退力 " + total + " ≤ " + repelGuard.maxCP + "），也不後退。");
     } else if (total >= threat && hasFx(defender, "repel_protection_attacker_one_battle") && battleCards(p).length <= 1) {
       this.logMsg(o.idx, "的「" + defender.name_zh + "」不會被擊退。");
+    } else if (total >= threat && hasFx(defender, "repel_retreat_only_50000_awaken6_opp_turn") &&
+               o.monster.area >= 6 && total <= 50000) {
+      // Batch 4 BP01-038.
+      this.logMsg(o.idx, "的怪獸不被擊退，僅執行被擊退時的移動。");
+      this.retreatMonster(o);
+      await this.resolveAbilities();
     } else if (total >= threat && hasFx(defender, "repel_retreat_only_40000") &&
                o.monster.area >= 6 && p.strategies.some(Boolean) && total <= 40000) {
       this.retreatMonster(o);
@@ -2260,7 +2523,7 @@
         p.discard.push(burst);
         this.logMsg("【強襲】", p.idx, "的「" + burst.def.name_zh + "」在結束階段被捨棄。");
         if (hasFx(burst.def, "burst_expiry_return")) this.queueAbility(p, "「" + burst.def.name_zh + "」返回手牌", () => {
-          if (this.takeCard(p.discard, p.hand, burst)) this.logMsg(p.idx, "的「" + burst.def.name_zh + "」返回手牌。");
+          if (this.returnDiscardToHand(p, burst)) this.logMsg(p.idx, "的「" + burst.def.name_zh + "」返回手牌。");
         });
       });
     }
@@ -2293,6 +2556,23 @@
           if (at && adjacent(at, p.monster.area)) this.destroyBattle(p, at, p, "effect", battle);
         });
       }
+    }
+    // Batch 4 BP05-058: store own battle stacks grade 4 or less under it.
+    for (let slot of p.strategies) {
+      if (!slot || !hasFx(slot.card.def, "end_store_own_battles_le4_under_strategy")) continue;
+      let strategySlot = slot;
+      this.queueAbility(p, "「" + slot.card.def.name_zh + "」結束階段", () => {
+        if (!p.strategies.includes(strategySlot)) return;
+        strategySlot.under = strategySlot.under || [];
+        for (var area of AREAS) {
+          if (p.areas[area] && this.battleGrade(p, area) <= 4) {
+            strategySlot.under.push(p.areas[area]);
+            p.areas[area] = null;
+          }
+        }
+        if (strategySlot.under.length) this.logMsg(p.idx, "將交戰卡疊於「" +
+          strategySlot.card.def.name_zh + "」下方（共 " + strategySlot.under.length + " 疊）。");
+      });
     }
     this.queueFieldEffects("end-start", p);
     await this.resolveAbilities();
@@ -2370,7 +2650,10 @@
           rageImages: syncRageImages(p.monster, game.rageArtPool).slice(),
           top: stackView(top(p.monster.stack)), under: p.monster.stack.slice(0, -1).map(stackView),
         },
-        strategies: p.strategies.map(function (x) { return x ? { ...stackView(x.card), rageStored: x.rageStored } : null; }),
+        strategies: p.strategies.map(function (x) {
+          return x ? { ...stackView(x.card), rageStored: x.rageStored,
+            under: (x.under || []).reduce((n, st) => n + st.length, 0) } : null;
+        }),
         monsterPlayed: p.monsterPlayed, advanced: p.advanced, legal: legal, battlePlacements: battlePlacements,
       };
     }
