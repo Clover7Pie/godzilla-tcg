@@ -20,7 +20,7 @@ const eventFields = new Map([
 ["monster-advanced", ["from", "to"]], ["strategy-placed", ["slot"]],
 ]);
 const counters = new Map([
-["draw", ({ game}, player, count) => game.drawCards(player, count)],
+["draw", ({ game, card}, player, count) => game.drawCards(player, count, card)],
 ["gain-rage", ({ game}, player, count) => game.gainRage(player, count)],
 ["lose-rage", ({ game, owner}, player, count) => game.lowerRage(player, count, owner)],
 ["mill", ({ game}, player, count) => game.mill(player, count)],
@@ -72,6 +72,10 @@ function top(stack) { return stack?.at(-1);}
 function battleCards(player, areas) { return (areas || AREAS).map(area => top(player.areas[area])).filter(Boolean);}
 function colorsOf(card) { return card.colors || (card.color || "").split("/").filter(Boolean);}
 
+function nameAliasJp(card) {
+const match = /ルール上「(.+?)」として扱う/u.exec(card.text_jp || "");
+return match? match[1]: null;
+}
 function cardFilter(def, path) {
 if (def === undefined) return () => true;
 object(def, ["kind", "trait", "traitsAny", "traitsAll", "nameJp", "nameZh", "color", "colorsAny",
@@ -94,7 +98,7 @@ return ({ def: card}) => (kind === undefined || card.kind === kind) &&
 (trait === undefined || card.traits?.includes(trait)) &&
 (traitsAny === undefined || traitsAny.some(t => card.traits?.includes(t))) &&
 (traitsAll === undefined || traitsAll.every(t => card.traits?.includes(t))) &&
-(nameJp === undefined || card.name_jp === nameJp) &&
+(nameJp === undefined || card.name_jp === nameJp || nameAliasJp(card) === nameJp) &&
 (nameZh === undefined || card.name_zh === nameZh) &&
 (color === undefined || colorsOf(card).includes(color)) &&
 (colorsAny === undefined || colorsAny.some(c => colorsOf(card).includes(c))) &&
@@ -138,6 +142,10 @@ const matches = cardFilter(def.filter, path + ".filter");
 const excludeSource = bool(def.excludeSource, path + ".excludeSource", false);
 if (zone === "emptyAreas") {
 return context => AREAS.filter(area =>!getPlayer(context).areas[area]).length;
+}
+if (def.areas === "sameColumnSource") {
+return context => zoneCards(context, getPlayer(context), zone, excludeSource,
+COL[sourceArea(context)] || []).filter(matches).length;
 }
 const areas = def.areas === undefined? null: def.areas;
 if (areas && (!Array.isArray(areas) || areas.some(a =>!AREAS.includes(a)))) throw new TypeError(path + ".areas 無效");
@@ -221,7 +229,7 @@ const matches = cardFilter(def.invasionCostFilter, path + ".invasionCostFilter")
 return context =>!!context.event?.invasionCost && matches(context.event.invasionCost);
 }
 const flags = ["sourceSameColumnOpponentMonster", "sourceAdjacentOwnMonster", "ownTurn", "opponentTurn",
-"invadedThisTurn", "eventInvasion", "eventInvasionStart"];
+"invadedThisTurn", "eventInvasion", "eventInvasionStart", "monsterAreaAtLeastOpponent"];
 const flag = flags.find(key => def[key]!== undefined);
 if (flag) {
 object(def, [flag], path);
@@ -236,6 +244,9 @@ if (flag === "ownTurn") return context => context.game.state.current === context
 if (flag === "opponentTurn") return context => context.game.state.current !== context.owner.idx;
 if (flag === "invadedThisTurn") return context =>!!context.owner.advanced;
 if (flag === "eventInvasionStart") return context =>!!context.event?.invasionCost && !!context.event?.invasionStart;
+if (flag === "monsterAreaAtLeastOpponent") {
+return context => context.owner.monster.area >= context.game.opp(context.owner).monster.area;
+}
 return context =>!!context.event?.invasionCost;
 }
 if (def.sourceOrigin!== undefined) {
@@ -370,12 +381,57 @@ return target.apply;
 }
 if (["search-deck", "reveal-top", "recover-discard"].includes(kind)) return compileZoneAction(action, path);
 if (counters.has(kind)) {
-object(action, ["kind", "player", "count", "per"], path);
+object(action, ["kind", "player", "count", "per", "countMetric"], path);
 const execute = counters.get(kind);
 const getPlayer = playerFor(action.player, path + ".player");
-const count = countOf(action, path);
 const per = action.per === undefined? null: compileCountSpec(action.per, path + ".per");
+if (action.countMetric !== undefined) {
+if (action.count !== undefined || per) throw new TypeError(path + ".countMetric 不可與 count/per 並用");
+object(action.countMetric, ["player", "metric"], path + ".countMetric");
+const getCountPlayer = playerFor(action.countMetric.player?? "owner", path + ".countMetric.player");
+const measure = metrics.get(action.countMetric.metric);
+if (!measure) throw new TypeError(path + ".countMetric.metric 為未知條件");
+return context => execute(context, getPlayer(context), measure(getCountPlayer(context)));
+}
+const count = countOf(action, path);
 return context => execute(context, getPlayer(context), count * (per? per(context): 1));
+}
+if (kind === "set-rage") {
+object(action, ["kind", "player", "value"], path);
+const getPlayer = playerFor(action.player, path + ".player");
+if (!Number.isSafeInteger(action.value) || action.value < 0) throw new TypeError(path + ".value 須為非負整數");
+return context => {
+const player = getPlayer(context);
+if (player.monster.rage > action.value) context.game.lowerRage(player, player.monster.rage - action.value, context.owner);
+else if (player.monster.rage < action.value) context.game.gainRage(player, action.value - player.monster.rage);
+return true;
+};
+}
+if (kind === "halve-rage") {
+object(action, ["kind", "player"], path);
+const getPlayer = playerFor(action.player, path + ".player");
+return context => {
+const player = getPlayer(context);
+context.game.lowerRage(player, Math.floor(player.monster.rage / 2), context.owner);
+return true;
+};
+}
+if (kind === "pay-rage") {
+object(action, ["kind", "count", "optional"], path);
+const count = countOf(action, path);
+const optional = bool(action.optional, path + ".optional", false);
+return async context => {
+const { game, owner} = context;
+if (owner.monster.rage < count) return false;
+if (optional) {
+const req = { kind: "yes-no", player: owner.idx,
+prompt: "要使「" + context.card.def.name_zh + "」的怒氣減少 " + count + " 嗎？"};
+if (!(await game.chooseOrDefault(req, { yes: false}))?.yes) return false;
+if (owner.monster.rage < count) return false;
+}
+game.lowerRage(owner, count, owner);
+return true;
+};
 }
 if (kind === "discard-hand") {
 object(action, ["kind", "player", "count", "filter", "optional"], path);
@@ -1012,7 +1068,7 @@ const { game, owner} = context;
 const iv = owner.monsterDeck.find(card => card.def.grade === 4);
 if (!iv) return true;
 game.logMsg(owner.idx, "公開怪獸牌組等級IV「" + iv.def.name_zh + "」。");
-if ((iv.def.keywords || []).some(k => keywords.includes(k))) game.drawCards(owner, 1);
+if ((iv.def.keywords || []).some(k => keywords.includes(k))) game.drawCards(owner, 1, context.card);
 return true;
 };
 }

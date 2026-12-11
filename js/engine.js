@@ -29,6 +29,16 @@
   }
   function hasFx(def, tag) { return def.effects && def.effects.indexOf(tag) >= 0; }
   function hasTrait(def, trait) { return def.traits && def.traits.indexOf(trait) >= 0; }
+  function nameAliasJp(def) {
+    var match = /ルール上「(.+?)」として扱う/u.exec(def.text_jp || "");
+    return match ? match[1] : null;
+  }
+  function namesJp(def) {
+    var alias = nameAliasJp(def);
+    return alias ? [def.name_jp, alias] : [def.name_jp];
+  }
+  function hasNameJp(def, name) { return namesJp(def).indexOf(name) >= 0; }
+  function sameNameJp(a, b) { return namesJp(a).some(function (n) { return hasNameJp(b, n); }); }
   function top(stack) { return stack[stack.length - 1]; }
   function battleCards(p) { return Object.values(p.areas).filter(Boolean).map(top); }
   function battleColors(cards) {
@@ -173,7 +183,7 @@
   Game.prototype.opp = function (p) { return this.state.players[p.idx === 0 ? 1 : 0]; };
   Game.prototype.me = function (idx) { return this.state.players[idx]; };
 
-  Game.prototype.drawCards = function (p, n) {
+  Game.prototype.drawCards = function (p, n, sourceCard) {
     if (this.state?.phase === "end" && hasFx(this.monsterDef(this.opp(p)), "block_opp_end_draw")) return 0;
     var drawn = 0;
     for (; drawn < n; drawn++) {
@@ -183,6 +193,15 @@
         this.logMsg(p.idx, "將棄牌重洗為牌庫。");
       }
       p.hand.push(p.deck.shift());
+    }
+    // Batch 3: BP05-046 watches opponent drawing by a battle card effect.
+    if (drawn > 0 && sourceCard && sourceCard.def.kind === "交戦" && this.state) {
+      var watcher = this.opp(p);
+      for (let battle of battleCards(watcher)) {
+        if (!hasFx(battle.def, "rage_on_opp_battle_effect_draw") || this.battleAreaOf(watcher, battle) !== 8) continue;
+        let count = drawn;
+        this.queueAbility(watcher, "「" + battle.def.name_zh + "」對手抽牌", () => this.gainRage(watcher, count));
+      }
     }
     return drawn;
   };
@@ -218,7 +237,18 @@
         this.onStrategyToDiscard(p, discardedStrategy);
       }
     }
-    // 7.2.4 rage -> 0
+    // 7.2.4 rage -> 0 (Batch 3: BP04-010 may discard 2 to set rage to 2 instead)
+    if (hasFx(this.monsterDef(p), "start_rage_keep2_discard2") && p.monster.rage >= 2 && p.hand.length >= 2) {
+      this.queueAbility(p, "「" + this.monsterDef(p).name_zh + "」怒氣保留", async () => {
+        if (!hasFx(this.monsterDef(p), "start_rage_keep2_discard2") || p.hand.length < 2) return;
+        var req = { kind: "yes-no", player: p.idx, prompt: "要捨棄 2 張手牌，使怒氣改為 2（不歸零）嗎？" };
+        if (!(await this.chooseOrDefault(req, { yes: false }))?.yes) return;
+        await this.discardTo(p, p.hand.length - 2, p);
+        p.monster.rage = 2;
+        syncRageImages(p.monster, this.rageArtPool);
+        this.logMsg(p.idx, "捨棄 2 張手牌，怒氣改為 2。");
+      });
+    }
     this.lowerRage(p, Infinity, p);
     p.monsterPlayed = false; p.advanced = false;
     if (!this.abilities.length) return this.beginMainPhase(p);
@@ -288,7 +318,7 @@
     }
     if (hasFx(def, "threat_area8_15000") && m.area === 8) t += 15000;
     if (hasFx(def, "threat_per_same_under")) {
-      var n = m.stack.slice(0, -1).filter(function (c) { return c.def.name_jp === def.name_jp; }).length;
+      var n = m.stack.slice(0, -1).filter(function (c) { return sameNameJp(c.def, def); }).length;
       t += 3000 * n;
     }
     if (hasFx(def, "threat_per_opp_grade")) t += 3000 * this.monsterGrade(o);
@@ -325,7 +355,7 @@
     var o = this.opp(p), m = p.monster;
     if (hasFx(def, "cp_per_other_battle_color")) cp = 3000 * battleColors(battleCards(p).filter(c => c !== top(stack))).size;
     if (hasFx(def, "cp_awaken6_5000") && m.area >= 6) cp += 5000;
-    if (hasFx(def, "cp_vulture_city") && p.strategies.some(slot => slot?.card.def.name_jp === "メカゴジラシティ")) cp += 3000;
+    if (hasFx(def, "cp_vulture_city") && p.strategies.some(slot => slot && hasNameJp(slot.card.def, "メカゴジラシティ"))) cp += 3000;
     if (hasFx(def, "cp_other_two_le5") && AREAS.filter(a => a !== area && p.areas[a] && this.battleGrade(p, a) <= 5).length >= 2) cp += 3000;
     if (this.state.current === p.idx && adjacent(area, m.area) && !rules.colorsOf(def).includes("青")) {
       cp += 3000 * p.strategies.filter(slot => slot && hasFx(slot.card.def, "cp_base_adjacent_non_blue")).length;
@@ -342,6 +372,7 @@
     if (hasFx(def, "cp_overwhelm_5000") && m.area >= o.monster.area) cp += 5000;
     if (hasFx(def, "cp_empty_hand_10000") && p.hand.length === 0) cp += 10000;
     if (hasFx(def, "cp_rage3_5000") && m.rage >= 3) cp += 5000;
+    if (hasFx(def, "cp_rage2_3000") && m.rage >= 2) cp += 3000;
     if (hasFx(def, "cp_per_opp_rage_same_col_3000") && sameColumn(area, o.monster.area)) cp += 3000 * o.monster.rage;
     if (hasFx(def, "cp_same_col_opp_monster_5000") && sameColumn(area, o.monster.area)) cp += 5000;
     if (hasFx(def, "cp_if_under_5000") && stack.length > 1) cp += 5000;
@@ -409,7 +440,7 @@
     if (hasFx(this.monsterDef(p), "repel_bonus_vs_strategy") &&
         p.monster.area >= o.monster.area) {
       var hasVS = p.strategies.some(function (s) {
-        return s && s.card.def.name_jp === VS_DESTOROYAH;
+        return s && hasNameJp(s.card.def, VS_DESTOROYAH);
       });
       if (hasVS) total += 10000;
     }
@@ -417,6 +448,8 @@
     if (this.state.current !== p.idx) return total;
     p.strategies.forEach(function (s) {
       if (s && hasFx(s.card.def, "strat_repel_bonus_crystals") && crystalCount(p) >= 3) total += 20000;
+      if (s && hasFx(s.card.def, "strat_repel_bonus_5000_ghidorah_own_turn") &&
+          (hasTrait(def, "基多拉") || hasTrait(def, "王者基多拉"))) total += 5000;
       if (s && hasFx(s.card.def, "strat_repel_bonus_10000")) {
         var hasD = false;
         for (var a2 = 1; a2 <= 8; a2++) {
@@ -688,6 +721,31 @@
         }
       });
     }
+    // Batch 3 discard watchers
+    if (card.def.kind === "交戦" && hasFx(this.monsterDef(p), "discard_battle_opp_rage_minus1")) {
+      this.queueAbility(p, "「" + this.monsterDef(p).name_zh + "」捨棄交戰卡", () => this.lowerRage(this.opp(p), 1));
+    }
+    if (source !== p && hasFx(card.def, "opp_discard_rage_plus2")) {
+      this.queueAbility(p, "「" + card.def.name_zh + "」被對手捨棄", () => this.gainRage(p, 2));
+    }
+    if (source !== p && hasFx(card.def, "discard_appear_opp_area48") && source.monster.area >= 4) {
+      this.queueAbility(p, "「" + card.def.name_zh + "」從棄牌區出現", async () => {
+        if (!p.discard.includes(card)) return;
+        var area = await this.chooseArea(p, this.battleAreas(p, card), "選擇「" + card.def.name_zh + "」出現的區域（可跳過）", true, true);
+        if (area !== null) {
+          p.discard.splice(p.discard.indexOf(card), 1);
+          this.placeBattle(p, card, area, "discard");
+        }
+      });
+    }
+    if (source !== p) {
+      for (let battle of battleCards(p)) {
+        if (!hasFx(battle.def, "rage_plus2_on_opp_effect_discard_area8") || this.battleAreaOf(p, battle) !== 8) continue;
+        this.queueAbility(p, "「" + battle.def.name_zh + "」對手效果捨牌", () => {
+          if (this.battleAreaOf(p, battle) === 8) this.gainRage(p, 2);
+        });
+      }
+    }
     // Batch 2 discard watchers
     if (card.def.kind === "交戦") {
       var mdef = this.monsterDef(p), o = this.opp(p);
@@ -754,7 +812,7 @@
           this.battleGrade(owner, area) <= 5) return true;
       if (hasFx(sdef, "protect_named_ghidorah_area15_opp_effect_opp_turn") &&
           this.state.current !== owner.idx && area <= 5 &&
-          def.name_jp === "高次元怪獣ギドラ") return true;
+          hasNameJp(def, "高次元怪獣ギドラ")) return true;
       if (hasFx(sdef, "protect_own_battle_opp_effect_opp_turn_opp_battles_le2") &&
           this.state.current !== owner.idx && battleCards(o).length <= 2) return true;
     }
@@ -797,6 +855,17 @@
           if (owner.areas[a] && this.battleGrade(owner, a) <= destroyedGrade)
             this.destroyBattle(owner, a, watcher, "effect", top(watcher.monster.stack));
         }
+      });
+    }
+    // Batch 3 counterattacks
+    if (cause !== "replace" && hasFx(topCard.def, "counterattack_opp_rage_minus1")) {
+      this.queueAbility(owner, "「" + topCard.def.name_zh + "」【逆襲】", () => this.lowerRage(watcher, 1, owner));
+    }
+    if (cause !== "replace" && hasFx(topCard.def, "counterattack_rage_per_same_col_opp_battle_if_discard_green10")) {
+      this.queueAbility(owner, "「" + topCard.def.name_zh + "」【逆襲】", () => {
+        if (owner.discard.filter(c => c.def.kind === "交戦" && rules.colorsOf(c.def).includes("緑")).length < 10) return;
+        var count = COL[owner.monster.area].filter(a => watcher.areas[a]).length;
+        if (count) this.gainRage(owner, count);
       });
     }
     if (cause !== "replace" && hasFx(topCard.def, "counterattack_return_kg")) {
@@ -1052,7 +1121,7 @@
     }
     if (hasFx(def, "advance_search_burst3")) {
       var t = await this.chooseCard(p, p.deck.filter(function (c) {
-        return c.def.kind === "怪獣" && c.def.grade === 3 && c.def.name_jp === GODZILLA_2023 &&
+        return c.def.kind === "怪獣" && c.def.grade === 3 && hasNameJp(c.def, GODZILLA_2023) &&
           ((c.def.effects || []).some(function (tag) { return /^burst[1-4]$/.test(tag); }) ||
             (c.def.keywords || []).some(function (key) { return key.startsWith("強襲"); }));
       }), "選擇最多 1 張有【強襲】的等級Ⅲ「哥吉拉（2023）」", true);
@@ -1156,6 +1225,13 @@
     if (!reduced) return;
     syncRageImages(p.monster, this.rageArtPool);
     this.logMsg(p.idx, "的怪獸怒氣 -" + reduced + "。");
+    // Batch 3: PR-020 gains rage when opponent rage reaches 0 on its owner's turn.
+    if (before > 0 && p.monster.rage === 0) {
+      var watcher = this.opp(p);
+      if (this.state.current === watcher.idx && hasFx(this.monsterDef(watcher), "rage_plus2_when_opp_rage_zero_own_turn")) {
+        this.queueAbility(watcher, "「" + this.monsterDef(watcher).name_zh + "」對手怒氣歸零", () => this.gainRage(watcher, 2));
+      }
+    }
     var counter = !otherTurn && p.strategies.find(slot => slot && hasFx(slot.card.def, "store_reduced_rage"));
     if (counter) {
       this.queueAbility(p, "「" + counter.card.def.name_zh + "」累積怒氣", () => this.storeReducedRage(p, reduced));
@@ -1215,6 +1291,35 @@
           if (o.areas[area]) this.destroyBattle(o, area, p, "effect", top(p.monster.stack));
         }
       });
+    }
+    // Batch 3 rage-gain watchers
+    if (this.state.current === p.idx) {
+      for (let battle of battleCards(p)) {
+        if (!hasFx(battle.def, "rage_gain_move_other_battle_own_turn")) continue;
+        this.queueAbility(p, "「" + battle.def.name_zh + "」怒氣增加移動", async () => {
+          var fromAreas = AREAS.filter(area => p.areas[area] && top(p.areas[area]) !== battle);
+          var empty = AREAS.filter(area => area !== p.monster.area && !p.areas[area]);
+          if (!fromAreas.length || !empty.length) return;
+          var from = await this.chooseArea(p, fromAreas, "選擇要移動的其他交戰卡（可跳過）", true, false);
+          if (from === null) return;
+          var to = await this.chooseArea(p, empty, "選擇移動到的空區域", false, true);
+          if (to !== null) this.moveBattle(p, from, to);
+        });
+      }
+      if (hasFx(def, "rage_gain_opp_discard_to3_awaken6_strategy_own_turn") &&
+          p.monster.area >= 6 && p.strategies.some(Boolean)) {
+        this.queueAbility(p, label, () => {
+          if (p.monster.area >= 6 && p.strategies.some(Boolean)) return this.discardTo(o, 3, p);
+        });
+      }
+    }
+    if (hasFx(def, "rage_gain_mill2_once_per_turn") && p.rageGainMillTurn !== this.state.turn) {
+      p.rageGainMillTurn = this.state.turn;
+      this.queueAbility(p, label, () => this.mill(p, 2));
+    }
+    if (hasFx(def, "rage_gain_stack_ghidorah_from_discard")) {
+      this.queueAbility(p, label, () =>
+        this.stackFromDiscard(p, top(p.monster.stack), 1, c => c.def.kind === "怪獣" && hasTrait(c.def, "王者基多拉")));
     }
     for (let battle of battleCards(o)) {
       if (!hasFx(battle.def, "destroy_self_on_opp_rage_gain")) continue;
@@ -1382,17 +1487,17 @@
       this.lowerRage(o, 1);
     }
     if (hasFx(def, "appear_draw1_if_evolved") && evolved) {
-      this.logMsg(p.idx, "抽 " + this.drawCards(p, 1) + " 張牌。");
+      this.logMsg(p.idx, "抽 " + this.drawCards(p, 1, card) + " 張牌。");
     }
     if (hasFx(def, "appear_draw2_discard2") || (hasFx(def, "appear_draw2_discard2_if_evolved") && evolved)) {
-      this.logMsg(p.idx, "抽 " + this.drawCards(p, 2) + " 張牌。");
+      this.logMsg(p.idx, "抽 " + this.drawCards(p, 2, card) + " 張牌。");
       await this.discardTo(p, p.hand.length - 2);
     }
     if (hasFx(def, "appear_mill3_overwhelm") && p.monster.area >= o.monster.area) this.mill(p, 3);
     if (hasFx(def, "appear_evolve_fetch_strategy") && evolved) {
       if (!this.canPlaceStrategy(p)) return;
       var s = await this.chooseCard(p, p.discard.filter(function (c) {
-        return c.def.kind === "戦略" && c.def.name_jp === VS_DESTOROYAH;
+        return c.def.kind === "戦略" && hasNameJp(c.def, VS_DESTOROYAH);
       }), "選擇最多 1 張「哥吉拉VS戴斯特洛伊亞」戰略卡放置並發動", true);
       if (s) {
         p.discard.splice(p.discard.indexOf(s), 1);
@@ -1434,7 +1539,7 @@
       await this.destroyChoice(p, o, 6, p.strategies.filter(Boolean).length, "按戰略卡張數選擇對手等級 6 以下的交戰卡", AREAS, { sourceCard: top(p.monster.stack) });
     }
     if (hasFx(def, "appear_unknown_life_discard_strategy_advance") &&
-        p.monster.stack.slice(0, -1).some(c => c.def.name_jp === "巨大不明生物")) {
+        p.monster.stack.slice(0, -1).some(c => hasNameJp(c.def, "巨大不明生物"))) {
       var cost = await this.chooseCard(p, p.hand.filter(c => c.def.kind === "戦略"), "可以捨棄戰略卡使怪獸前進 1 區", true, true);
       if (cost) {
         this.takeCard(p.hand, p.discard, cost);
@@ -1539,7 +1644,7 @@
       }
     }
     if (hasFx(def, "appear_stack_same")) {
-      var same = p.discard.filter(function (c) { return c.def.name_jp === def.name_jp; });
+      var same = p.discard.filter(function (c) { return sameNameJp(c.def, def); });
       same.forEach(function (c) {
         p.discard.splice(p.discard.indexOf(c), 1);
         p.monster.stack.splice(p.monster.stack.indexOf(card), 0, c);
@@ -1568,7 +1673,7 @@
     }
     if (hasFx(def, "appear_return_vs_strategy")) {
       var vs = await this.chooseCard(p, p.discard.filter(function (c) {
-        return c.def.kind === "戦略" && c.def.name_jp === VS_DESTOROYAH;
+        return c.def.kind === "戦略" && hasNameJp(c.def, VS_DESTOROYAH);
       }), "選擇 1 張「哥吉拉VS戴斯特洛伊亞」返回手牌");
       if (vs) {
         p.discard.splice(p.discard.indexOf(vs), 1);
@@ -1612,7 +1717,7 @@
 
   Game.prototype.resolveStrategy = async function (p, card) {
     var def = card.def, o = this.opp(p);
-    if (hasFx(def, "strat_draw2")) this.logMsg(p.idx, "抽 " + this.drawCards(p, 2) + " 張牌。");
+    if (hasFx(def, "strat_draw2")) this.logMsg(p.idx, "抽 " + this.drawCards(p, 2, card) + " 張牌。");
     if (hasFx(def, "strat_token_train") && p.discard.filter(c => c.def.kind === "戦略").length >= 5) {
       await this.summonTokens(p, "BP02-T01", 7, AREAS.filter(a => !p.areas[a]));
     }
@@ -1625,10 +1730,22 @@
     }
     if (hasFx(def, "strat_opp_discard_to_2")) await this.discardTo(o, 2, p);
     if (hasFx(def, "strat_search_godzilla_battle") && p.monster.rage >= 2) {
-      await this.appearFrom(p, p.deck, c => c.def.name_jp === GODZILLA_2023, 1, true);
+      await this.appearFrom(p, p.deck, c => hasNameJp(c.def, GODZILLA_2023), 1, true);
       shuffle(p.deck);
     }
     if (hasFx(def, "strat_evolve_one")) await this.evolveChoice(p);
+    // Batch 3: BP03-074 appears grade+1 shared-trait monster without rage gain.
+    if (hasFx(def, "strat_appear_next_grade_shared_trait") && this.monsterGrade(p) <= 3) {
+      var current = this.monsterDef(p);
+      var next = p.monsterDeck.find(c => c.def.grade === this.monsterGrade(p) + 1 &&
+        !rules.hasReign(current) && c.def.traits.some(t => hasTrait(current, t)));
+      if (next) {
+        p.monsterDeck.splice(p.monsterDeck.indexOf(next), 1);
+        p.monster.stack.push(next);
+        this.logMsg(p.idx, "使「" + next.def.name_zh + "」從怪獸牌組出現（怒氣不增加）。");
+        this.queueMonsterAppear(p, next, "monster-deck");
+      }
+    }
     if (hasFx(def, "strat_destroy_area_adj")) await this.destroyAdjacent(p, o, Infinity, AREAS, card);
     if (hasFx(def, "strat_destroy_area_adj_le5")) await this.destroyAdjacent(p, o, 5, AREAS, card);
     if (hasFx(def, "strat_opp_advance1")) this.advanceMonster(o, 1, null, p);
@@ -1810,12 +1927,44 @@
     var moved = this.advanceMonster(p, steps, card);
     if (moved && !this.state.over) {
       for (let battle of battleCards(p)) {
-        if (!hasFx(battle.def, "own_invasion_stack_monster_reset_opp_rage")) continue;
-        this.queueAbility(p, "「" + battle.def.name_zh + "」我方進攻", async () => {
-          var area = this.battleAreaOf(p, battle);
-          if (area && !p.areas[area].slice(0, -1).some(c => c.def.kind === "怪獣") &&
-              await this.stackFromDiscard(p, battle, 1, c => c.def.kind === "怪獣")) this.lowerRage(this.opp(p), Infinity);
-        });
+        if (hasFx(battle.def, "own_invasion_stack_monster_reset_opp_rage")) {
+          this.queueAbility(p, "「" + battle.def.name_zh + "」我方進攻", async () => {
+            var area = this.battleAreaOf(p, battle);
+            if (area && !p.areas[area].slice(0, -1).some(c => c.def.kind === "怪獣") &&
+                await this.stackFromDiscard(p, battle, 1, c => c.def.kind === "怪獣")) this.lowerRage(this.opp(p), Infinity);
+          });
+        }
+        // Batch 3: BP01-020 pays 1 rage in area 8 to search an assault monster.
+        if (hasFx(battle.def, "invasion_pay_rage_search_assault_monster_area8") &&
+            this.battleAreaOf(p, battle) === 8 && p.monster.rage > 0) {
+          this.queueAbility(p, "「" + battle.def.name_zh + "」我方進攻", async () => {
+            if (this.battleAreaOf(p, battle) !== 8 || p.monster.rage <= 0) return;
+            var req = { kind: "yes-no", player: p.idx, prompt: "要使怪獸怒氣減少 1，從牌庫搜尋【強襲】怪獸卡加入手牌嗎？" };
+            if (!(await this.chooseOrDefault(req, { yes: false }))?.yes) return;
+            if (p.monster.rage <= 0) return;
+            this.lowerRage(p, 1, p);
+            await this.searchDeckToHand(p, c => c.def.kind === "怪獣" &&
+              (c.def.keywords || []).some(k => k.startsWith("強襲")), "從牌庫選最多 1 張【強襲】怪獸卡加入手牌", true);
+          });
+        }
+        // Batch 3: BP04-050 chooses draw/discard or discard to lower opponent rage.
+        if (hasFx(battle.def, "invasion_choice_draw_discard_or_rage_area8") &&
+            this.battleAreaOf(p, battle) === 8) {
+          this.queueAbility(p, "「" + battle.def.name_zh + "」我方進攻", async () => {
+            if (this.battleAreaOf(p, battle) !== 8) return;
+            var options = [{ id: "draw", label: "抽 1 張牌，然後捨棄 1 張手牌" }];
+            if (p.hand.length) options.push({ id: "rage", label: "捨棄 1 張手牌，使對手怒氣減少 1" });
+            var req = { kind: "choose-option", player: p.idx, prompt: "「" + battle.def.name_zh + "」選擇 1 項執行", options: options };
+            var sel = await this.chooseOrDefault(req, options[0]);
+            if (sel?.id === "rage" && p.hand.length) {
+              var cost = await this.chooseCard(p, p.hand, "選擇要捨棄的手牌", false, true);
+              if (cost && this.discardHandCard(p, cost, p)) this.lowerRage(this.opp(p), 1, p);
+            } else {
+              this.logMsg(p.idx, "抽 " + this.drawCards(p, 1, battle) + " 張牌。");
+              if (p.hand.length) await this.discardTo(p, p.hand.length - 1, p);
+            }
+          });
+        }
       }
     }
     await this.resolveAbilities();
@@ -1899,7 +2048,7 @@
         this.appearFrom(p, p.hand, c => hasTrait(c.def, "哥吉拉"), 1, true));
       if (hasFx(def, "repel_base_revive_vulture")) this.queueAbility(p, label, () => {
         var count = Math.floor(p.discard.filter(c => c.def.kind === "交戦" && rules.colorsOf(c.def).includes("緑")).length / 5);
-        return this.appearFrom(p, p.discard, c => c.def.name_jp === "ヴァルチャー", count);
+        return this.appearFrom(p, p.discard, c => hasNameJp(c.def, "ヴァルチャー"), count);
       });
     }
     if (hasFx(defender, "opp_repel_start_lose_without_strategy") && !o.strategies.some(Boolean)) {
@@ -2032,6 +2181,12 @@
                o.monster.area >= 6 && p.strategies.some(Boolean) && total <= 40000) {
       this.retreatMonster(o);
       await this.resolveAbilities();
+    } else if (total >= threat && total <= 40000 &&
+               o.strategies.some(slot => slot && hasFx(slot.card.def, "repel_retreat_only_40000_strategy"))) {
+      // Batch 3: BP01-066 strategy prevents repel at 40000 or less; retreat only.
+      this.logMsg(o.idx, "的怪獸不被擊退，僅執行被擊退時的移動。");
+      this.retreatMonster(o);
+      await this.resolveAbilities();
     } else if (total >= threat) {
       var def = this.monsterDef(p);
       var attackerCard = top(p.monster.stack), defenderCard = top(o.monster.stack);
@@ -2077,7 +2232,7 @@
       this.queueAbility(p, "「" + chibi.def.name_zh + "」結束階段", async () => {
         var area = this.battleAreaOf(p, chibi);
         if (area) this.destroyBattle(p, area);
-        await this.appearFrom(p, p.discard, c => c.def.name_jp === "ちびゴジラ", 1);
+        await this.appearFrom(p, p.discard, c => hasNameJp(c.def, "ちびゴジラ"), 1);
       });
     }
     if (hasFx(def, "end_advance_if_rage3") && p.monster.rage >= 3) {
@@ -2094,7 +2249,7 @@
           this.removeFromHand(p, card.uid);
           p.deck.push(card);
           this.logMsg(p.idx, "公開「" + card.def.name_zh + "」並置於牌庫底。");
-          this.logMsg(p.idx, "抽 " + this.drawCards(p, 1) + " 張牌。");
+          this.logMsg(p.idx, "抽 " + this.drawCards(p, 1, top(p.monster.stack)) + " 張牌。");
         }
       });
     }

@@ -67,7 +67,34 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "repel-start",
+    "when": [
+     {
+      "ownTurn": true
+     }
+    ],
+    "actions": [
+     {
+      "kind": "mill-conditional",
+      "player": "owner",
+      "count": 1,
+      "filter": {
+       "kind": "怪獣"
+      },
+      "actions": [
+       {
+        "kind": "gain-rage",
+        "player": "owner",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-002",
@@ -1421,7 +1448,9 @@
   "text_jp": "あなたの怪獣カードが進攻するたび、それの【怒り】を１減らすことで、これがエリア８にいるなら、あなたの山札から【強襲】を持つ怪獣カードを１枚まで探して公開し、手札に加え、山札をシャッフルする。",
   "text_zh": "每當你的怪獸卡進攻，你可以讓那張怪獸卡的【怒氣】減少1。若以此方式減少【怒氣】且此卡位於區域8，從你的牌庫搜尋最多1張具有【強襲】的怪獸卡，公開後加入手牌，然後重洗你的牌庫。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "invasion_pay_rage_search_assault_monster_area8"
+  ],
   "image": {
    "picture": "BP01/BP01-020_2.png",
    "drive_id": "1uG31-F4K_E55kpnW339Din0-bFzrIi7k",
@@ -1562,7 +1591,9 @@
   "text_jp": "【あなたのターン中】あなたの怪獣カードの【怒り】が増えるたび、あなたのエリアにいる他の交戦カードを１枚、空いているエリアに移動させてよい。",
   "text_zh": "【你的回合中】每當你的怪獸卡的【怒氣】增加，你可以將位於你區域內的1張其他交戰卡移到空的區域。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "rage_gain_move_other_battle_own_turn"
+  ],
   "image": {
    "picture": "BP01/BP01-022_2.png",
    "drive_id": "1EvMUnIl69NmA7qs4kUrEqlT8ZsozkofN",
@@ -1624,7 +1655,9 @@
   "text_jp": "あなたの怪獣カードの【怒り】が２以上なら、これの撃退力＋3000。",
   "text_zh": "若你的怪獸卡的【怒氣】為2以上，此卡的擊退力＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_rage2_3000"
+  ],
   "image": {
    "picture": "BP01/BP01-023_2.png",
    "drive_id": "1eZVHzaUu7jND1rfV2dbZHCK5SE-hM-WD",
@@ -3240,7 +3273,28 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "when": [
+     {
+      "player": "opponent",
+      "metric": "rage",
+      "range": {
+       "min": 5
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 3
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-063",
@@ -3392,7 +3446,10 @@
   "text_jp": "相手の効果でこれを手札から捨てた時、あなたの怪獣カードの【怒り】を２増やす。\n【相手のターン中】あなたの怪獣カードは撃退力40000以下では撃退されず、その際に撃退されたかのように移動のみ行う。",
   "text_zh": "此卡因對手的效果從手牌捨棄時，你的怪獸卡的【怒氣】增加2。\n【對手回合中】擊退力為40000以下時，你的怪獸卡不會被擊退，只會執行被擊退時的移動。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "opp_discard_rage_plus2",
+   "repel_retreat_only_40000_strategy"
+  ],
   "image": {
    "picture": "BP01/BP01-066_2.png",
    "drive_id": null,
@@ -4761,7 +4818,9 @@
   "text_jp": "【あなたのターン中】【覚醒６】これの【怒り】が増えるたび、あなたが戦略カードを置いているなら、相手は自分の手札を３枚になるよう捨てる。",
   "text_zh": "【你的回合中】【覺醒6】此卡的【怒氣】每次增加時，若你放置著戰略卡，對手捨棄自己的手牌至剩下3張。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "rage_gain_opp_discard_to3_awaken6_strategy_own_turn"
+  ],
   "image": {
    "picture": "BP02/BP02-005.png",
    "drive_id": "1R4retzMz7Lq79EqT80Zi-DfZWtZwD0c-",
@@ -5211,7 +5270,9 @@
   "text_jp": "あなたの怪獣カードの【怒り】が２以上なら、これの撃退力＋3000。",
   "text_zh": "若你的怪獸卡的【怒氣】為2以上，此卡的擊退力＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_rage2_3000"
+  ],
   "image": {
    "picture": "BP02/BP02-011.png",
    "drive_id": "11A4pV9BiX6G0XFhRVjAlLgb_qUbAPCKh",
@@ -7082,7 +7143,55 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-advanced",
+    "when": [
+     {
+      "eventInvasionStart": true
+     },
+     {
+      "player": "opponent",
+      "metric": "monsterArea",
+      "range": {
+       "min": 6,
+       "max": 8
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "trigger": "end-start",
+    "when": [
+     {
+      "ownTurn": true
+     },
+     {
+      "player": "opponent",
+      "metric": "monsterArea",
+      "range": {
+       "min": 1,
+       "max": 5
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 2
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-050",
@@ -8192,7 +8301,22 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "countMetric": {
+       "player": "opponent",
+       "metric": "monsterGrade"
+      }
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP02-075",
@@ -9799,7 +9923,77 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "repel-start",
+    "when": [
+     {
+      "opponentTurn": true
+     },
+     {
+      "player": "owner",
+      "metric": "monsterArea",
+      "range": {
+       "min": 4
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "filter": {
+       "kind": "交戦",
+       "grade": {
+        "min": 5
+       }
+      },
+      "optional": true
+     },
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "trigger": "repel-start",
+    "when": [
+     {
+      "ownTurn": true
+     },
+     {
+      "player": "owner",
+      "metric": "monsterArea",
+      "range": {
+       "min": 8
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "filter": {
+       "kind": "交戦",
+       "grade": {
+        "min": 5
+       }
+      },
+      "optional": true
+     },
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 2
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-003",
@@ -10696,7 +10890,9 @@
   "text_jp": "あなたが手札から交戦カードを捨てるたび、相手の【怒り】を１減らす。",
   "text_zh": "你每次從手牌捨棄交戰卡時，對手的【怒氣】減少1。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "discard_battle_opp_rage_minus1"
+  ],
   "image": {
    "picture": "BP03/BP03-015.png",
    "drive_id": "1yX9i3ef7mdPnrv1I-qKiqexLoqHE4WNv",
@@ -10757,7 +10953,9 @@
   "text_jp": "あなたが手札から交戦カードを捨てるたび、相手の【怒り】を１減らす。相手の【怒り】が０なら、かわりにこれの【怒り】を１増やす。",
   "text_zh": "你每次從手牌捨棄交戰卡時，對手的【怒氣】減少1。若對手的【怒氣】為0，改為使此卡的【怒氣】增加1。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "discard_battle_rage_swing"
+  ],
   "image": {
    "picture": "BP03/BP03-016.png",
    "drive_id": "1E-G95Pmc6lcTB_1w2a6CyHZO8eaO4U7k",
@@ -14142,7 +14340,9 @@
   "text_jp": "【逆襲】相手の【怒り】を１減らす。(カード効果か怪獣カードの移動で破壊されたら発動)",
   "text_zh": "【逆襲】對手的【怒氣】減少1。（因此卡被卡片效果或怪獸卡移動破壞而發動）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "counterattack_opp_rage_minus1"
+  ],
   "image": {
    "picture": "BP03/BP03-060.png",
    "drive_id": null,
@@ -15119,7 +15319,9 @@
   "text_jp": "あなたの怪獣カードが等級Ⅲ以下なら、それに＋１した等級で共通の特徴を持つ怪獣カードを１枚、あなたの怪獣デッキから出現させる。(この出現で【怒り】は増えない)",
   "text_zh": "若你的怪獸卡為等級Ⅲ以下，從你的怪獸牌組使1張比它高1級且與它持有共同特徵的怪獸卡出現。（這次出現不會增加【怒氣】）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "strat_appear_next_grade_shared_trait"
+  ],
   "image": {
    "picture": "BP03/BP03-074.png",
    "drive_id": null,
@@ -15488,7 +15690,19 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "set-rage",
+      "player": "opponent",
+      "value": 0
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP03-080",
@@ -16244,7 +16458,34 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "repel-start",
+    "when": [
+     {
+      "opponentTurn": true
+     },
+     {
+      "count": {
+       "player": "opponent",
+       "zone": "areas",
+       "areas": "sameColumnSource"
+      },
+      "range": {
+       "max": 0
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP04-002",
@@ -16878,7 +17119,9 @@
   "text_jp": "あなたのスタートフェイズにこれの【怒り】を０にする際、これの【怒り】が２以上なら、あなたの手札を２枚捨てることで、かわりにこれの【怒り】を２にする。",
   "text_zh": "你的開始階段中，將此卡的【怒氣】歸零時，若其【怒氣】為2以上，你可以捨棄2張手牌，改為使此卡的【怒氣】變為2。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "start_rage_keep2_discard2"
+  ],
   "image": {
    "picture": "BP04/BP04-010.png",
    "drive_id": "1UHF8dFBuUtKfVvQmz3CnsU559pDffJF5",
@@ -19717,7 +19960,9 @@
   "text_jp": "あなたの怪獣カードが進攻するたび、これがエリア８にいるなら、以下を１つ行う。\n・あなたは１枚引いて手札を１枚捨てる。\n・あなたの手札を１枚捨てることで、相手の【怒り】を１減らす。",
   "text_zh": "每當你的怪獸卡進攻時，若此卡在區域8，執行以下其中一項。\n・你抽1張牌，然後捨棄1張手牌。\n・你可以捨棄1張手牌，以使對手的【怒氣】減少1。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "invasion_choice_draw_discard_or_rage_area8"
+  ],
   "image": {
    "picture": "BP04/BP04-050.png",
    "drive_id": null,
@@ -19858,7 +20103,10 @@
   "text_jp": "相手の効果でこれを手札から捨てた時、相手の怪獣カードがエリア４～８にいるなら、これを出現させてよい。\n相手の効果であなたが手札を捨てるたび、これがエリア８にいるなら、あなたの怪獣カードの【怒り】を２増やす。",
   "text_zh": "因對手的效果將此卡從手牌捨棄時，若對手的怪獸卡在區域4～8，你可以使此卡出現。\n每當你因對手的效果捨棄手牌時，若此卡在區域8，你的怪獸卡的【怒氣】增加2。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "discard_appear_opp_area48",
+   "rage_plus2_on_opp_effect_discard_area8"
+  ],
   "image": {
    "picture": "BP04/BP04-052.png",
    "drive_id": null,
@@ -20535,7 +20783,9 @@
   "text_jp": "【逆襲】あなたの捨て札の緑の交戦カードが10枚以上なら、あなたの怪獣カードと同じ縦列にいる相手の交戦カード１枚につき、あなたの怪獣カードの【怒り】を１増やす。",
   "text_zh": "【逆襲】若你的棄牌區有10張以上綠色交戰卡，與你的怪獸卡同一縱列的對手交戰卡每有1張，你的怪獸卡的【怒氣】就增加1。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "counterattack_rage_per_same_col_opp_battle_if_discard_green10"
+  ],
   "image": {
    "picture": "BP04/BP04-062.png",
    "drive_id": null,
@@ -20589,7 +20839,9 @@
   "text_jp": "【逆襲】あなたの捨て札の緑の交戦カードが10枚以上なら、あなたの怪獣カードと同じ縦列にいる相手の交戦カード１枚につき、あなたの怪獣カードの【怒り】を１増やす。",
   "text_zh": "【逆襲】若你的棄牌區有10張以上綠色交戰卡，與你的怪獸卡同一縱列的對手交戰卡每有1張，你的怪獸卡的【怒氣】就增加1。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "counterattack_rage_per_same_col_opp_battle_if_discard_green10"
+  ],
   "image": {
    "picture": "BP04/BP04-062_2.png",
    "drive_id": null,
@@ -23696,7 +23948,35 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "end-start",
+    "when": [
+     {
+      "ownTurn": true
+     },
+     {
+      "invadedThisTurn": true
+     },
+     {
+      "monsterAreaAtLeastOpponent": true
+     }
+    ],
+    "actions": [
+     {
+      "kind": "pay-rage",
+      "count": 1,
+      "optional": true
+     },
+     {
+      "kind": "advance-monster",
+      "player": "opponent",
+      "steps": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-002",
@@ -24575,7 +24855,9 @@
   "text_jp": "これの【怒り】が増えた時、あなたの山札を上から２枚捨て札にする。この能力は各ターン１回のみ発動する。(【怒り】が同時に２以上増えても捨てる枚数は２枚)",
   "text_zh": "此卡的【怒氣】增加時，將你的牌庫頂2張牌置入棄牌區。此能力每回合只發動1次。（即使【怒氣】同時增加2以上，也只將2張牌置入棄牌區。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "rage_gain_mill2_once_per_turn"
+  ],
   "image": {
    "picture": "BP05/BP05-013.png",
    "drive_id": "1KlsNgFAHSPsV32hqI-JuEurOH-AhDPUB",
@@ -24919,7 +25201,29 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-advanced",
+    "when": [
+     {
+      "eventInvasion": true
+     },
+     {
+      "invasionCostFilter": {
+       "trait": "-0.0"
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "lose-rage",
+      "player": "opponent",
+      "count": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-018",
@@ -25173,7 +25477,9 @@
   "text_jp": "これの【怒り】が増えるたび、あなたの捨て札から【《キングギドラ》】を持つ怪獣カードを１枚これの下に重ねてよい。",
   "text_zh": "每當此卡的【怒氣】增加時，你可以從你的棄牌區取1張具有《王者基多拉》特徵的怪獸卡，疊放在此卡下方。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "rage_gain_stack_ghidorah_from_discard"
+  ],
   "image": {
    "picture": "BP05/BP05-021.png",
    "drive_id": null,
@@ -26838,7 +27144,9 @@
   "text_jp": "これがエリア８にいるなら、相手が交戦カードの効果でカードを引くたび、あなたの怪獣カードの【怒り】を１増やす。(例えば２枚引いて２枚捨てたら【怒り】を２増やす)",
   "text_zh": "若此卡在區域8，對手每因交戰卡的效果抽1張牌，你的怪獸卡的【怒氣】就增加1。（例如抽2張牌並捨棄2張手牌時，【怒氣】增加2。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "rage_on_opp_battle_effect_draw"
+  ],
   "image": {
    "picture": "BP05/BP05-046.png",
    "drive_id": null,
@@ -28036,7 +28344,18 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "halve-rage",
+      "player": "opponent"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-062#2",
@@ -28089,7 +28408,18 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "actions": [
+     {
+      "kind": "halve-rage",
+      "player": "opponent"
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-063",
@@ -28197,7 +28527,9 @@
   "text_jp": "このターンあなたの怪獣カードが進攻していたら、あなたの怪獣カードの【怒り】を２増やす。\n【あなたのターン中】あなたの怪獣カードが、【《ギドラ》】か【《キングギドラ》】を持つなら、あなたの撃退力の合計を＋5000。",
   "text_zh": "若你的怪獸卡在本回合曾進攻，你的怪獸卡的【怒氣】增加2。\n【你的回合中】若你的怪獸卡具有《基多拉》或《王者基多拉》特徵，你的擊退力合計＋5000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "strat_repel_bonus_5000_ghidorah_own_turn"
+  ],
   "image": {
    "picture": "BP05/BP05-064.png",
    "drive_id": null,
@@ -28225,7 +28557,24 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "when": [
+     {
+      "invadedThisTurn": true
+     }
+    ],
+    "actions": [
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 2
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP05-065",
@@ -29648,7 +29997,9 @@
   "text_jp": "あなたの怪獣カードが進攻するたび、それの【怒り】を１減らすことで、これがエリア８にいるなら、あなたの山札から【強襲】を持つ怪獣カードを１枚まで探して公開し、手札に加え、山札をシャッフルする。",
   "text_zh": "每當你的怪獸卡進攻，你可以讓那張怪獸卡的【怒氣】減少1。若以此方式減少【怒氣】且此卡位於區域8，從你的牌庫搜尋最多1張具有【強襲】的怪獸卡，公開後加入手牌，然後重洗你的牌庫。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "invasion_pay_rage_search_assault_monster_area8"
+  ],
   "image": {
    "picture": "PR/BP01-020_3.png",
    "drive_id": "1cOR4dnFFxVaERIZ5P30XMK3bww_4DqWc",
@@ -29925,7 +30276,28 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "strategy-placed",
+    "when": [
+     {
+      "player": "owner",
+      "metric": "rage",
+      "range": {
+       "min": 2
+      }
+     }
+    ],
+    "actions": [
+     {
+      "kind": "discard-to",
+      "player": "opponent",
+      "count": 2
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-036",
@@ -30081,7 +30453,28 @@
    }
   ],
   "stats_status": "sim",
-  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。"
+  "source": "數值來自非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim）。",
+  "effectDefinitions": [
+   {
+    "trigger": "monster-advanced",
+    "actions": [
+     {
+      "kind": "discard-hand",
+      "player": "owner",
+      "count": 1,
+      "filter": {
+       "kind": "戦略"
+      },
+      "optional": true
+     },
+     {
+      "kind": "gain-rage",
+      "player": "owner",
+      "count": 1
+     }
+    ]
+   }
+  ]
  },
  {
   "id": "BP01-038",
@@ -30665,7 +31058,9 @@
   "text_jp": "これが相手の怪獣カードと同じ縦列にいるなら、相手の【怒り】１につき、撃退力＋3000。",
   "text_zh": "若此卡與對手的怪獸卡位於同一縱列，對手的【怒氣】每有1點，此卡的擊退力＋3000。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "cp_per_opp_rage_same_col_3000"
+  ],
   "image": {
    "picture": "PR/BP01-056_2.png",
    "drive_id": "1Ru7QOcR5KwMCWtxahVvMof1PD9b_C_YI",
@@ -31029,7 +31424,10 @@
   "text_jp": "これはルール上「ゴジラ×メカゴジラ」として扱う。\nあなたの捨て札の怪獣カードが７枚以下ではこれは出現できない。\nあなたの怪獣カードが進攻した時、これの下に怪獣カードがないなら、あなたの捨て札から怪獣カードを１枚これの下に重ねることで、相手の【怒り】を０にする。",
   "text_zh": "規則上，此卡視為「酷斯拉大戰機械酷斯拉」。\n若你的棄牌區只有7張以下的怪獸卡，此卡無法出現。\n你的怪獸卡進攻時，若此卡下方沒有怪獸卡，你可以從你的棄牌區選擇1張怪獸卡疊在此卡下方，使對手的【怒氣】變為0。",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "appear_requires_8_monsters_in_discard",
+   "own_invasion_stack_monster_reset_opp_rage"
+  ],
   "image": {
    "picture": "PR/BP01-073_2.png",
    "drive_id": "1HMjNMvUkzCrXELssF4FYgThWVLbUtXJu",
@@ -33240,7 +33638,10 @@
   "text_jp": "あなたが手札から交戦カードを捨てるたび、相手の【怒り】を１減らす。\n【あなたのターン中】相手の【怒り】が０になった時、これの【怒り】を２増やす。（元から【怒り】が０の場合は発動しない）",
   "text_zh": "每當你從手牌捨棄交戰卡，對手的【怒氣】減少1。\n【你的回合中】對手的【怒氣】降為0時，此卡的【怒氣】增加2。（若對手的【怒氣】原本就是0，則不發動。）",
   "text_status": "hand",
-  "effects": [],
+  "effects": [
+   "discard_battle_opp_rage_minus1",
+   "rage_plus2_when_opp_rage_zero_own_turn"
+  ],
   "image": {
    "picture": "PR/PR-020.png",
    "drive_id": null,

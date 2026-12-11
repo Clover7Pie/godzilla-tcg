@@ -535,5 +535,78 @@
  "SC01-004": [
   "cp_rage3_5000",
   "to_bottom_on_destroy"
+ ],
+ "BP01-020": [
+  "invasion_pay_rage_search_assault_monster_area8"
+ ],
+ "BP01-020#2": [
+  "invasion_pay_rage_search_assault_monster_area8"
+ ],
+ "BP01-022": [
+  "rage_gain_move_other_battle_own_turn"
+ ],
+ "BP01-023": [
+  "cp_rage2_3000"
+ ],
+ "BP01-056": [
+  "cp_per_opp_rage_same_col_3000"
+ ],
+ "BP01-066": [
+  "opp_discard_rage_plus2",
+  "repel_retreat_only_40000_strategy"
+ ],
+ "BP01-073#2": [
+  "appear_requires_8_monsters_in_discard",
+  "own_invasion_stack_monster_reset_opp_rage"
+ ],
+ "BP02-005": [
+  "rage_gain_opp_discard_to3_awaken6_strategy_own_turn"
+ ],
+ "BP02-011": [
+  "cp_rage2_3000"
+ ],
+ "BP03-015": [
+  "discard_battle_opp_rage_minus1"
+ ],
+ "BP03-016": [
+  "discard_battle_rage_swing"
+ ],
+ "BP03-060": [
+  "counterattack_opp_rage_minus1"
+ ],
+ "BP03-074": [
+  "strat_appear_next_grade_shared_trait"
+ ],
+ "BP04-010": [
+  "start_rage_keep2_discard2"
+ ],
+ "BP04-050": [
+  "invasion_choice_draw_discard_or_rage_area8"
+ ],
+ "BP04-052": [
+  "discard_appear_opp_area48",
+  "rage_plus2_on_opp_effect_discard_area8"
+ ],
+ "BP04-062": [
+  "counterattack_rage_per_same_col_opp_battle_if_discard_green10"
+ ],
+ "BP04-062#2": [
+  "counterattack_rage_per_same_col_opp_battle_if_discard_green10"
+ ],
+ "BP05-013": [
+  "rage_gain_mill2_once_per_turn"
+ ],
+ "BP05-021": [
+  "rage_gain_stack_ghidorah_from_discard"
+ ],
+ "BP05-046": [
+  "rage_on_opp_battle_effect_draw"
+ ],
+ "BP05-064": [
+  "strat_repel_bonus_5000_ghidorah_own_turn"
+ ],
+ "PR-020": [
+  "discard_battle_opp_rage_minus1",
+  "rage_plus2_when_opp_rage_zero_own_turn"
  ]
 }
