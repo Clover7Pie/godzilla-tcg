@@ -24,7 +24,10 @@
   function $(id) { return document.getElementById(id); }
   var siteTitle = $("siteTitle");
   if (siteTitle) document.title = siteTitle.textContent.trim();
-  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
   function imgUrl(img) { return (img && img.drive_url) || (img && img.official_url) || ""; }
   function imgTag(img, alt) {
     var u = imgUrl(img), off = img && img.official_url ? " onerror=\"this.onerror=null;this.src='" + img.official_url + "'\"" : "";
@@ -645,71 +648,81 @@
   }
 
   // ---------- board rendering ----------
-  function monsterHtml(p) {
+  function matCardHtml(card, details, caption, extraClass) {
+    var description = esc(card.name_zh + (details ? " · " + details : ""));
+    return "<button type='button' class='mat-card" + (extraClass ? " " + extraClass : "") + "' data-num='" + esc(card.num) +
+      "' title='" + description + "' aria-label='" + description + "'>" + imgTag(card.image, card.name_zh) +
+      (caption ? "<span class='mat-card-meta'>" + esc(caption) + "</span>" : "") + "</button>";
+  }
+  function matCounterHtml(slot, label, count) {
+    return "<div class='mat-slot " + slot + "'><div class='mat-slot-content'><span class='mat-label'>" +
+      label + " <b>" + count + "</b></span></div></div>";
+  }
+  function renderSide(summary, mat, p, isMe) {
     var m = p.monster;
     var def = byId[m.top.num] || byNum[m.top.num];
-    return "<div class='monster-row'><div style='width:84px'>" + imgTag(m.top.image, m.top.name_zh) + "</div>" +
-      "<div><div style='font-weight:700'>" + esc(m.top.name_zh) + " <span class='muted'>（" + m.top.num + "）</span></div>" +
-      "<div class='stat'>等級 <b>" + m.top.grade + "</b> · 區域 <b>" + m.area + "</b> · 怒氣 <b>" + m.rage + "</b> · 威脅 <b>" + (m.threat ?? m.top.threat ?? 0) + "</b>" +
-      (m.under.length ? " · 下方疊了 " + m.under.length + " 張" : "") + "</div>" +
-      "<div class='muted'>特徵：" + (def ? def.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") || "—" : "—") + "</div>" +
-      "<div class='muted'>點擊怪獸卡查看詳情</div></div></div>";
-  }
-  function renderSide(el, p, isMe) {
-    var html = "<h2><span>" + (isMe ? "你" : "對手") + " · " + esc(p.name) + "（" + esc(p.deckId) + "）</span><span>" +
-      "牌庫 " + p.deckCount + " · 手牌 " + p.handCount + " · 棄牌 " + p.discard.length + "</span></h2>";
-    html += monsterHtml(p);
-    html += "<div class='areas'>";
-    for (var a = 1; a <= 8; a++) {
-      var cell = p.areas[a - 1];
-      var cls = "area" + (a === 8 && !isMe ? " opp8" : "");
-      if (isMe && pending?.kind === "battle" && p.battlePlacements?.[pending.uid]?.includes(a)) cls += " targetable";
-      html += "<div class='" + cls + "' data-area='" + a + "'><span class='num'>" + a + "</span>";
+    var threat = m.threat ?? m.top.threat ?? 0;
+    summary.innerHTML = "<h2>" + (isMe ? "你" : "對手") + " · " + esc(p.name) + "（" + esc(p.deckId) + "）" +
+      (!isMe ? "<span class='muted'>手牌 " + p.handCount + " 張</span>" : "") + "</h2>" +
+      "<div class='monster-summary stat'><button type='button' class='monster-name' data-num='" + esc(m.top.num) + "'>" + esc(m.top.name_zh) + "</button>" +
+      "<span>等級 <b>" + m.top.grade + "</b> · 區域 <b>" + m.area + "</b> · 威脅 <b>" + threat + "</b>" +
+      (m.under.length ? " · 疊 " + m.under.length + " 張" : "") + "</span>" +
+      (def?.traits.length ? "<span class='muted'>" + def.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") + "</span>" : "") + "</div>";
+
+    var placements = isMe && pending?.kind === "battle" ? p.battlePlacements?.[pending.uid] : null;
+    var areaHtml = p.areas.map(function (cell, i) {
+      var area = i + 1;
+      var targetable = placements?.includes(area);
+      var cards = "";
       if (cell) {
-        html += "<div class='cardmini' data-num='" + cell.top.num + "'>" + imgTag(cell.top.image, cell.top.name_zh) +
-          "<div class='cap'>" + esc(cell.top.name_zh) + "<br>等級 " + (cell.grade ?? cell.top.grade) + " · 擊退 " + (cell.counterPower ?? cell.top.counter_power ?? 0) +
-          (cell.under ? " · 疊 " + cell.under + " 張" : "") + "</div></div>";
+        var grade = cell.grade ?? cell.top.grade;
+        var power = cell.counterPower ?? cell.top.counter_power ?? 0;
+        var stacked = cell.under ? " · 疊 " + cell.under + " 張" : "";
+        cards += matCardHtml(cell.top, "等級 " + grade + " · 擊退 " + power + stacked, grade + " · " + power);
       }
-      html += "</div>";
-    }
-    html += "</div>";
-    html += "<div class='strat-slots'>" + p.strategies.map(function (s, i) {
-      return "<div class='strat-slot'>" + (s ? "戰略 " + (i + 1) + "：<b>" + esc(s.name_zh) + "</b>（" + s.num + "）" +
-        (s.rageStored ? " · 累積怒氣 " + s.rageStored : "") : "戰略 " + (i + 1) + "：（空）") + "</div>";
-    }).join("") + "</div>";
-    if (isMe) {
-      html += "<h2 style='margin-top:10px'><span>手牌（" + p.handCount + " 張）</span><span class='muted'>點卡片出牌</span></h2><div class='hand'>";
-      (p.hand || []).forEach(function (c) {
-        var legal = p.legal;
-        var playable = legal && (legal.battles.includes(c.uid) || legal.strategies.includes(c.uid) || legal.monsters.includes(c.uid));
-        var sel = pending && pending.uid === c.uid ? " sel" : "";
-        html += "<div class='cardmini " + (playable ? "playable" : "unplayable") + sel + "' data-uid='" + c.uid + "' data-kind='" + c.kind + "'>" +
-          imgTag(c.image, c.name_zh) + "<div class='cap'><b>" + esc(c.name_zh) + "</b><br>" + c.num + " · 等級 " + c.grade +
-          (c.kind === "怪獸" ? " · 威脅 " + (c.threat || 0) : c.kind === "交戰" ? " · 擊退 " + (c.counter_power || 0) : "") +
-          " · 進攻 " + c.advance_icon + "</div></div>";
-      });
-      html += "</div>";
-    } else {
-      html += "<div class='muted' style='margin-top:8px'>對手手牌 " + p.handCount + " 張（不公開）</div>";
-    }
-    el.innerHTML = html;
-    el.querySelectorAll("[data-num]").forEach(function (n) {
-      n.addEventListener("click", function (e) {
-        if (n.closest(".area.targetable")) return;
-        e.stopPropagation();
-        showCardModal(n.getAttribute("data-num"));
+      if (m.area === area) {
+        cards += matCardHtml(m.top, "進攻怪獸 · 威脅 " + threat, "怪獸", cell ? "mat-monster shared-area" : "mat-monster");
+      }
+      return "<div class='mat-slot battle-area' data-area='" + area + "'><div class='mat-slot-content'" + (targetable ? " inert" : "") + ">" +
+        "<span class='mat-label area-number' aria-hidden='true'>" + area + "</span>" + cards + "</div>" +
+        (targetable ? "<button type='button' class='area-target' aria-label='出牌到區域 " + area + "'></button>" : "") + "</div>";
+    }).join("");
+    var strategyHtml = p.strategies.map(function (card, i) {
+      var label = "戰略 " + (i + 1);
+      var stored = card?.rageStored ? "累積怒氣 " + card.rageStored : "";
+      return "<div class='mat-slot strategy-slot' data-strategy='" + (i + 1) + "'><div class='mat-slot-content'>" +
+        (card ? matCardHtml(card, stored ? label + " · " + stored : label, stored) : "<span class='mat-label'>" + label + "</span>") + "</div></div>";
+    }).join("");
+    mat.innerHTML = "<div class='mat-layout'>" + areaHtml + strategyHtml +
+      matCounterHtml("rage-slot", "怒氣", m.rage) + matCounterHtml("mat-pile", "怪獸牌庫", p.monsterDeckCount) +
+      matCounterHtml("mat-pile main-pile", "牌庫", p.deckCount) + matCounterHtml("mat-pile discard-pile", "棄牌", p.discard.length) + "</div>";
+
+    summary.onclick = mat.onclick = function (e) {
+      var card = e.target.closest("[data-num]");
+      if (card) showCardModal(card.dataset.num);
+    };
+    mat.querySelectorAll(".area-target").forEach(function (target) {
+      target.addEventListener("click", function () {
+        if (pending?.kind === "battle") doAction({ kind: "playBattle", uid: pending.uid, area: Number(target.parentElement.dataset.area) });
       });
     });
-    if (isMe) {
-      el.querySelectorAll(".hand .cardmini").forEach(function (n) {
-        n.addEventListener("click", function () { onHandCardClick(n.getAttribute("data-uid"), n.getAttribute("data-kind")); });
-      });
-      el.querySelectorAll(".area.targetable").forEach(function (n) {
-        n.addEventListener("click", function () {
-          if (pending && pending.kind === "battle") doAction({ kind: "playBattle", uid: pending.uid, area: parseInt(n.getAttribute("data-area"), 10) });
-        });
-      });
-    }
+  }
+  function renderHand(p) {
+    $("handTitle").textContent = "手牌（" + p.handCount + " 張）";
+    var hand = $("myHand");
+    hand.innerHTML = (p.hand || []).map(function (c) {
+      var legal = p.legal;
+      var playable = legal && (legal.battles.includes(c.uid) || legal.strategies.includes(c.uid) || legal.monsters.includes(c.uid));
+      var sel = pending?.uid === c.uid ? " sel" : "";
+      return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + sel + "' data-uid='" + c.uid + "' data-kind='" + c.kind + "'>" +
+        imgTag(c.image, c.name_zh) + "<span class='cap'><b>" + esc(c.name_zh) + "</b><br>" + c.num + " · 等級 " + c.grade +
+        (c.kind === "怪獸" ? " · 威脅 " + (c.threat || 0) : c.kind === "交戰" ? " · 擊退 " + (c.counter_power || 0) : "") +
+        " · 進攻 " + c.advance_icon + "</span></button>";
+    }).join("");
+    hand.onclick = function (e) {
+      var card = e.target.closest("[data-uid]");
+      if (card) onHandCardClick(card.dataset.uid, card.dataset.kind);
+    };
   }
   function renderLog() {
     if (!snap) return;
@@ -724,8 +737,9 @@
     $("turnBadge").textContent = "第 " + snap.turn + " 回合 · " + (snap.current === myIdx ? "你的回合" : "對手回合");
     var phaseName = { start: "開始階段", main: "主要階段", "main-start": "主要階段開始", repel: "擊退階段", end: "結束階段" }[snap.phase] || snap.phase;
     $("phaseBadge").textContent = snap.over ? ("對戰結束：" + (snap.winner === myIdx ? "你獲勝！" : "你落敗") + "（" + snap.winReason + "）") : phaseName;
-    renderSide($("oppSide"), opp, false);
-    renderSide($("mySide"), me, true);
+    renderSide($("oppSide"), $("oppPlaymat"), opp, false);
+    renderSide($("mySide"), $("myPlaymat"), me, true);
+    renderHand(me);
     renderLog();
     var busy = mode === "p2p-guest" ? remoteBusy : !!game && game === resolvingGame;
     var myTurn = !busy && !snap.over && snap.current === myIdx && snap.phase === "main";
@@ -759,6 +773,9 @@
       pending = { kind: "battle", uid: uid };
       render();
       hint("選擇亮起的其中一個區域。若已有交戰卡，會替換原卡。");
+      var firstTarget = $("myPlaymat").querySelector(".area-target");
+      firstTarget?.focus({ preventScroll: true });
+      firstTarget?.scrollIntoView({ block: "nearest" });
     } else if (kind === "戰略") {
       doAction({ kind: "playStrategy", uid: uid });
     } else if (kind === "怪獸") {
