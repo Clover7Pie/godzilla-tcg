@@ -480,7 +480,115 @@
     renderCardList();
   });
   // ---------- hover preview (card list, deck panel, battle) ----------
-  var hoverAnchor = null, hoverFollow = false, hoverPoint = null;
+  var hoverAnchor = null, hoverFollow = false, hoverPoint = null, hoverSide = null, hoverHiddenAt = 0;
+  // Pure placement geometry (extracted by test/ui-choice-options.test.js).
+  // The popup must never cover the element under the mouse; inside a
+  // modal (choice window, discard / monster-deck / stack viewers) it
+  // must not cover the modal at all, so the option rows stay visible
+  // and clickable. Sizing therefore caps the popup to the free space
+  // beside the modal (or beside the anchor on a normal page), shrinking
+  // the image instead of clamping a too-wide popup back over the rows
+  // (the v0.9.11 bug: a 40vw landscape popup beside a centred 820px
+  // modal fits on neither side, so clamping pulled it over the list).
+  // hover-placement:start
+  function hoverRectOverlap(a, b) {
+    var w = Math.max(0, Math.min(a.left + a.width, b.right) - Math.max(a.left, b.left));
+    var h = Math.max(0, Math.min(a.top + a.height, b.bottom) - Math.max(a.top, b.top));
+    return w * h;
+  }
+  // Size caps from the free space around the rect to avoid. Prefer a
+  // side placement (full height available); if neither side is wide
+  // enough, place above/below with a height cap; if that is too short
+  // too, shrink to the wider side anyway (still non-occluding) down to
+  // a floor, below which a readable minimum width wins and placement
+  // merely minimises the overlap.
+  function hoverAvoidCaps(vw, vh, avoid, prevSide) {
+    var gap = 12, edge = 8;
+    var leftAvail = avoid.left - gap - edge;
+    var rightAvail = vw - edge - (avoid.right + gap);
+    var topAvail = avoid.top - gap - edge;
+    var bottomAvail = vh - edge - (avoid.bottom + gap);
+    var sideAvail = Math.max(leftAvail, rightAvail);
+    // Keep the previous side when moving to an adjacent row/tile:
+    // cap to that side's space (shrinking a little) rather than
+    // flipping the popup across the screen.
+    var prevAvail = prevSide === "left" ? leftAvail :
+      prevSide === "right" ? rightAvail : 0;
+    if (prevAvail >= 170) return { maxW: prevAvail, maxH: vh - 16, mode: "side" };
+    var vertAvail = Math.max(topAvail, bottomAvail);
+    if (sideAvail >= 170) return { maxW: sideAvail, maxH: vh - 16, mode: "side" };
+    if (vertAvail >= 170) return { maxW: vw - 16, maxH: vertAvail, mode: "vertical" };
+    if (sideAvail >= 90) return { maxW: sideAvail, maxH: vh - 16, mode: "side" };
+    return { maxW: Math.max(sideAvail, Math.min(240, vw - 16)), maxH: vh - 16, mode: "fallback" };
+  }
+  // Pick the popup position. Candidates are clamped into the viewport
+  // first and scored on the clamped rect, so the score reflects what
+  // is actually shown: overlap with the avoid rect (modal / anchor)
+  // dominates, then overlap with the anchor itself, then a small
+  // preference for keeping the previous side (moving to an adjacent
+  // row must not flip the popup to the other side) and for the
+  // candidate order. Modal placements align with the modal top, so
+  // the popup does not move at all between rows of the same modal.
+  function hoverPlacement(vw, vh, anchor, avoid, w, h, opts) {
+    opts = opts || {};
+    var gap = 12, edge = 8;
+    var rightAvail = vw - edge - (avoid.right + gap);
+    var leftAvail = avoid.left - gap - edge;
+    var sides = rightAvail >= leftAvail ? ["right", "left"] : ["left", "right"];
+    function sideLeft(side) { return side === "right" ? avoid.right + gap : avoid.left - w - gap; }
+    var candidates = [];
+    function add(side, left, top) { candidates.push({ side: side, left: left, top: top }); }
+    if (opts.modal) {
+      sides.forEach(function (s) { add(s, sideLeft(s), avoid.top); });
+      sides.forEach(function (s) { add(s, sideLeft(s), (anchor.top + anchor.bottom - h) / 2); });
+    } else if (opts.follow && opts.point) {
+      sides.forEach(function (s) { add(s, sideLeft(s), opts.point.y - h / 2); });
+      sides.forEach(function (s) { add(s, sideLeft(s), anchor.top); });
+    } else {
+      sides.forEach(function (s) { add(s, sideLeft(s), anchor.top); });
+      sides.forEach(function (s) { add(s, sideLeft(s), anchor.bottom - h); });
+    }
+    add("below", anchor.left, avoid.bottom + gap);
+    add("above", anchor.left, avoid.top - h - gap);
+    add("below", (anchor.left + anchor.right - w) / 2, avoid.bottom + gap);
+    add("above", (anchor.left + anchor.right - w) / 2, avoid.top - h - gap);
+    // Viewport corners: last resort when no non-occluding space exists;
+    // scoring then picks the corner with the least overlap.
+    add("corner", edge, edge);
+    add("corner", vw - w - edge, edge);
+    add("corner", edge, vh - h - edge);
+    add("corner", vw - w - edge, vh - h - edge);
+    var best = null, bestScore = Infinity;
+    candidates.forEach(function (c, i) {
+      var left = Math.max(edge, Math.min(Math.max(edge, vw - w - edge), c.left));
+      var top = Math.max(edge, Math.min(Math.max(edge, vh - h - edge), c.top));
+      var rect = { left: left, top: top, width: w, height: h };
+      var score = hoverRectOverlap(rect, avoid) * 100 +
+        hoverRectOverlap(rect, anchor) * 1000 + i * 10 +
+        (opts.prevSide && c.side !== opts.prevSide ? 2000 : 0);
+      if (score < bestScore) {
+        bestScore = score;
+        best = { left: left, top: top, side: c.side,
+          overlapAvoid: hoverRectOverlap(rect, avoid),
+          overlapAnchor: hoverRectOverlap(rect, anchor) };
+      }
+    });
+    return best;
+  }
+  // hover-placement:end
+  // Rect the popup must not cover: the whole modal when the anchor is
+  // a row/tile inside one (choice, discard, monster-deck, stack
+  // viewers), otherwise the anchor element itself. The card-detail
+  // modal is exempt (it already shows the large image + full text and
+  // has no hover rows), so its anchors avoid only themselves.
+  function hoverAvoid() {
+    var modal = hoverAnchor && hoverAnchor.closest ? hoverAnchor.closest(".modal") : null;
+    if (modal && !modal.querySelector(".carddetail")) {
+      var mr = modal.getBoundingClientRect();
+      if (mr.width > 0) return { rect: mr, modal: true };
+    }
+    return { rect: hoverAnchor.getBoundingClientRect(), modal: false };
+  }
   function hasFinePointer() {
     return !window.matchMedia || window.matchMedia("(pointer: fine)").matches;
   }
@@ -493,6 +601,7 @@
       (text ? "<div class=\"hover-effect\">" + esc(text) + "</div>" : "");
     hp.classList.toggle("hover-landscape", card.kind === "戦略" || card.kind === "戰略");
     hp.style.display = "flex";
+    if (hoverSide && Date.now() - hoverHiddenAt > 1000) hoverSide = null;
     hoverAnchor = anchor;
     hoverFollow = !!follow;
     hoverPoint = point || null;
@@ -515,10 +624,19 @@
     var hp = $("hoverPreview");
     if (!hp || hp.style.display === "none") return;
     var availW = window.innerWidth - 16, availH = window.innerHeight - 16;
+    // Cap to the free space beside the modal / anchor so the fitted
+    // popup can sit there without covering the rows (see
+    // hoverAvoidCaps); the image shrinks, the font does not.
+    if (hoverAnchor) {
+      var caps = hoverAvoidCaps(window.innerWidth, window.innerHeight, hoverAvoid().rect, hoverSide);
+      availW = Math.min(availW, caps.maxW);
+      availH = Math.min(availH, caps.maxH);
+    }
     var landscape = hp.classList.contains("hover-landscape");
     var ratio = landscape ? 63 / 88 : 88 / 63; // image height per width
     var chrome = 14; // popup padding (6+6) + border (1+1)
     var hi = Math.max(40, Math.min(availW - chrome, (availH - chrome) / ratio));
+    hi = Math.min(hi, Math.max(40, availW - chrome));
     if (landscape) hi = Math.min(hi, Math.floor(window.innerWidth * 0.40));
     hp.style.maxHeight = "none";
     function totalAt(imgW) {
@@ -554,6 +672,7 @@
   }
   function hideHover() {
     var hp = $("hoverPreview");
+    if (hp && hp.style.display !== "none") hoverHiddenAt = Date.now();
     if (hp) hp.style.display = "none";
     hoverAnchor = null;
     hoverFollow = false;
@@ -583,47 +702,14 @@
     var hp = $("hoverPreview");
     if (!hoverAnchor || hp.style.display === "none") return;
     if (point) hoverPoint = point;
-    var r = hoverAnchor.getBoundingClientRect();
-    var w = hp.offsetWidth, h = hp.offsetHeight;
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var gap = 12, edge = 8;
-    var candidates;
-    if (hoverFollow && hoverPoint) {
-      var x = hoverPoint.x, y = hoverPoint.y;
-      candidates = [
-        { left: r.right + gap, top: y - h / 2 },
-        { left: r.left - w - gap, top: y - h / 2 },
-        { left: x + 18, top: y + 18 },
-        { left: x - w - 18, top: y + 18 },
-        { left: x + 18, top: y - h - 18 },
-        { left: x - w - 18, top: y - h - 18 },
-        { left: x - w / 2, top: r.bottom + gap },
-        { left: x - w / 2, top: r.top - h - gap }
-      ];
-    } else {
-      candidates = [
-        { left: r.right + gap, top: r.top },
-        { left: r.left - w - gap, top: r.top },
-        { left: r.right + gap, top: r.bottom - h },
-        { left: r.left - w - gap, top: r.bottom - h },
-        { left: r.left, top: r.bottom + gap },
-        { left: r.left, top: r.top - h - gap }
-      ];
-    }
-    function score(c, index) {
-      var overflow = Math.max(0, edge - c.left) + Math.max(0, c.left + w - (vw - edge)) +
-        Math.max(0, edge - c.top) + Math.max(0, c.top + h - (vh - edge));
-      var overlapW = Math.max(0, Math.min(c.left + w, r.right) - Math.max(c.left, r.left));
-      var overlapH = Math.max(0, Math.min(c.top + h, r.bottom) - Math.max(c.top, r.top));
-      return overflow * 1000000 + overlapW * overlapH * 10 + index;
-    }
-    var best = candidates[0], bestScore = score(best, 0);
-    candidates.forEach(function (c, i) {
-      var s = score(c, i);
-      if (s < bestScore) { best = c; bestScore = s; }
-    });
-    hp.style.left = Math.max(edge, Math.min(Math.max(edge, vw - w - edge), best.left)) + "px";
-    hp.style.top = Math.max(edge, Math.min(Math.max(edge, vh - h - edge), best.top)) + "px";
+    var avoid = hoverAvoid();
+    var placed = hoverPlacement(window.innerWidth, window.innerHeight,
+      hoverAnchor.getBoundingClientRect(), avoid.rect,
+      hp.offsetWidth, hp.offsetHeight,
+      { modal: avoid.modal, follow: hoverFollow, point: hoverPoint, prevSide: hoverSide });
+    hoverSide = placed.side;
+    hp.style.left = placed.left + "px";
+    hp.style.top = placed.top + "px";
   }
   window.addEventListener("resize", function () { fitHover(); positionHover(hoverPoint); });
   window.addEventListener("blur", hideHover);

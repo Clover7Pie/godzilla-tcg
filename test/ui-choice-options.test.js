@@ -163,3 +163,118 @@ test("ui 5: unstacked field cards report empty under-card lists", () => {
   assert.deepEqual(snap.players[0].strategies[0].underStacks, []);
   assert.equal(snap.players[0].areas[0], null);
 });
+
+// v0.9.12 hover placement geometry: the popup must not cover the
+// modal option rows (or the hovered element on a normal page). The
+// pure geometry functions are extracted from js/app.js between the
+// hover-placement markers so the shipped code itself is tested.
+const fs = require("node:fs");
+const path = require("node:path");
+const appSrc = fs.readFileSync(path.join(__dirname, "..", "js", "app.js"), "utf8");
+const geoSrc = appSrc.slice(appSrc.indexOf("// hover-placement:start"),
+  appSrc.indexOf("// hover-placement:end"));
+const { hoverAvoidCaps, hoverPlacement, hoverRectOverlap } =
+  new Function(geoSrc + "; return { hoverAvoidCaps, hoverPlacement, hoverRectOverlap };")();
+function rect(left, top, width, height) {
+  return { left, top, width, height, right: left + width, bottom: top + height };
+}
+
+test("ui 6: choice-modal rows - popup sits beside the modal, never over the options", () => {
+  // Screenshot geometry: 1366x768, centred 820px modal, rows full width.
+  const vw = 1366, vh = 768;
+  const modal = rect(273, 40, 820, 688);
+  const caps = hoverAvoidCaps(vw, vh, modal);
+  assert.equal(caps.mode, "side");
+  assert.ok(caps.maxW <= 273 - 20, `cap ${caps.maxW} fits beside modal`);
+  // Landscape strategy popup at the capped width (was 40vw = 546px,
+  // which fit on neither side and clamped back over the list).
+  const w = Math.floor(caps.maxW), h = Math.round((w - 14) * 63 / 88) + 60;
+  let prevSide = null, first = null;
+  for (const rowTop of [120, 300, 480, 620]) { // first .. last option row
+    const row = rect(291, rowTop, 784, 64);
+    const placed = hoverPlacement(vw, vh, row, modal, w, h,
+      { modal: true, prevSide });
+    assert.equal(placed.overlapAvoid, 0, `row@${rowTop} modal overlap`);
+    assert.equal(placed.overlapAnchor, 0, `row@${rowTop} row overlap`);
+    assert.ok(placed.left + w <= modal.left - 12 || placed.left >= modal.right + 12);
+    if (first) { // stable: same side and same position for every row
+      assert.equal(placed.side, first.side);
+      assert.equal(placed.left, first.left);
+      assert.equal(placed.top, first.top);
+    } else first = placed;
+    prevSide = placed.side;
+  }
+});
+
+test("ui 7: modal side choice follows the roomier side and sticks to it", () => {
+  const vw = 1600, vh = 900;
+  const modalLeft = rect(60, 60, 820, 700);   // more room on the right
+  const rowL = rect(78, 600, 784, 64);
+  const capsL = hoverAvoidCaps(vw, vh, modalLeft);
+  const placedL = hoverPlacement(vw, vh, rowL, modalLeft,
+    Math.floor(capsL.maxW), 500, { modal: true });
+  assert.equal(placedL.side, "right");
+  assert.equal(placedL.overlapAvoid, 0);
+  const modalRight = rect(720, 60, 820, 700); // more room on the left
+  const rowR = rect(738, 600, 784, 64);
+  const capsR = hoverAvoidCaps(vw, vh, modalRight);
+  const placedR = hoverPlacement(vw, vh, rowR, modalRight,
+    Math.floor(capsR.maxW), 500, { modal: true });
+  assert.equal(placedR.side, "left");
+  assert.equal(placedR.overlapAvoid, 0);
+  // Portrait popup taller than the modal still fits beside it.
+  const tall = hoverPlacement(vw, vh, rowL, modalLeft, 400, 860, { modal: true });
+  assert.equal(tall.overlapAvoid, 0);
+  assert.ok(tall.top >= 8 && tall.top + 860 <= vh - 8);
+});
+
+test("ui 8: narrow viewport - shrink beside modal, else minimise overlap", () => {
+  // 800px window, 94%-wide modal: ~4px each side, modal 92vh tall.
+  const modal = rect(24, 24, 752, 552);
+  const caps = hoverAvoidCaps(800, 600, modal);
+  assert.equal(caps.mode, "fallback");
+  assert.ok(caps.maxW >= 240); // readable minimum, overlap minimised
+  const row = rect(42, 60, 716, 64); // hovered row near the top
+  const placed = hoverPlacement(800, 600, row, modal, 240, 380, { modal: true });
+  assert.equal(placed.overlapAnchor, 0); // never covers the hovered row
+  const centred = { left: 280, top: 110, width: 240, height: 380 };
+  assert.ok(placed.overlapAvoid < hoverRectOverlap(centred, modal));
+  // A short modal in a narrow window leaves room above/below instead.
+  const shortModal = rect(24, 200, 752, 200);
+  const caps2 = hoverAvoidCaps(800, 600, shortModal);
+  assert.equal(caps2.mode, "vertical");
+  assert.ok(caps2.maxH <= 200 - 20);
+  const placed2 = hoverPlacement(800, 600, rect(42, 260, 716, 64),
+    shortModal, 300, Math.floor(caps2.maxH), { modal: true });
+  assert.equal(placed2.overlapAvoid, 0);
+});
+
+test("ui 9: normal page and battle follow - popup never covers the anchor", () => {
+  const vw = 1366, vh = 768;
+  // Card-list tile near the centre; adjacent tile keeps the same side.
+  let prevSide = null;
+  for (const tileLeft of [500, 690]) {
+    const tile = rect(tileLeft, 200, 180, 250);
+    const caps = hoverAvoidCaps(vw, vh, tile, prevSide);
+    const w = Math.min(528, Math.floor(caps.maxW));
+    const placed = hoverPlacement(vw, vh, tile, tile, w, 700, { prevSide });
+    assert.equal(placed.overlapAnchor, 0);
+    if (prevSide) assert.equal(placed.side, prevSide);
+    prevSide = placed.side;
+  }
+  // Battle hover following the mouse over a field card.
+  const card = rect(600, 300, 110, 154);
+  const capsB = hoverAvoidCaps(vw, vh, card);
+  const placedB = hoverPlacement(vw, vh, card, card,
+    Math.min(546, Math.floor(capsB.maxW)), 460,
+    { follow: true, point: { x: 655, y: 377 } });
+  assert.equal(placedB.overlapAnchor, 0);
+  // Deck-panel row at the right edge: popup goes to its left.
+  const row = rect(1050, 150, 300, 44);
+  const placedR = hoverPlacement(vw, vh, row, row, 500, 700, {});
+  assert.equal(placedR.side, "left");
+  assert.equal(placedR.overlapAnchor, 0);
+  // Hover layer must not intercept clicks (CSS contract).
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /#hoverPreview \{[^}]*pointer-events:none/);
+});
