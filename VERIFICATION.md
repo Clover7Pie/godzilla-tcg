@@ -460,3 +460,14 @@
 5. **相容性**：新欄位為附加資訊，AI 只看既有欄位；P2P 舊版忽略新欄位（提示純文字、仍可選），新版收到舊格式純文字提示正常顯示；回答格式不變。
 
 - 驗證：新增 `test/ui-choice-options.test.js` ui 13——截圖情境（BP02-058 多拉特被破壞【逆襲】從棄牌區選《王者基多拉》怪獸卡，請求帶 BP02-058 卡號／卡名／圖）、DSL 路徑（BP01-055 巴特拉成蟲【出現時】捨手牌）、引擎 `destroy-targets`（SD01-006 哥吉拉（2023）登場破壞）、結算順序提示 `num:null` 且選項列卡號不變、前端提示小圖與懸停接線。另以全卡表 AI 對 AI 40 局實測稽核 799 個選擇請求：695 個帶來源卡，104 個無來源者全為結算順序提示，無其他漏失。全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）171 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤並通過卡片守恆檢查。無真實瀏覽器目視，提示小圖版面與懸停位置待使用者桌機確認。
+
+## 怪獸等級金紅漸層字（v0.9.17，2026-12-13）
+
+所有怪獸等級文字（羅馬數字 I／II／III／IV）改為金色＋紅色漸層字，只改顯示，不改效果結算、snapshot 與 P2P 協定。
+
+1. **共用做法**：`js/app.js` 新增 `isMonsterKind`（同時認卡表的「怪獣」與 snapshot 的「怪獸」）、`monsterGradeTextHtml`、`gradeTextHtml`／`cardGradeTextHtml` 與散文用的 `highlightMonsterGrades`；`index.html` 新增 `.monster-grade-text`（`linear-gradient(180deg,#fff3b0,#ffd23f 38%,#ff7b2e 68%,#e60012)`＋`background-clip:text`＋透明字色，細深色描邊 `-webkit-text-stroke` 與 `drop-shadow` 保證在紅／藍／綠／近白等級圈底色與深色面板上可讀）。
+2. **涵蓋位置**：場上怪獸等級圈、手牌怪獸等級圈（圈底色維持怪獸顏色，漸層放在內層 span，避免 `background-clip:text` 把圈底色裁掉）、手牌說明列、摘要列、卡表卡磚、組牌牌組列與怪獸牌組空位、卡片詳情、選擇列（含無小圖的文字列）、棄牌區列表、怪獸牌組列表、疊卡列表、玩法說明中的羅馬數字；散文（對戰 log、選擇提示與選項標籤、卡片效果文、懸停效果文、組牌合法性訊息、toast／hint）只高亮無歧義的怪獸等級（「等級」後接全形羅馬數字、或數字明示與怪獸綁定者），散文中的交戰／戰略等級數字不動。原本以阿拉伯數字顯示的怪獸等級（列表、摘要、說明列等）一併改為羅馬數字漸層。
+3. **不誤改**：交戰／戰略卡等級數字維持現行（等級圈白字、等級改變紅字 `changed-value`），等級篩選選單與主牌組等級曲線（非怪獸專屬）不動，場上交戰卡的 title／aria-label 維持純文字數字。怪獸有效等級在 snapshot 中恆等於印刷等級，「等級改變紅字」本不適用於怪獸；若日後出現改變資料，手牌說明列以漸層優先並加紅色底線（`.monster-grade-changed`）作改變提示。
+4. **版號**：`index.html` 標題與 5 個 script 的 `?v=` 同步升至 v0.9.17。
+
+- 驗證：新增 `test/ui-choice-options.test.js` ui 14（抽出實際 helper 驗證兩種 kind 寫法、I–IV 漸層 span、交戰／戰略／等級 23／無等級不誤改、散文高亮只限怪獸等級且正確跳脫 HTML、各顯示位置接線與 CSS 漸層契約）；全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）172 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤。無真實瀏覽器目視，漸層在各色等級圈（尤其紅底與近白底）上的實際可讀性與 III／IV 在小圈內的寬度待使用者桌機確認。P2P 協定未變更，舊版對手不受影響。

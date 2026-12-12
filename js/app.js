@@ -32,6 +32,50 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
+  // v0.9.17: monster grades (I/II/III/IV) render as gold-to-red
+  // gradient text (.monster-grade-text in index.html) everywhere they
+  // are displayed; battle/strategy grades stay plain numerals (white
+  // in grade circles, red when changed). Card-list cards carry the
+  // Japanese kind, battle snapshots the Chinese kind_zh, so accept
+  // both. Monster effective grade always equals the printed grade
+  // (snapshot), so the changed-value red rule never applies to
+  // monsters; if changed data ever arrives the gradient keeps
+  // priority and the hand caption adds an underline marker instead.
+  function isMonsterKind(kind) { return kind === "怪獣" || kind === "怪獸"; }
+  function monsterGradeTextHtml(grade) {
+    var roman = typeof grade === "string" ? grade : MONSTER_GRADES[grade];
+    if (!roman) return esc(grade);
+    return "<span class='monster-grade-text'>" + esc(roman) + "</span>";
+  }
+  function gradeTextHtml(kind, grade) {
+    if (grade == null) return "無";
+    return isMonsterKind(kind) && MONSTER_GRADES[grade] ?
+      monsterGradeTextHtml(grade) : esc(grade);
+  }
+  function cardGradeTextHtml(card, grade) {
+    return gradeTextHtml(card && (card.kind || card.kind_zh),
+      grade === undefined ? card && card.grade : grade);
+  }
+  // Plain-text prose (log, prompts, labels, card text): highlight only
+  // unambiguous monster grades - full-width roman numerals after
+  // 等級, or a numeral explicitly tied to 怪獸 - so battle/strategy
+  // grade numerals in the same sentences stay plain.
+  function highlightMonsterGrades(text) {
+    var full = { "Ⅰ": "I", "Ⅱ": "II", "Ⅲ": "III", "Ⅳ": "IV" };
+    return esc(text)
+      .replace(/等級([ⅠⅡⅢⅣ])/g, function (m, r) {
+        return "等級" + monsterGradeTextHtml(full[r]);
+      })
+      .replace(/怪獸等級 ([1-4])(?![0-9])/g, function (m, g) {
+        return "怪獸等級 " + monsterGradeTextHtml(Number(g));
+      })
+      .replace(/等級 ([1-4]) 的怪獸/g, function (m, g) {
+        return "等級 " + monsterGradeTextHtml(Number(g)) + " 的怪獸";
+      })
+      .replace(/怪獸牌組的等級 ([1-4])(?![0-9])/g, function (m, g) {
+        return "怪獸牌組的等級 " + monsterGradeTextHtml(Number(g));
+      });
+  }
   function imgUrl(img) { return (img && img.drive_url) || (img && img.official_url) || ""; }
   function imgTag(img, alt) {
     var u = imgUrl(img), off = img && img.official_url ? " onerror=\"this.onerror=null;this.src='" + img.official_url + "'\"" : "";
@@ -39,12 +83,12 @@
   }
   function toast(msg, ms) {
     var t = $("toast");
-    t.textContent = msg;
+    t.innerHTML = highlightMonsterGrades(msg);
     t.style.display = "block";
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { t.style.display = "none"; }, ms || 2600);
   }
-  function hint(msg) { var h = $("hint"); if (h) h.textContent = msg; }
+  function hint(msg) { var h = $("hint"); if (h) h.innerHTML = highlightMonsterGrades(msg); }
   async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -229,7 +273,7 @@
     if (!c) return "";
     return "<div class=\"deckrow\" data-id=\"" + id + "\">" + imgTag(c.image, c.name_zh) +
       "<span><b>" + esc(c.name_zh || c.name_jp || c.number) + "</b><br><span class=\"muted\">" + c.number +
-      " · " + esc(c.kind_zh) + " · 等級 " + (c.grade == null ? "無" : c.grade) + "</span></span>" +
+      " · " + esc(c.kind_zh) + " · 等級 " + cardGradeTextHtml(c) + "</span></span>" +
       "<span class=\"n\">× " + qty + "</span></div>";
   }
   function renderDeckPanel() {
@@ -242,7 +286,7 @@
       lb.innerHTML = unavailable.length ? "<span class='legal-bad'>構築合法，其中 " + unavailable.length + " 組卡的效果尚未支援對戰。</span>" :
         "<span class='legal-ok'>牌組合法，可以對戰。</span>";
     }
-    else lb.innerHTML = "<span class=\"legal-bad\">牌組不合法：</span><br>" + problems.map(function (p) { return "· " + esc(p); }).join("<br>");
+    else lb.innerHTML = "<span class=\"legal-bad\">牌組不合法：</span><br>" + problems.map(function (p) { return "· " + highlightMonsterGrades(p); }).join("<br>");
     $("curveTable").innerHTML = gradeCurve();
     $("mainDeckTitle").textContent = "主牌組 " + mainTotal() + " / 50";
     $("monsterDeckTitle").textContent = "怪獸牌組 " + monsterTotal() + " / 4";
@@ -259,7 +303,7 @@
       var found = null;
       Object.keys(current.monster).forEach(function (id) { if (byId[id] && byId[id].grade === g) found = id; });
       html += found ? deckRowHtml(found, 1) :
-        "<div class=\"deckrow empty\">等級 " + g + "：（未選擇）</div>";
+        "<div class=\"deckrow empty\">等級 " + monsterGradeTextHtml(g) + "：（未選擇）</div>";
     });
     ol.innerHTML = html;
     ml.querySelectorAll("[data-id]").forEach(function (n) {
@@ -419,7 +463,7 @@
         "<div class=\"thumb\">" + imgTag(v, c.name_zh || c.name_jp) + "</div>" +
         "<div class=\"cap\"><b>" + esc(c.name_zh || c.name_jp || "（怒氣卡）") + "</b><br>" +
         c.number + " · " + esc(c.kind_zh) + " · " + esc(c.color_zh) +
-        (c.grade != null ? " · 等級 " + c.grade : "") +
+        (c.grade != null ? " · 等級 " + cardGradeTextHtml(c) : "") +
         (c.threat ? " · 威脅 " + c.threat : "") + (c.counter_power ? " · 擊退 " + c.counter_power : "") +
         " · 進攻 " + (c.advance_icon == null ? "—" : c.advance_icon) + "</div>" +
         (c.variants.length > 1 ? "<div class=\"variant-btns\">" + btns + "</div>" : "") +
@@ -598,7 +642,7 @@
     var hp = $("hoverPreview");
     var text = (card.text_zh || "").trim();
     hp.innerHTML = imgTag(v, card.name_zh || card.name_jp) +
-      (text ? "<div class=\"hover-effect\">" + esc(text) + "</div>" : "");
+      (text ? "<div class=\"hover-effect\">" + highlightMonsterGrades(text) + "</div>" : "");
     hp.classList.toggle("hover-landscape", card.kind === "戦略" || card.kind === "戰略");
     hp.style.display = "flex";
     if (hoverSide && Date.now() - hoverHiddenAt > 1000) hoverSide = null;
@@ -826,14 +870,14 @@
       (rules.isToken(c) ? "<div class='muted'>衍生物由卡片效果召出</div>" :
         !rules.isBattleReady(c) ? "<div class='legal-bad'>卡效尚未完整支援對戰</div>" : "") +
       "</div>" +
-      "<div><div class='kv'>種類：<b>" + esc(c.kind_zh) + "</b>　顏色：<b>" + esc(c.color_zh) + "</b>　等級：<b>" + (c.grade == null ? "無" : c.grade) + "</b>" +
+      "<div><div class='kv'>種類：<b>" + esc(c.kind_zh) + "</b>　顏色：<b>" + esc(c.color_zh) + "</b>　等級：<b>" + cardGradeTextHtml(c) + "</b>" +
       (c.threat != null ? "　威脅度：<b>" + c.threat + "</b>" : "") + (c.counter_power != null ? "　擊退力：<b>" + c.counter_power + "</b>" : "") +
       "　進攻圖示：<b>" + (c.advance_icon == null ? "—" : c.advance_icon) + "</b>" +
       "<br>特徵：" + (c.traits.length ? c.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") : "—") +
       "<br>關鍵字效果：" + kwText +
       "<br>系列：" + esc(c.expansions.join("、")) + "　稀有度：" + esc(c.rarity) +
       "<br>卡號：" + esc(c.id) + (c.id !== c.number ? "（同卡號異名卡，4 張上限與 " + esc(c.number) + " 共用）" : "") +
-      "</div><h3>效果（繁中翻譯）</h3><p class='card-text'>" + esc(c.text_zh || "（無效果）") + "</p>" +
+      "</div><h3>效果（繁中翻譯）</h3><p class='card-text'>" + highlightMonsterGrades(c.text_zh || "（無效果）") + "</p>" +
       "<h3>日文原文</h3><p class='card-text muted'>" + esc(c.text_jp || "—") + "</p>" +
       "<p class='muted'>" + esc(c.source) + "</p>" +
       "<div class='row'><button id='btnCloseCard'>關閉</button></div></div></div>";
@@ -894,15 +938,18 @@
       kind: o.kind || (def && def.kind_zh),
       image: o.image || (def && def.image),
       landscape: !!def && (def.kind === "戦略" || def.kind === "戰略"),
+      isMonster: isMonsterKind(o.kind) || !!(def && (isMonsterKind(def.kind) || isMonsterKind(def.kind_zh))),
     };
   }
   function fillChoiceButton(el, label, info, subExtra) {
-    if (!info) { el.textContent = label; return; }
-    var sub = info.num + (info.kind ? " · " + info.kind : "") +
-      " · 等級 " + (info.grade == null ? "無" : info.grade) + (subExtra || "");
+    if (!info) { el.innerHTML = highlightMonsterGrades(label); return; }
+    var sub = esc(info.num + (info.kind ? " · " + info.kind : "")) +
+      " · 等級 " + gradeTextHtml(info.isMonster ? "怪獸" : info.kind, info.grade) +
+      esc(subExtra || "");
     el.innerHTML = "<span class='choice-thumb" + (info.landscape ? " landscape" : "") + "'>" +
-      imgTag(info.image, info.name) + "</span><span class='choice-text'><b>" + esc(label) +
-      "</b><br><span class='muted'>" + esc(sub) + "</span></span>";
+      imgTag(info.image, info.name) + "</span><span class='choice-text'><b>" +
+      highlightMonsterGrades(label) +
+      "</b><br><span class='muted'>" + sub + "</span></span>";
     bindCardHover(el, info.num, info.image);
   }
   function humanChoose(req) {
@@ -924,8 +971,8 @@
         (promptInfo ?
           "<div class='choice-prompt'><span class='choice-thumb" +
             (promptInfo.landscape ? " landscape" : "") + "' title='" + esc(promptInfo.name) + "'>" +
-            imgTag(promptInfo.image, promptInfo.name) + "</span><p>" + esc(req.prompt || "") + "</p></div>" :
-          "<p>" + esc(req.prompt || "") + "</p>") +
+            imgTag(promptInfo.image, promptInfo.name) + "</span><p>" + highlightMonsterGrades(req.prompt || "") + "</p></div>" :
+          "<p>" + highlightMonsterGrades(req.prompt || "") + "</p>") +
         "<div class='opt-list'></div>";
       if (promptInfo) bindCardHover(modal.querySelector(".choice-prompt .choice-thumb"),
         promptInfo.num, promptInfo.image);
@@ -993,7 +1040,9 @@
       } else if (req.kind === "choose-card") {
         req.hand.forEach(function (c) {
           var info = choiceCardInfo(c);
-          button(info ? info.name : c.name_zh + "（" + c.num + " · 等級 " + c.grade + "）",
+          button(info ? info.name : c.name_zh + "（" + c.num + " · " +
+            (c.kind === "怪獸" && MONSTER_GRADES[c.grade] ?
+              "等級" + ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ"][c.grade] : "等級 " + c.grade) + "）",
             function () { finish({ uid: c.uid }); }, info);
         });
       } else if (req.kind === "choose-area") {
@@ -1065,8 +1114,12 @@
   }
   function monsterGradeMark(card) {
     if (!MONSTER_GRADES[card.grade]) return "";
-    return numberMark(MONSTER_GRADES[card.grade], "field-grade-mark monster-grade-mark",
-      monsterMarkBackground(card));
+    // Inner span carries the gradient text; the circle itself keeps
+    // the monster-colour background (background-clip:text on the
+    // circle would clip that background away).
+    return "<span class='number-mark field-grade-mark monster-grade-mark' style='background:" +
+      monsterMarkBackground(card) + "' aria-hidden='true'>" +
+      monsterGradeTextHtml(card.grade) + "</span>";
   }
   // Bottom stat bar on a field card: enemy yellow/black, ally card-colour/
   // white; red text when the value differs from the printed value.
@@ -1108,7 +1161,7 @@
       (cards.length ? "<div class='discard-grid'>" + cards.map(function (c) {
         return "<button type='button' class='discard-card' data-num='" + esc(c.num) + "'>" +
           imgTag(c.image, c.name_zh) + "<span>" + esc(c.name_zh) + "<br><span class='muted'>" +
-          esc(c.num) + (c.grade == null ? "" : " · 等級 " + c.grade) + "</span></span></button>";
+          esc(c.num) + (c.grade == null ? "" : " · 等級 " + cardGradeTextHtml(c)) + "</span></span></button>";
       }).join("") + "</div>" : "<p class='muted'>棄牌區是空的。</p>") +
       "<div class='row'><button id='btnCloseCard'>關閉</button></div>";
     $("cardModalBg").classList.add("open");
@@ -1134,7 +1187,7 @@
       (cards.length ? "<div class='discard-grid'>" + cards.map(function (c) {
         return "<button type='button' class='discard-card' data-num='" + esc(c.num) + "'>" +
           imgTag(c.image, c.name_zh) + "<span>" + esc(c.name_zh) + "<br><span class='muted'>" +
-          esc(c.num) + (c.grade == null ? "" : " · 等級 " + c.grade) + "</span></span></button>";
+          esc(c.num) + (c.grade == null ? "" : " · 等級 " + cardGradeTextHtml(c)) + "</span></span></button>";
       }).join("") + "</div>" : "<p class='muted'>怪獸牌組是空的。</p>") +
       "<div class='row'><button id='btnCloseCard'>關閉</button></div>";
     $("cardModalBg").classList.add("open");
@@ -1163,7 +1216,7 @@
       "<span class='choice-thumb" + (landscape ? " landscape" : "") + "'>" + imgTag(c.image, c.name_zh) + "</span>" +
       "<span class='choice-text'><b>" + esc(c.name_zh) + "</b> <span class='stack-role'>" + esc(role) + "</span><br>" +
       "<span class='muted'>" + esc(c.num) + (c.kind ? " · " + esc(c.kind) : "") +
-      " · 等級 " + (c.grade == null ? "無" : c.grade) + "</span></span></button>";
+      " · 等級 " + cardGradeTextHtml(c) + "</span></span></button>";
   }
   // cards are top-first; snapshot under-cards arrive bottom-first and
   // are reversed by the caller.
@@ -1236,7 +1289,7 @@
       "對手<span class='muted'>手牌 " + p.handCount + " 張</span>";
     summary.innerHTML = "<h2>" + heading + "</h2>" +
       "<div class='monster-summary stat'><button type='button' class='monster-name' data-num='" + esc(m.top.num) + "'>" + esc(m.top.name_zh) + "</button>" +
-      "<span>等級 <b>" + m.top.grade + "</b> · 區域 <b>" + m.area + "</b> · 威脅 <b>" + threat + "</b>" +
+      "<span>等級 <b>" + monsterGradeTextHtml(m.top.grade) + "</b> · 區域 <b>" + m.area + "</b> · 威脅 <b>" + threat + "</b>" +
       (m.under.length ? " · <button type='button' class='stack-link' data-stack='monster:" +
         (isMe ? "me" : "opp") + ":0'>下方 " + m.under.length + " 張</button>" : "") + "</span>" +
       (def?.traits.length ? "<span class='muted'>" + def.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") + "</span>" : "") + "</div>";
@@ -1347,14 +1400,20 @@
       var effectiveGrade = c.effectiveGrade ?? c.grade;
       var gradeChanged = c.grade != null && effectiveGrade !== c.grade;
       if (c.kind === "怪獸" && MONSTER_GRADES[c.grade]) {
-        gradeMark = numberMark(MONSTER_GRADES[c.grade], "hand-grade-mark monster-grade-mark", monsterMarkBackground(c));
+        gradeMark = "<span class='number-mark hand-grade-mark monster-grade-mark' style='background:" +
+          monsterMarkBackground(c) + "' aria-hidden='true'>" +
+          monsterGradeTextHtml(c.grade) + "</span>";
       } else if (c.grade != null && (c.kind === "交戰" || c.kind === "戰略")) {
         gradeMark = numberMark(effectiveGrade, "hand-grade-mark " + sideMarkClass(c.kind === "戰略"),
           null, gradeChanged);
       }
       return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + sel + "' data-uid='" + c.uid + "' data-num='" + esc(c.num) + "' data-kind='" + c.kind + "'>" +
         "<span class='hand-card-art'>" + imgTag(c.image, c.name_zh) + gradeMark + "</span><span class='cap'><b>" + esc(c.name_zh) + "</b><br>" + c.num +
-        " · 等級 " + (gradeChanged ? "<span class='changed-value'>" + effectiveGrade + "</span>" : c.grade) +
+        " · 等級 " + (c.kind === "怪獸" && MONSTER_GRADES[effectiveGrade] ?
+          (gradeChanged ? "<span class='monster-grade-changed'>" +
+            monsterGradeTextHtml(effectiveGrade) + "</span>" :
+            monsterGradeTextHtml(c.grade)) :
+          gradeChanged ? "<span class='changed-value'>" + effectiveGrade + "</span>" : c.grade) +
         (c.kind === "怪獸" ? " · 威脅 " + (c.threat || 0) : c.kind === "交戰" ? " · 擊退 " + (c.counter_power || 0) : "") +
         " · 進攻 " + c.advance_icon + "</span></button>";
     }).join("");
@@ -1368,7 +1427,7 @@
     var entries = snap.logEntries || snap.log.map(function (line) { return [line]; });
     logEl.innerHTML = entries.map(function (entry) {
       var line = entry.map(function (part) {
-        if (part !== 0 && part !== 1) return esc(part);
+        if (part !== 0 && part !== 1) return highlightMonsterGrades(part);
         var isMe = part === myIdx;
         return "<span class='log-player " + sideMarkClass(isMe) + "'>" + (isMe ? "我方" : "敵方") + "</span>";
       }).join("");

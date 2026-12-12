@@ -451,3 +451,72 @@ test("ui 13: choice prompts carry their source card", async () => {
   assert.match(appSrc, /<div class='choice-prompt'><span class='choice-thumb/);
   assert.match(appSrc, /bindCardHover\(modal\.querySelector\("\.choice-prompt \.choice-thumb"\),\s*promptInfo\.num, promptInfo\.image\)/);
 });
+
+// v0.9.17: monster grade text (I/II/III/IV) is gold-to-red gradient
+// everywhere it is displayed; battle/strategy grades stay plain
+// numerals. The helpers are extracted from app.js and exercised
+// directly, and every display site is checked for wiring.
+test("ui 14: monster grades render as gradient roman numerals", () => {
+  const start = appSrc.indexOf("function isMonsterKind");
+  const end = appSrc.indexOf("function imgUrl", start);
+  assert.ok(start > 0 && end > start);
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const helpers = new Function("MONSTER_GRADES", "esc",
+    appSrc.slice(start, end) +
+    "; return { isMonsterKind, monsterGradeTextHtml, gradeTextHtml," +
+    " cardGradeTextHtml, highlightMonsterGrades };")(
+    [null, "I", "II", "III", "IV"], esc);
+  const grad = r => `<span class='monster-grade-text'>${r}</span>`;
+
+  // Both kind spellings (card list Japanese, snapshot Chinese).
+  assert.equal(helpers.cardGradeTextHtml({ kind: "怪獣", grade: 3 }), grad("III"));
+  assert.equal(helpers.cardGradeTextHtml({ kind: "怪獸", grade: 1 }), grad("I"));
+  assert.equal(helpers.cardGradeTextHtml({ kind_zh: "怪獸", grade: 4 }), grad("IV"));
+  assert.equal(helpers.monsterGradeTextHtml(2), grad("II"));
+  // Battle/strategy grades are untouched, including grade 23 and null.
+  assert.equal(helpers.cardGradeTextHtml({ kind: "交戦", grade: 5 }), "5");
+  assert.equal(helpers.cardGradeTextHtml({ kind: "戰略", grade: 23 }), "23");
+  assert.equal(helpers.cardGradeTextHtml({ kind: "怒り", grade: null }), "無");
+  assert.equal(helpers.gradeTextHtml("交戰", 4), "4");
+
+  // Prose highlighting: unambiguous monster grades only.
+  assert.equal(helpers.highlightMonsterGrades("選擇等級Ⅲ怪獸卡"),
+    "選擇等級" + grad("III") + "怪獸卡");
+  assert.equal(helpers.highlightMonsterGrades("怪獸等級 2"),
+    "怪獸等級 " + grad("II"));
+  assert.equal(helpers.highlightMonsterGrades("無法叫出等級 3 的怪獸"),
+    "無法叫出等級 " + grad("III") + " 的怪獸");
+  assert.equal(helpers.highlightMonsterGrades("破壞等級 5 以下的交戰卡"),
+    "破壞等級 5 以下的交戰卡");
+  assert.equal(helpers.highlightMonsterGrades("<等級Ⅰ>"),
+    "&lt;等級" + grad("I") + "&gt;");
+
+  // Display-site wiring: deck rows, empty monster slots, card tiles,
+  // card modal, choice rows, discard/monster-deck lists, stack rows,
+  // summary, hand caption, and both grade circles (inner span, circle
+  // background kept).
+  for (const pattern of [
+    /deckRowHtml[\s\S]*?cardGradeTextHtml\(c\)/,
+    /deckrow empty\\">等級 " \+ monsterGradeTextHtml\(g\)/,
+    /c\.grade != null \? " · 等級 " \+ cardGradeTextHtml\(c\)/,
+    /等級：<b>" \+ cardGradeTextHtml\(c\)/,
+    /gradeTextHtml\(info\.isMonster \? "怪獸" : info\.kind, info\.grade\)/,
+    /monsterGradeTextHtml\(m\.top\.grade\)/,
+    /number-mark field-grade-mark monster-grade-mark' style='background:" \+\s*monsterMarkBackground\(card\)/,
+    /number-mark hand-grade-mark monster-grade-mark' style='background:" \+\s*monsterMarkBackground\(c\)/,
+    /monster-grade-changed/,
+    /highlightMonsterGrades\(part\)/,
+  ]) assert.match(appSrc, pattern);
+  // Same row markup at 5 sites: deck rows, card tiles, discard list,
+  // monster-deck list, stack rows.
+  assert.equal((appSrc.match(/" · 等級 " \+ cardGradeTextHtml\(c\)/g) || []).length, 5);
+
+  // CSS contract: gold-to-red gradient clipped to the text, readable
+  // stroke/shadow; the old plain-white monster mark is gone.
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /\.monster-grade-text \{ background-image:linear-gradient\(180deg,#fff3b0[^}]*#e60012 100%\); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; -webkit-text-stroke:[^}]*filter:drop-shadow/);
+  assert.doesNotMatch(html, /\.monster-grade-mark \{ color:#fff; \}/);
+  assert.match(html, /v0\.9\.17/);
+});
