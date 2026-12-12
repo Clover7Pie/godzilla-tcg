@@ -3124,8 +3124,22 @@
       return {
         idx: p.idx, deckId: p.deckId, name: p.name,
         deckCount: p.deck.length, monsterDeckCount: p.monsterDeck.length,
-        handCount: p.hand.length, hand: isSelf ? p.hand.map(handView) : null,
-        discard: p.discard.map(function (c) { return { num: c.num, name_zh: c.def.name_zh }; }),
+        // UI display values (v0.9.8): current repel total and the grade-I
+        // monster colour used for the ally total badge.
+        repelTotal: game.repelTotal(p),
+        grade1Color_zh: (p.monster.stack.concat(p.monsterDeck)
+          .find(function (c) { return c.def.grade === 1; }) || top(p.monster.stack)).def.color_zh,
+        handCount: p.hand.length,
+        hand: isSelf ? p.hand.map(function (c) {
+          var view = handView(c);
+          view.effectiveGrade = c.def.kind === "交戦" ? game.effectiveBattleGrade(c, p) :
+            c.def.kind === "戦略" ? game.effectiveStrategyGrade(c, p) : c.def.grade;
+          return view;
+        }) : null,
+        discard: p.discard.map(function (c) {
+          return { num: c.num, name_zh: c.def.name_zh, grade: c.def.grade,
+            kind: c.def.kind_zh, image: c.def.image };
+        }),
         areas: [1, 2, 3, 4, 5, 6, 7, 8].map(function (a) {
           var st = p.areas[a];
           if (!st) return null;
@@ -3137,7 +3151,9 @@
           top: stackView(top(p.monster.stack)), under: p.monster.stack.slice(0, -1).map(stackView),
         },
         strategies: p.strategies.map(function (x) {
-          return x ? { ...stackView(x.card), rageStored: x.rageStored,
+          // Placed strategy cards have no field grade modifiers; the
+          // effective grade equals the printed grade.
+          return x ? { ...stackView(x.card), effectiveGrade: x.card.def.grade, rageStored: x.rageStored,
             under: (x.under || []).reduce((n, st) => n + st.length, 0) } : null;
         }),
         monsterPlayed: p.monsterPlayed, advanced: p.advanced, legal: legal, battlePlacements: battlePlacements,
