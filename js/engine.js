@@ -3160,7 +3160,13 @@
         areas: [1, 2, 3, 4, 5, 6, 7, 8].map(function (a) {
           var st = p.areas[a];
           if (!st) return null;
-          return { area: a, top: stackView(top(st)), under: st.length - 1, grade: game.battleGrade(p, a), counterPower: game.battleCP(p, a) };
+          // v0.9.11 stack viewer: field stacks are public information, so
+          // both viewers receive the under-cards (bottom first, the card
+          // directly below the top last), like monster.under below.
+          // `under` stays the count for older clients.
+          return { area: a, top: stackView(top(st)), under: st.length - 1,
+            underCards: st.slice(0, -1).map(stackView),
+            grade: game.battleGrade(p, a), counterPower: game.battleCP(p, a) };
         }),
         monster: {
           area: p.monster.area, rage: p.monster.rage, threat: game.monsterThreat(p),
@@ -3170,8 +3176,13 @@
         strategies: p.strategies.map(function (x) {
           // Placed strategy cards have no field grade modifiers; the
           // effective grade equals the printed grade.
+          // v0.9.11 stack viewer: battle stacks stored under a placed
+          // strategy (e.g. BP05-058 結晶牢獄) are public; underStacks
+          // keeps the stored order (first stored appears first) and each
+          // stack is bottom-first. `under` stays the total card count.
           return x ? { ...stackView(x.card), effectiveGrade: x.card.def.grade, rageStored: x.rageStored,
-            under: (x.under || []).reduce((n, st) => n + st.length, 0) } : null;
+            under: (x.under || []).reduce((n, st) => n + st.length, 0),
+            underStacks: (x.under || []).map(function (st) { return st.map(stackView); }) } : null;
         }),
         monsterPlayed: p.monsterPlayed, advanced: p.advanced, legal: legal, battlePlacements: battlePlacements,
       };

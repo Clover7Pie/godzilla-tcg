@@ -846,7 +846,7 @@
         bg.classList.remove("open");
         hideHover();
         updateChoiceReturnButton();
-        hint("效果選擇已縮小，可查看場上、手牌與棄牌；點「回到效果選擇」繼續選擇。");
+        hint("效果選擇已縮小，可查看場上（含疊卡）、手牌與棄牌；點「回到效果選擇」繼續選擇。");
       });
       function button(label, handler, info, subExtra) {
         var el = document.createElement("button");
@@ -1045,6 +1045,87 @@
     });
     $("btnCloseCard").addEventListener("click", closeCardModal);
   }
+  // ---------- stack viewer (v0.9.11) ----------
+  // Field stacks are public information: both players' battle-card and
+  // monster stacks, and battle stacks stored under a placed strategy
+  // (e.g. BP05-058), can be inspected. Rows are top-first (top card in
+  // the first row, under-cards in order below it); hovering a row shows
+  // the usual large image + Chinese effect text (auto-fit, no scroll,
+  // 40vw landscape cap, never intercepts clicks) and clicking a row
+  // opens that card's detail modal, including the top card. Clicking
+  // the field card itself keeps its original behaviour (top-card
+  // detail); the "下方 N 張" chip / summary link opens this list.
+  // Like the discard viewer this only opens the card modal: it never
+  // resolves or skips a pending effect choice, and Escape closes this
+  // viewer first, so a minimized choice cannot be bypassed.
+  function stackRowHtml(c, role) {
+    var landscape = c.kind === "戰略";
+    return "<button type='button' class='stack-row' data-num='" + esc(c.num) + "'>" +
+      "<span class='choice-thumb" + (landscape ? " landscape" : "") + "'>" + imgTag(c.image, c.name_zh) + "</span>" +
+      "<span class='choice-text'><b>" + esc(c.name_zh) + "</b> <span class='stack-role'>" + esc(role) + "</span><br>" +
+      "<span class='muted'>" + esc(c.num) + (c.kind ? " · " + esc(c.kind) : "") +
+      " · 等級 " + (c.grade == null ? "無" : c.grade) + "</span></span></button>";
+  }
+  // cards are top-first; snapshot under-cards arrive bottom-first and
+  // are reversed by the caller.
+  function stackRowsHtml(cards, topRole) {
+    return cards.map(function (c, i) {
+      var role = i === 0 ? topRole :
+        i === cards.length - 1 && cards.length > 2 ? "最底層（下方第 " + i + " 張）" :
+        "下方第 " + i + " 張";
+      return stackRowHtml(c, role);
+    }).join("");
+  }
+  function showStackModal(title, bodyHtml, flatCards) {
+    if (!snap) return;
+    hideHover();
+    $("cardModal").innerHTML = "<h2>" + esc(title) + "</h2>" +
+      "<p class='muted'>由上而下：頂層在最上，下方卡依序排列。懸停看大圖與效果，點一列開卡片詳情。</p>" +
+      bodyHtml +
+      "<div class='row'><button id='btnCloseCard'>關閉</button></div>";
+    $("cardModalBg").classList.add("open");
+    $("cardModal").querySelectorAll(".stack-row").forEach(function (b, i) {
+      bindCardHover(b, b.dataset.num, flatCards[i] && flatCards[i].image);
+      b.addEventListener("click", function () { showCardModal(b.dataset.num); });
+    });
+    $("btnCloseCard").addEventListener("click", closeCardModal);
+  }
+  function showFieldStackModal(kind, isMe, index) {
+    if (!snap) return;
+    var p = snap.players[isMe ? myIdx : 1 - myIdx];
+    var who = isMe ? "你的" : "對手的";
+    if (kind === "monster") {
+      var cards = [p.monster.top].concat((p.monster.under || []).slice().reverse());
+      showStackModal(who + "怪獸疊卡（區域 " + p.monster.area + "，共 " + cards.length + " 張）",
+        "<div class='stack-list'>" + stackRowsHtml(cards, "頂層（目前怪獸）") + "</div>", cards);
+    } else if (kind === "battle") {
+      var cell = p.areas[index - 1];
+      if (!cell) return;
+      var bcards = [cell.top].concat((cell.underCards || []).slice().reverse());
+      showStackModal(who + "區域 " + index + " 交戰卡疊卡（共 " + bcards.length + " 張）",
+        "<div class='stack-list'>" + stackRowsHtml(bcards, "頂層") + "</div>", bcards);
+    } else if (kind === "strategy") {
+      var card = p.strategies[index];
+      if (!card) return;
+      var stacks = card.underStacks || [];
+      var flat = [card];
+      var html = "<div class='stack-list'>" + stackRowHtml(card, "戰略卡（頂層）") + "</div>";
+      stacks.forEach(function (st, i) {
+        var rows = st.slice().reverse(); // stored bottom-first; show top-first
+        flat = flat.concat(rows);
+        html += "<h3 class='stack-group'>下方存入第 " + (i + 1) + " 疊（" + st.length + " 張）</h3>" +
+          "<div class='stack-list'>" + stackRowsHtml(rows, "該疊頂層") + "</div>";
+      });
+      var total = stacks.reduce(function (n, st) { return n + st.length; }, 0);
+      showStackModal(who + "戰略卡「" + card.name_zh + "」下方存入卡（" + stacks.length + " 疊，共 " + total + " 張）",
+        html, flat);
+    }
+  }
+  function stackChipHtml(kind, isMe, index, label, extraClass) {
+    return "<button type='button' class='stack-chip " + extraClass +
+      "' data-stack='" + kind + ":" + (isMe ? "me" : "opp") + ":" + index +
+      "' aria-label='查看整疊卡片（" + esc(label) + "）'>" + esc(label) + "</button>";
+  }
   function renderSide(summary, mat, p, isMe) {
     var m = p.monster;
     var def = byId[m.top.num] || byNum[m.top.num];
@@ -1054,7 +1135,8 @@
     summary.innerHTML = "<h2>" + heading + "</h2>" +
       "<div class='monster-summary stat'><button type='button' class='monster-name' data-num='" + esc(m.top.num) + "'>" + esc(m.top.name_zh) + "</button>" +
       "<span>等級 <b>" + m.top.grade + "</b> · 區域 <b>" + m.area + "</b> · 威脅 <b>" + threat + "</b>" +
-      (m.under.length ? " · 下方 " + m.under.length + " 張" : "") + "</span>" +
+      (m.under.length ? " · <button type='button' class='stack-link' data-stack='monster:" +
+        (isMe ? "me" : "opp") + ":0'>下方 " + m.under.length + " 張</button>" : "") + "</span>" +
       (def?.traits.length ? "<span class='muted'>" + def.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") + "</span>" : "") + "</div>";
 
     var placements = isMe && pending?.kind === "battle" ? p.battlePlacements?.[pending.uid] : null;
@@ -1070,11 +1152,24 @@
         cards += matCardHtml(cell.top, "等級 " + grade + " · 擊退 " + power + stacked,
           statBar(power, cell.top.counter_power ?? 0, isMe, cell.top), "",
           fieldGradeMark(cell.top, grade));
+        // Stack chip sits above the stat bar so it stays visible when
+        // the monster shares the area (top-right). While placing a
+        // battle card the slot is inert and the area-target overlay
+        // covers the chip, so placement clicks are unaffected.
+        if (cell.underCards && cell.underCards.length) {
+          cards += stackChipHtml("battle", isMe, area,
+            "下方 " + cell.underCards.length + " 張", "battle-stack-chip");
+        }
       }
       if (hasMonster) {
-        cards += matCardHtml(m.top, "進攻怪獸 · 區域 " + area + " · 威脅 " + threat,
+        cards += matCardHtml(m.top, "進攻怪獸 · 區域 " + area + " · 威脅 " + threat +
+          (m.under.length ? " · 下方 " + m.under.length + " 張" : ""),
           statBar(threat, m.top.threat ?? 0, isMe, m.top, "monster-stat"),
           cell ? "mat-monster shared-area" : "mat-monster", monsterGradeMark(m.top));
+        if (m.under.length) {
+          cards += stackChipHtml("monster", isMe, 0,
+            "下方 " + m.under.length + " 張", "monster-stack-chip");
+        }
       }
       var marker = hasMonster ? numberMark(area, "monster-area-mark " + sideMarkClass(isMe)) :
         "<span class='mat-label area-number" + (cell ? " battle-area-mark" : "") + "' aria-hidden='true'>" + area + "</span>";
@@ -1085,10 +1180,18 @@
     var strategyHtml = p.strategies.map(function (card, i) {
       var label = "戰略 " + (i + 1);
       var stored = card?.rageStored ? "累積怒氣 " + card.rageStored : "";
+      var storedStacks = card?.underStacks || [];
+      var storedCount = storedStacks.reduce(function (n, st) { return n + st.length; }, 0);
+      var storedLabel = storedStacks.length ?
+        "下方存入 " + storedStacks.length + " 疊 · " + storedCount + " 張" : "";
       var caption = stored ? "<span class='mat-card-meta'>" + esc(stored) + "</span>" : "";
+      var details = [label, stored, storedLabel].filter(Boolean).join(" · ");
       return "<div class='mat-slot strategy-slot' data-strategy='" + (i + 1) + "'><div class='mat-slot-content'>" +
-        (card ? matCardHtml(card, stored ? label + " · " + stored : label, caption, "",
-          fieldGradeMark(card, card.effectiveGrade ?? card.grade)) :
+        (card ? matCardHtml(card, details, caption, "",
+          fieldGradeMark(card, card.effectiveGrade ?? card.grade)) +
+          (storedStacks.length ? stackChipHtml("strategy", isMe, i,
+            "下方 " + storedStacks.length + " 疊 · " + storedCount + " 張",
+            "strategy-stack-chip") : "") :
           "<span class='mat-label'>" + label + "</span>") + "</div></div>";
     }).join("");
     var discardHtml = "<div class='mat-slot mat-pile discard-pile'><div class='mat-slot-content'>" +
@@ -1113,6 +1216,12 @@
       if (discardBtn) { showDiscardModal(discardBtn.dataset.discard === "me"); return; }
       var monsterDeckBtn = e.target.closest("[data-monster-deck]");
       if (monsterDeckBtn) { showMonsterDeckModal(monsterDeckBtn.dataset.monsterDeck === "me"); return; }
+      var stackBtn = e.target.closest("[data-stack]");
+      if (stackBtn) {
+        var parts = stackBtn.dataset.stack.split(":");
+        showFieldStackModal(parts[0], parts[1] === "me", Number(parts[2]));
+        return;
+      }
       var card = e.target.closest("[data-num]");
       if (card) showCardModal(card.dataset.num);
     };
@@ -1195,7 +1304,7 @@
       hint("");
     } else if (!myTurn) {
       if (pending) { pending = null; }
-      hint(finishChoice && choiceMinimized ? "效果選擇已縮小，可查看場上、手牌與棄牌；點「回到效果選擇」繼續選擇。" :
+      hint(finishChoice && choiceMinimized ? "效果選擇已縮小，可查看場上（含疊卡）、手牌與棄牌；點「回到效果選擇」繼續選擇。" :
         busy || snap.current === myIdx ? "處理中…" : "對手回合中，請稍候。");
     } else {
       hint("你的主要階段：出牌、進攻或結束階段。");
