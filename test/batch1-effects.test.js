@@ -82,7 +82,7 @@ test("rage change, conditional rage, draw-discard patterns", async () => {
   assert.equal(p.discard.length, 1);
 });
 
-test("destroy on appearance and invasion rage fires once per invasion", async () => {
+test("destroy on appearance and invasion rage fires per area advanced (review ruling)", async () => {
   const { game, p, o } = setup();
   monster(p, "SD03-001", 3); monster(o, "SD04-001", 5);
   battle(o, 2, "BP01-024"); // grade 6
@@ -94,7 +94,7 @@ test("destroy on appearance and invasion rage fires once per invasion", async ()
   game.state.current = p.idx; game.state.phase = "main"; p.advanced = false;
   await game.doAdvance(p, p.hand[0].uid);
   assert.equal(p.monster.area, 5);
-  assert.equal(p.monster.rage, 1);
+  assert.equal(p.monster.rage, 2); // icon 2, advanced 2 areas: 【進攻時】 fires twice
 });
 
 test("cost discard, destroy choice, discard-battle rage swing", async () => {

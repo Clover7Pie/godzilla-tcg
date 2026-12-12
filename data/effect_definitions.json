@@ -415,7 +415,7 @@
    ],
    "when": [
     {
-     "eventInvasionStart": true
+     "eventInvasion": true
     }
    ]
   }
@@ -447,7 +447,7 @@
    ],
    "when": [
     {
-     "eventInvasionStart": true
+     "eventInvasion": true
     },
     {
      "count": {
@@ -491,7 +491,7 @@
    ],
    "when": [
     {
-     "eventInvasionStart": true
+     "eventInvasion": true
     },
     {
      "count": {
@@ -525,7 +525,7 @@
    ],
    "when": [
     {
-     "eventInvasionStart": true
+     "eventInvasion": true
     }
    ]
   }
@@ -888,7 +888,7 @@
    ],
    "when": [
     {
-     "eventInvasionStart": true
+     "eventInvasion": true
     },
     {
      "count": {
@@ -1293,7 +1293,7 @@
    "trigger": "monster-advanced",
    "when": [
     {
-     "eventInvasionStart": true
+     "eventInvasion": true
     },
     {
      "player": "opponent",
@@ -1816,7 +1816,7 @@
      "ownTurn": true
     },
     {
-     "eventInvasionStart": true
+     "eventInvasion": true
     },
     {
      "underCount": {
@@ -1890,7 +1890,7 @@
    ],
    "when": [
     {
-     "eventInvasionStart": true
+     "eventInvasion": true
     },
     {
      "underCount": {
@@ -2865,7 +2865,7 @@
    ],
    "when": [
     {
-     "eventInvasionStart": true
+     "eventInvasion": true
     },
     {
      "count": {
@@ -4183,7 +4183,7 @@
    ],
    "when": [
     {
-     "eventInvasionStart": true
+     "eventInvasion": true
     },
     {
      "underCount": {

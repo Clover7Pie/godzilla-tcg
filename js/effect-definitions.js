@@ -754,12 +754,16 @@ const getPlayer = playerFor(action.player?? "owner", path + ".player");
 if (!["deck", "discard", "hand"].includes(action.from)) throw new TypeError(path + ".from 無效");
 const matches = cardFilter(action.filter, path + ".filter");
 const optional = bool(action.optional, path + ".optional", true);
-const ignoreGrade = bool(action.ignoreGrade, path + ".ignoreGrade", false);
+// Review ruling (batch 1): a strategy card placed and activated by an
+// effect ignores the grade restriction; the grade limit (rule 8.3.1)
+// applies only to playing from hand in the main phase. The legacy
+// ignoreGrade field is accepted but no longer changes anything.
+bool(action.ignoreGrade, path + ".ignoreGrade", false);
 return async context => {
 const player = getPlayer(context);
 if (!player.strategies.some(slot =>!slot)) return true;
 const origin = action.from === "deck"? player.deck: action.from === "discard"? player.discard: player.hand;
-const candidates = origin.filter(card => matches(card) && (ignoreGrade || card.def.grade <= player.monster.area));
+const candidates = origin.filter(card => matches(card));
 const card = await context.game.chooseCard(player, candidates, "選擇要放置並發動的戰略卡", optional);
 if (card && context.game.takeCard(origin, [], card)) context.game.placeStrategy(player, card);
 if (action.from === "deck") {

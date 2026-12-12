@@ -246,18 +246,28 @@
       }
     }
     // 7.2.4 rage -> 0 (Batch 3: BP04-010 may discard 2 to set rage to 2 instead)
+    // Review ruling (batch 3, Q508 + rule 5.19): setting rage to 2 is a
+    // direct change by the difference (4->2 is a decrease of 2 and triggers
+    // rage-decrease watchers; 2->2 is no change; it never passes through 0
+    // and is not an increase). So when the option is available, defer the
+    // reset into the queued choice instead of resetting first.
     if (hasFx(this.monsterDef(p), "start_rage_keep2_discard2") && p.monster.rage >= 2 && p.hand.length >= 2) {
       this.queueAbility(p, "「" + this.monsterDef(p).name_zh + "」怒氣保留", async () => {
-        if (!hasFx(this.monsterDef(p), "start_rage_keep2_discard2") || p.hand.length < 2) return;
-        var req = { kind: "yes-no", player: p.idx, prompt: "要捨棄 2 張手牌，使怒氣改為 2（不歸零）嗎？" };
-        if (!(await this.chooseOrDefault(req, { yes: false }))?.yes) return;
-        await this.discardTo(p, p.hand.length - 2, p);
-        p.monster.rage = 2;
-        syncRageImages(p.monster, this.rageArtPool);
-        this.logMsg(p.idx, "捨棄 2 張手牌，怒氣改為 2。");
+        var keep = hasFx(this.monsterDef(p), "start_rage_keep2_discard2") && p.hand.length >= 2 &&
+          (await this.chooseOrDefault(
+            { kind: "yes-no", player: p.idx, prompt: "要捨棄 2 張手牌，使怒氣改為 2（不歸零）嗎？" },
+            { yes: false }))?.yes;
+        if (keep) {
+          await this.discardTo(p, p.hand.length - 2, p);
+          if (p.monster.rage > 2) this.lowerRage(p, p.monster.rage - 2, p);
+          this.logMsg(p.idx, "捨棄 2 張手牌，怒氣改為 2。");
+        } else {
+          this.lowerRage(p, Infinity, p);
+        }
       });
+    } else {
+      this.lowerRage(p, Infinity, p);
     }
-    this.lowerRage(p, Infinity, p);
     p.monsterPlayed = false; p.advanced = false;
     if (!this.abilities.length) return this.beginMainPhase(p);
     return this.resolveAbilities().then(() => {
@@ -2263,6 +2273,9 @@
     }
     if (hasFx(def, "strat_evolve_one")) await this.evolveChoice(p);
     // Batch 3: BP03-074 appears grade+1 shared-trait monster without rage gain.
+    // Review ruling (batch 3): with a 【君臨】 monster in play this strategy
+    // may still be placed and activated; the monster simply does not appear
+    // (no rule forbids playing a card whose effect cannot be carried out).
     if (hasFx(def, "strat_appear_next_grade_shared_trait") && this.monsterGrade(p) <= 3) {
       var current = this.monsterDef(p);
       var next = p.monsterDeck.find(c => c.def.grade === this.monsterGrade(p) + 1 &&
@@ -2427,8 +2440,9 @@
     var card = p.hand[this.findInHand(p, uid)];
     if (!card) throw new Error("手牌中沒有這張卡");
     if (card.def.kind !== "怪獣") throw new Error("只有怪獸卡能捨棄獲得怒氣");
-    this.removeFromHand(p, uid);
-    p.discard.push(card);
+    // Review ruling (batch 2): discarding a monster card for rage is still
+    // a hand discard for discard watchers (source = self).
+    this.discardHandCard(p, card, p);
     this.logMsg(p.idx, "捨棄怪獸卡「" + card.def.name_zh + "」獲得怒氣。");
     this.gainRage(p, 1);
     await this.resolveAbilities();
@@ -2473,7 +2487,13 @@
     var card = fromDeck ? p.deck.shift() : this.removeFromHand(p, uid);
     if (!card) throw new Error("手牌中沒有這張卡");
     p.advanced = true;
-    p.discard.push(card);
+    // Review ruling (batch 2, Q510): discarding a hand card as the invasion
+    // cost still triggers "when you discard a battle card from hand"
+    // watchers, so route it through discardHandCard (source = self, so
+    // opponent-effect discard triggers do not fire). Deck-top cost is not
+    // a hand discard.
+    if (fromDeck) p.discard.push(card);
+    else { p.hand.push(card); this.discardHandCard(p, card, p); }
     this.logMsg(p.idx, "從" + (fromDeck ? "牌庫頂" : "手牌") + "捨棄「" + card.def.name_zh + "」發動進攻（進攻圖示 " + card.def.advance_icon + "）。");
     var steps = hasFx(this.monsterDef(p), "advance_icon1_as2") && card.def.advance_icon === 1 ? 2 : card.def.advance_icon;
     var moved = this.advanceMonster(p, steps, card);
@@ -2501,7 +2521,10 @@
         }
         // Batch 5 BP03-042: on your invasion, if this is in area 8, stack it
         // under your battle card with both 進化 and 《モスラ》 to evolve that
-        // card. Mandatory when a target exists (no よい in the text).
+        // card. Review ruling (batch 5, rule 10.5.4 + Q398): the
+        // "～することで" cost is optional; declining leaves it in area 8.
+        // Queued once per invasion, so icon-2 invasions cannot evolve twice
+        // (Q466); after stacking it is no longer the area-8 top card anyway.
         if (hasFx(battle.def, "invasion_stack_under_evolution_mothra_evolve_area8") &&
             this.battleAreaOf(p, battle) === 8) {
           this.queueAbility(p, "「" + battle.def.name_zh + "」我方進攻", async () => {
@@ -2510,6 +2533,9 @@
               (top(p.areas[a]).def.keywords || []).some(k => k.startsWith("進化")) &&
               hasTrait(top(p.areas[a]).def, "摩斯拉"));
             if (!targets.length) return;
+            if (!(await this.chooseYesNo(p,
+              "要將「" + battle.def.name_zh + "」疊在持有【進化】的《摩斯拉》交戰卡下方，使其進化嗎？"))) return;
+            if (this.battleAreaOf(p, battle) !== 8) return;
             var dest = targets.length === 1 ? targets[0] :
               await this.chooseArea(p, targets, "選擇要進化的《摩斯拉》交戰卡區域", false, true);
             if (dest === null || !p.areas[dest]) return;
@@ -3003,16 +3029,27 @@
       }
     }
     // Batch 4 BP05-058: store own battle stacks grade 4 or less under it.
+    // Review ruling (batch 4): the player chooses the stacking order when
+    // storing; on leaving, stacks appear in that order, each choosing its
+    // area (onStrategyLeave). First chosen = first to appear.
     for (let slot of p.strategies) {
       if (!slot || !hasFx(slot.card.def, "end_store_own_battles_le4_under_strategy")) continue;
       let strategySlot = slot;
-      this.queueAbility(p, "「" + slot.card.def.name_zh + "」結束階段", () => {
+      this.queueAbility(p, "「" + slot.card.def.name_zh + "」結束階段", async () => {
         if (!p.strategies.includes(strategySlot)) return;
         strategySlot.under = strategySlot.under || [];
-        for (var area of AREAS) {
-          if (p.areas[area] && this.battleGrade(p, area) <= 4) {
-            strategySlot.under.push(p.areas[area]);
-            p.areas[area] = null;
+        var remaining = AREAS.filter(area => p.areas[area] && this.battleGrade(p, area) <= 4);
+        while (remaining.length) {
+          var pickArea = remaining[0];
+          if (remaining.length > 1) {
+            var picked = await this.chooseCard(p, remaining.map(area => top(p.areas[area])),
+              "選擇疊入「" + strategySlot.card.def.name_zh + "」下方的順序（先選的先出現）", false, true);
+            pickArea = remaining.find(area => top(p.areas[area]) === picked) ?? remaining[0];
+          }
+          remaining.splice(remaining.indexOf(pickArea), 1);
+          if (p.areas[pickArea]) {
+            strategySlot.under.push(p.areas[pickArea]);
+            p.areas[pickArea] = null;
           }
         }
         if (strategySlot.under.length) this.logMsg(p.idx, "將交戰卡疊於「" +

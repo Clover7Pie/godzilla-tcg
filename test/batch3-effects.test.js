@@ -189,9 +189,9 @@ test("advance triggers (BP01-037, BP02-044, BP05-017)", async () => {
 
   const s2 = setup();
   monster(s2.p, "BP02-044", 1, 0); monster(s2.o, "BP01-035", 7, 4);
-  s2.p.hand = [card("BP05-050")]; // icon2: invasion trigger once, opp area 7
+  s2.p.hand = [card("BP05-050")]; // icon2: 【進攻時】 fires per area (review ruling)
   await s2.game.doAdvance(s2.p, s2.p.hand[0].uid);
-  assert.equal(s2.o.monster.rage, 2);
+  assert.equal(s2.o.monster.rage, 0); // -2 twice
   s2.o.monster.area = 3;
   s2.game.queueFieldEffects("end-start", s2.p);
   await s2.game.resolveAbilities();
