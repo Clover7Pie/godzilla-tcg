@@ -414,3 +414,13 @@
 3. **位置穩定**：modal 內彈出與 modal 頂部對齊，同一視窗內移動到相鄰列時彈出位置完全不動；一般頁面保留前一側偏好（1 秒內移到相鄰列／格時以該側空間縮小尺寸、而非翻到另一邊），停頓後重新懸停則自由選邊。
 
 - 驗證：新增 `test/ui-choice-options.test.js` ui 6–9 幾何測試，直接抽出 `js/app.js` 實際定位函式（`hoverAvoidCaps`／`hoverPlacement`）驗證：截圖幾何（1366×768、820px modal）下第一至最後一列彈出與 modal／列重疊皆為 0 且位置完全相同；modal 偏左／偏右時選空間較大側；800px 窄視窗縮小／上下放置／最小重疊且不蓋懸停列；卡表相鄰格同側不翻邊、對戰跟隨滑鼠與牌組列不蓋錨點、`pointer-events:none` 保留。替身 DOM 量測實際 `fitHover()`：1366×768 modal 內橫式短文彈出寬 253px（恰為側邊空間）、直式 146 字長文寬 253px 總高 581px ≤ 可用高 752px 全文顯示；1920×1080 modal 內彈出寬 530px、長文總高 859px ≤ 1064px。全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）167 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤。無真實瀏覽器目視，彈出縮小後的閱讀感受與實際位置待使用者桌機確認。P2P 協定未變更。
+
+## 疊卡標示改右上直式「疊X」（v0.9.13，2026-12-13）
+
+使用者截圖回報：交戰卡「下方 1 張」按鈕在卡片右下、數值條上方，要求疊卡標示統一改到卡片右上方、直式顯示「疊X」。只改標示文字與位置，不改效果結算與檢視行為。
+
+1. **統一右上直式**：交戰卡疊卡、怪獸疊卡、戰略存入卡三種晶片統一為卡片右上角（`top:2px; right:2px`）直排「疊X」（`writing-mode:vertical-rl`＋`text-orientation:upright`，兩位數逐位直排），X 為下方卡張數；戰略存入顯示下方存入總張數（原「下方 N 疊 · M 張」改顯示「疊M」，分疊明細仍在點開的列表與 aria-label）。晶片窄幅直式，不遮擋左上等級圈與下方數值條。對手側晶片隨卡片方向旋轉（與等級圈、數值條一致）。
+2. **怪獸同區域避讓**：怪獸與交戰卡同區域時怪獸佔據格子右上 56%×58%，交戰晶片改置於怪獸左側、等級圈下方（`shared-area` class），怪獸晶片維持右上角，兩顆晶片同時可見可點、互不遮擋。
+3. **行為不變**：晶片仍為可點擊按鈕，點開整疊列表（v0.9.11：頂層在上、每列小圖＋卡名＋卡號、懸停大圖＋效果、點列開詳情）；`aria-label` 保留完整說明（「查看整疊卡片（下方 N 張）」／戰略「下方 N 疊 · M 張」）。摘要列「下方 N 張」連結保留原文字（摘要為文字行、非卡片標示，保留完整敘述較清楚），點開同一列表。懸停彈出、選擇視窗、出牌區域覆蓋層（inert）行為不變。
+
+- 驗證：新增 `test/ui-choice-options.test.js` ui 10（抽出實際 `stackChipHtml` 驗證三種晶片「疊X」文字、戰略總張數、aria-label、三處呼叫傳入張數、摘要連結保留、CSS 右上直排與 shared-area 避讓契約）；全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）168 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤。無真實瀏覽器目視，直式晶片大小、怪獸同區域時交戰晶片位置與對手側旋轉呈現待使用者桌機確認。P2P 協定未變更。

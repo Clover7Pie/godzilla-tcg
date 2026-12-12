@@ -278,3 +278,40 @@ test("ui 9: normal page and battle follow - popup never covers the anchor", () =
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /#hoverPreview \{[^}]*pointer-events:none/);
 });
+
+// v0.9.13 stack chip restyle: vertical "疊X" at the card's top-right
+// for battle / monster / strategy stored cards (strategy shows the
+// stored total). The shipped stackChipHtml is extracted and run; the
+// CSS placement is checked as a contract like ui 9.
+test("ui 10: stack chips show vertical 疊X, descriptive aria-label kept", () => {
+  const start = appSrc.indexOf("function stackChipHtml");
+  const end = appSrc.indexOf("function renderSide", start);
+  assert.ok(start >= 0 && end > start);
+  const esc = s => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const stackChipHtml = new Function("esc",
+    appSrc.slice(start, end) + "; return stackChipHtml;")(esc);
+  const battle = stackChipHtml("battle", true, 3, 1, "下方 1 張", "battle-stack-chip");
+  assert.match(battle, /data-stack='battle:me:3'/);
+  assert.match(battle, /aria-label='查看整疊卡片（下方 1 張）'>疊1<\/button>/);
+  const monster = stackChipHtml("monster", false, 0, 12, "下方 12 張", "monster-stack-chip");
+  assert.match(monster, /data-stack='monster:opp:0'/);
+  assert.match(monster, />疊12<\/button>/);
+  // Strategy chip count is the stored total, not the number of stacks.
+  const strategy = stackChipHtml("strategy", true, 1, 5,
+    "下方 2 疊 · 5 張", "strategy-stack-chip");
+  assert.match(strategy, /aria-label='查看整疊卡片（下方 2 疊 · 5 張）'>疊5<\/button>/);
+  // Call sites pass under-card / stored-total counts, and the monster
+  // summary link keeps the descriptive "下方 N 張" text.
+  assert.match(appSrc, /stackChipHtml\("battle", isMe, area, cell\.underCards\.length/);
+  assert.match(appSrc, /stackChipHtml\("monster", isMe, 0, m\.under\.length/);
+  assert.match(appSrc, /stackChipHtml\("strategy", isMe, i, storedCount/);
+  assert.match(appSrc, /class='stack-link'[^>]*>下方 " \+ m\.under\.length \+ " 張<\/button>/);
+  // CSS: top-right, vertical upright text; shared-area battle chip
+  // shifts left of the monster and below the grade circle.
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /\.stack-chip \{[^}]*top:2px; right:2px; writing-mode:vertical-rl; text-orientation:upright;/);
+  assert.match(html, /\.battle-stack-chip\.shared-area \{[^}]*right:calc\(56% \+ 3px\);/);
+  assert.doesNotMatch(html, /\.battle-stack-chip \{[^}]*bottom:/);
+});

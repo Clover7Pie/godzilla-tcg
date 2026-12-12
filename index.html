@@ -167,14 +167,20 @@
   .repel-total.ally { color:#fff; text-shadow:0 1px 2px #000; }
   .discard-pile-btn { position:absolute; inset:0; width:100%; padding:0; border:0; border-radius:inherit; background:none; cursor:pointer; }
   .discard-pile-btn:hover:not(:disabled), .discard-pile-btn:focus-visible { background:#e8b64c33; outline:2px solid var(--gold); outline-offset:-2px; }
-  /* v0.9.11 stack viewer: "下方 N 張" chip on stacked field cards plus
-     the top-first row list in the card modal. The battle chip sits
-     above the stat bar so it stays visible when the monster shares the
-     area; monster/strategy chips sit at the card's top-right corner. */
-  .stack-chip { position:absolute; z-index:2; padding:2px 7px; border:1px solid var(--gold); border-radius:999px; background:#110c0ae6; color:#ffe9b0; font-size:clamp(9px,1.6cqw,12px); font-weight:700; line-height:1.3; white-space:nowrap; }
+  /* v0.9.11 stack viewer, v0.9.13 chip restyle: every stacked field
+     card (battle / monster / strategy stored cards) shows a vertical
+     "疊X" chip (X = under-card count; strategy = stored total) at the
+     card's top-right corner, clear of the grade circle (top-left) and
+     the stat bar (bottom). text-orientation:upright keeps each digit
+     upright so two-digit counts stack digit by digit. When the
+     monster shares the area it occupies the top-right 56% x 58% of
+     the slot, so the battle chip moves to just left of the monster
+     and below the grade circle instead of hiding under the monster
+     chip; both chips stay visible and clickable. On the opponent mat
+     the chip rotates with the card, like the grade circle/stat bar. */
+  .stack-chip { position:absolute; z-index:2; top:2px; right:2px; writing-mode:vertical-rl; text-orientation:upright; padding:5px 3px; border:1px solid var(--gold); border-radius:999px; background:#110c0ae6; color:#ffe9b0; font-size:clamp(9px,1.6cqw,12px); font-weight:700; line-height:1.15; letter-spacing:1px; white-space:nowrap; }
   .stack-chip:hover:not(:disabled), .stack-chip:focus-visible { background:#5a4517; border-color:var(--gold); }
-  .monster-stack-chip, .strategy-stack-chip { top:2px; right:2px; }
-  .battle-stack-chip { right:2px; bottom:clamp(16px,2.6cqw,22px); }
+  .battle-stack-chip.shared-area { top:calc(clamp(18px,3.4cqw,30px) + 4px); right:calc(56% + 3px); }
   .stack-link { background:none; border:0; padding:0; color:#ffe9b0; text-decoration:underline; font:inherit; }
   .stack-link:hover:not(:disabled) { background:none; color:var(--gold); }
   .stack-list { display:flex; flex-direction:column; gap:8px; margin:12px 0; }
@@ -263,7 +269,7 @@
 </head>
 <body>
 <header>
-  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.12</span></h1>
+  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.13</span></h1>
   <nav>
     <button id="btnVsAI" class="primary">AI 對戰</button>
     <button id="btnHost" class="gold">開房間</button>
@@ -408,10 +414,10 @@
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/effect-definitions.js?v=0.9.12"></script>
-<script src="js/card-rules.js?v=0.9.12"></script>
-<script src="js/engine.js?v=0.9.12"></script>
-<script src="js/ai.js?v=0.9.12"></script>
-<script src="js/app.js?v=0.9.12"></script>
+<script src="js/effect-definitions.js?v=0.9.13"></script>
+<script src="js/card-rules.js?v=0.9.13"></script>
+<script src="js/engine.js?v=0.9.13"></script>
+<script src="js/ai.js?v=0.9.13"></script>
+<script src="js/app.js?v=0.9.13"></script>
 </body>
 </html>

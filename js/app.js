@@ -1140,7 +1140,7 @@
   // 40vw landscape cap, never intercepts clicks) and clicking a row
   // opens that card's detail modal, including the top card. Clicking
   // the field card itself keeps its original behaviour (top-card
-  // detail); the "下方 N 張" chip / summary link opens this list.
+  // detail); the vertical "疊X" chip (v0.9.13) / summary link opens it.
   // Like the discard viewer this only opens the card modal: it never
   // resolves or skips a pending effect choice, and Escape closes this
   // viewer first, so a minimized choice cannot be bypassed.
@@ -1207,10 +1207,13 @@
         html, flat);
     }
   }
-  function stackChipHtml(kind, isMe, index, label, extraClass) {
+  // v0.9.13: the chip shows a vertical "疊X" (X = under-card count;
+  // for strategy cards the stored total across stacks). The descriptive
+  // label stays in aria-label so screen readers keep the full meaning.
+  function stackChipHtml(kind, isMe, index, count, label, extraClass) {
     return "<button type='button' class='stack-chip " + extraClass +
       "' data-stack='" + kind + ":" + (isMe ? "me" : "opp") + ":" + index +
-      "' aria-label='查看整疊卡片（" + esc(label) + "）'>" + esc(label) + "</button>";
+      "' aria-label='查看整疊卡片（" + esc(label) + "）'>疊" + count + "</button>";
   }
   function renderSide(summary, mat, p, isMe) {
     var m = p.monster;
@@ -1238,13 +1241,16 @@
         cards += matCardHtml(cell.top, "等級 " + grade + " · 擊退 " + power + stacked,
           statBar(power, cell.top.counter_power ?? 0, isMe, cell.top), "",
           fieldGradeMark(cell.top, grade));
-        // Stack chip sits above the stat bar so it stays visible when
-        // the monster shares the area (top-right). While placing a
-        // battle card the slot is inert and the area-target overlay
-        // covers the chip, so placement clicks are unaffected.
+        // Stack chip at the card's top-right; when the monster shares
+        // the area it takes that corner, so the battle chip shifts
+        // left of the monster / below the grade circle (shared-area
+        // class) and both chips stay visible. While placing a battle
+        // card the slot is inert and the area-target overlay covers
+        // the chip, so placement clicks are unaffected.
         if (cell.underCards && cell.underCards.length) {
-          cards += stackChipHtml("battle", isMe, area,
-            "下方 " + cell.underCards.length + " 張", "battle-stack-chip");
+          cards += stackChipHtml("battle", isMe, area, cell.underCards.length,
+            "下方 " + cell.underCards.length + " 張",
+            "battle-stack-chip" + (hasMonster ? " shared-area" : ""));
         }
       }
       if (hasMonster) {
@@ -1253,7 +1259,7 @@
           statBar(threat, m.top.threat ?? 0, isMe, m.top, "monster-stat"),
           cell ? "mat-monster shared-area" : "mat-monster", monsterGradeMark(m.top));
         if (m.under.length) {
-          cards += stackChipHtml("monster", isMe, 0,
+          cards += stackChipHtml("monster", isMe, 0, m.under.length,
             "下方 " + m.under.length + " 張", "monster-stack-chip");
         }
       }
@@ -1275,7 +1281,7 @@
       return "<div class='mat-slot strategy-slot' data-strategy='" + (i + 1) + "'><div class='mat-slot-content'>" +
         (card ? matCardHtml(card, details, caption, "",
           fieldGradeMark(card, card.effectiveGrade ?? card.grade)) +
-          (storedStacks.length ? stackChipHtml("strategy", isMe, i,
+          (storedStacks.length ? stackChipHtml("strategy", isMe, i, storedCount,
             "下方 " + storedStacks.length + " 疊 · " + storedCount + " 張",
             "strategy-stack-chip") : "") :
           "<span class='mat-label'>" + label + "</span>") + "</div></div>";
