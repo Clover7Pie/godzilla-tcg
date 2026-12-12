@@ -529,7 +529,8 @@ test("watchers: BP05-024 scry, BP05-038 discard appear, SC01-001 repel to deck b
   s3.game.repelMonster(s3.o, s3.p);
   await s3.game.resolveAbilities();
   assert.equal(s3.p.deck.at(-1), g1954);
-  assert.equal(s3.p.areas[5].at(-1).num, "BP01-016"); // under card remains
+  assert.equal(s3.p.deck.at(-2).num, "BP01-016"); // whole stack to deck bottom (rule 3.2.4, review ruling)
+  assert.equal(s3.p.areas[5], null);
   // Repel that wins the game does not trigger it.
   const s3b = setup();
   monster(s3b.p, "BP01-001", 1);

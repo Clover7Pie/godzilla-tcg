@@ -160,7 +160,7 @@ getPlayer(context) === context.owner &&
 (card.def.effects || []).includes("counts_as_monster_in_discard") &&
 matches({ def: {...card.def, kind: "怪獣"}}));
 if (zone === "emptyAreas") {
-return context => AREAS.filter(area =>!getPlayer(context).areas[area]).length;
+return context => AREAS.filter(area => area !== getPlayer(context).monster.area && !getPlayer(context).areas[area]).length; // rule 4.4.7: monster area is not empty
 }
 if (def.areas === "sameColumnSource") {
 return context => zoneCards(context, getPlayer(context), zone, excludeSource,

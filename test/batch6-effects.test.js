@@ -109,8 +109,8 @@ test("battle CP statics (adjacency, column, discard, strategy, trait, under)", (
   assert.equal(game.battleCP(p, 2), 28000);
 
   battle(p, 3, "BP02-067");
-  battle(o, 2, "BP01-016"); // no Godzilla trait; opponent monster has it but is not counted
-  assert.equal(game.battleCP(p, 3), 10000);
+  battle(o, 2, "BP01-016"); // no Godzilla trait; opponent monster (BP02-002) has it and counts (review ruling)
+  assert.equal(game.battleCP(p, 3), 15000);
   battle(o, 3, "BP02-036"); // Godzilla-trait battle card in opponent areas
   assert.equal(game.battleCP(p, 3), 15000);
 
@@ -148,11 +148,11 @@ test("monster auras and threat statics (BP02-002/021/041/043/051)", () => {
   assert.equal(game.monsterThreat(p), 16000);
 
   battle(o, 2, "BP01-016");
-  battle(o, 3, "BP01-016"); // opponent empty areas: 6
+  battle(o, 3, "BP01-016"); // opponent empty areas: 5 (monster area 1 not empty, rule 4.4.7)
   monster(p, "BP02-051", 4, 0, ["BP01-016", "BP01-016", "BP01-016", "BP01-016"]);
   assert.equal(game.monsterThreat(p), 37000);
   monster(p, "BP02-051", 4, 0, ["BP01-016", "BP01-016", "BP01-016", "BP01-016", "BP01-016"]);
-  assert.equal(game.monsterThreat(p), 37000 + 18000);
+  assert.equal(game.monsterThreat(p), 37000 + 15000);
 });
 
 test("hand grade reductions and stacking play (BP01-027/#2, BP03-051)", async () => {

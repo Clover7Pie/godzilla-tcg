@@ -198,3 +198,96 @@ await game.doAdvance(p, cost.uid);
 assert.equal(p.areas[8].at(-1), gogo); // stayed in area 8
 assert.equal(p.areas[2].at(-1).num, "BP01-050"); // not evolved
 });
+
+// Batch 6 ruling 2: BP01-057 / BP02-021 adjacent grade<=5 auras use the
+// effective (on-field) grade. BP03-025 reduces opponent battle grades by 1
+// during its controller's turn, so a printed grade-6 battle counts as 5.
+test("review 8: adjacent le5 auras use effective grade", () => {
+const { game, p, o} = setup();
+monster(p, "BP02-021", 3); // Godzilla 1993 monster aura
+monster(o, "BP03-025", 5); // reduces p's battle grades on o's turn
+battle(p, 4, "BP01-024"); // printed grade 6, CP 2000, adjacent to monster
+battle(p, 2, "BP01-057"); // Mothra adult, adjacent to area... not 4
+game.state.current = o.idx;
+assert.equal(game.battleGrade(p, 4), 5);
+assert.equal(game.battleCP(p, 4), 2000 + 3000); // monster aura applies
+game.state.current = p.idx;
+assert.equal(game.battleGrade(p, 4), 6);
+assert.equal(game.battleCP(p, 4), 2000); // no aura at effective grade 6
+
+const s2 = setup();
+monster(s2.p, "BP01-001", 1);
+monster(s2.o, "BP03-025", 5);
+battle(s2.p, 3, "BP01-057"); // aura source
+battle(s2.p, 4, "BP01-024"); // printed grade 6 adjacent to Mothra
+s2.game.state.current = s2.o.idx;
+assert.equal(s2.game.battleCP(s2.p, 4), 2000 + 3000);
+s2.game.state.current = s2.p.idx;
+assert.equal(s2.game.battleCP(s2.p, 4), 2000);
+});
+
+// Batch 6 ruling 3: empty area (rule 4.4.7) excludes the monster's area.
+// BP02-051 threat per opponent empty area; BP03-057 DSL emptyAreas count.
+test("review 9: monster area is not an empty area", async () => {
+const { game, p, o} = setup();
+p.monster = { stack: [card("BP01-016"), card("BP01-016"), card("BP01-016"),
+card("BP01-016"), card("BP01-016"), card("BP02-051")], area: 1, rage: 0};
+monster(o, "BP01-001", 5);
+battle(o, 2, "BP01-016");
+// Opponent areas: battle at 2, monster at 5 -> empty = 1,3,4,6,7,8 = 6.
+assert.equal(game.monsterThreat(p), 37000 + 3000 * 6);
+
+// BP03-057: destroy opponent strategy if opponent empty areas >= 3.
+// With battles in 6 areas + monster area, empty = 1 -> no destroy.
+const s2 = setup();
+monster(s2.p, "BP01-001", 1);
+monster(s2.o, "BP01-001", 8);
+for (const a of [1, 2, 3, 4, 5, 6]) battle(s2.o, a, "BP01-016");
+const strat = strategy(s2.o, 0, "BP05-053");
+const appeared = card("BP03-057");
+s2.p.areas[3] = [appeared];
+s2.game.queueBattleAppear(s2.p, appeared, false);
+await s2.game.resolveAbilities();
+assert.equal(s2.o.strategies[0].card, strat); // not destroyed: only 1 empty
+});
+
+// Batch 6 ruling 4: BP02-067 counts the opponent monster itself when it has
+// the Godzilla trait.
+test("review 10: BP02-067 counts opponent Godzilla monster", () => {
+const { game, p, o} = setup();
+monster(p, "BP02-024", 1);
+monster(o, "BP01-001", 5); // Godzilla-trait monster, no battle cards
+battle(p, 3, "BP02-067"); // CP 10000
+assert.equal(game.battleCP(p, 3), 15000);
+monster(o, "BP02-024", 5); // Biollante, no Godzilla trait
+assert.equal(game.battleCP(p, 3), 10000);
+});
+
+// Batch 7 ruling: BP05-022 is conditional, +4000 once regardless of copies.
+test("review 11: BP05-022 adds 4000 once with two copies", () => {
+const { game, p, o} = setup();
+monster(p, "BP01-001", 1);
+monster(o, "BP01-001", 5);
+battle(p, 2, "BP05-022");
+battle(p, 3, "BP05-022");
+strategy(p, 0, "BP05-053"); // trait strategy
+assert.equal(game.repelTotal(p), 4000);
+});
+
+// Batch 7 ruling: SC01-001 whole stack goes to deck bottom (rule 3.2.4),
+// keeping stack order with SC01-001 deepest.
+test("review 12: SC01-001 stack moves to deck bottom together", async () => {
+const { game, p, o} = setup();
+monster(p, "BP01-001", 1);
+monster(o, "BP01-001", 6);
+o.monsterDeck = [card("BP01-002")]; // grade 2 Godzilla for repel summon
+const under = card("BP02-011");
+const sc = card("SC01-001");
+p.areas[3] = [under, sc];
+const keep = card("BP01-016");
+p.deck = [keep];
+game.repelMonster(o, p);
+await game.resolveAbilities();
+assert.equal(p.areas[3], null);
+assert.deepEqual(p.deck, [keep, under, sc]);
+});

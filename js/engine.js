@@ -379,7 +379,7 @@
     // Batch 6 monster threat statics.
     if (hasFx(def, "threat_if_strategy_placed_5000") && p.strategies.some(Boolean)) t += 5000;
     if (hasFx(def, "threat_under5_per_opp_empty_area_3000") && m.stack.length - 1 >= 5)
-      t += 3000 * AREAS.filter(a => !o.areas[a]).length;
+      t += 3000 * AREAS.filter(a => a !== o.monster.area && !o.areas[a]).length; // rule 4.4.7: monster area is not empty
     if (hasFx(def, "threat_area_ge_opp_10000") && m.area >= o.monster.area) t += 10000;
     if (hasFx(def, "threat_per_discard_green_battle_1000")) t += 1000 * p.discard.filter(c => c.def.kind === "交戦" && c.def.colors.includes("緑")).length;
     if (hasFx(def, "threat_awaken6_5000") && m.area >= 6) t += 5000;
@@ -462,7 +462,7 @@
     if (stack.length > 1 && hasFx(def, "cp_awaken6_under_extra3000") && m.area >= 6) cp += 3000;
     for (var adj of [area - 1, area + 1]) {
       var otherDef = p.areas[adj] ? top(p.areas[adj]).def : null;
-      if (otherDef && hasFx(otherDef, "cp_adjacent_le5_aura_3000") && (def.grade || 0) <= 5) cp += 3000;
+      if (otherDef && hasFx(otherDef, "cp_adjacent_le5_aura_3000") && this.battleGrade(p, area) <= 5) cp += 3000; // review ruling: effective grade
     }
     if (area === 8 && hasTrait(def, "機械哥吉拉")) {
       for (var a3 = 1; a3 <= 8; a3++) {
@@ -518,13 +518,14 @@
     if (hasFx(def, "cp_if_gravity_beam_placed_20000") &&
         p.strategies.some(slot => slot && hasNameJp(slot.card.def, "引力光線"))) cp += 20000;
     if (hasFx(def, "cp_if_opp_area_godzilla_trait_5000") &&
-        battleCards(o).some(c => hasTrait(c.def, "哥吉拉"))) cp += 5000;
+        (battleCards(o).some(c => hasTrait(c.def, "哥吉拉")) ||
+         hasTrait(this.monsterDef(o), "哥吉拉"))) cp += 5000; // review ruling: opponent monster counts as a card
     if (hasFx(def, "cp_if_own_monster_under5_3000") && m.stack.length - 1 >= 5) cp += 3000;
     if (hasFx(def, "cp_per_under_5000")) cp += 5000 * (stack.length - 1);
     if (selfCard.cpDiscardBonus && selfCard.cpDiscardTurn === this.state.turn) cp += selfCard.cpDiscardBonus;
     if (adjacent(area, m.area)) {
       var mdef6 = this.monsterDef(p);
-      if (hasFx(mdef6, "cp_adjacent_le5_monster_aura_3000") && (def.grade || 0) <= 5) cp += 3000;
+      if (hasFx(mdef6, "cp_adjacent_le5_monster_aura_3000") && this.battleGrade(p, area) <= 5) cp += 3000; // review ruling: effective grade
       if (hasFx(mdef6, "cp_adjacent_monster_aura_1000")) cp += 1000;
       if (hasFx(mdef6, "cp_adjacent_monster_aura_per_under_1000")) cp += 1000 * (m.stack.length - 1);
     }
@@ -610,10 +611,10 @@
     if (hasFx(def, "repel_bonus_area_ge_opp_5000") && p.monster.area >= o.monster.area) total += 5000;
     if (hasFx(def, "repel_bonus_area_ge_opp_discard_monsters5_10000") &&
         p.monster.area >= o.monster.area && this.discardMonsterCount(p) >= 5) total += 10000;
-    for (var battle7 of battleCards(p)) {
-      if (hasFx(battle7.def, "repel_bonus_if_trait_strategy_4000") &&
-          p.strategies.some(slot => slot && (slot.card.def.traits || []).length)) total += 4000;
-    }
+    // Review ruling: BP05-022 is conditional (いるなら), +4000 once total
+    // regardless of how many copies are on the field.
+    if (battleCards(p).some(c => hasFx(c.def, "repel_bonus_if_trait_strategy_4000")) &&
+        p.strategies.some(slot => slot && (slot.card.def.traits || []).length)) total += 4000;
     if (this.state.current !== p.idx) return total;
     p.strategies.forEach(function (s) {
       if (s && hasFx(s.card.def, "strat_repel_bonus_5000_if_4_battles_own_turn") &&
@@ -2257,7 +2258,7 @@
     }
     if (hasFx(def, "strat_draw2")) this.logMsg(p.idx, "抽 " + this.drawCards(p, 2, card) + " 張牌。");
     if (hasFx(def, "strat_token_train") && p.discard.filter(c => c.def.kind === "戦略").length >= 5) {
-      await this.summonTokens(p, "BP02-T01", 7, AREAS.filter(a => !p.areas[a]));
+      await this.summonTokens(p, "BP02-T01", 7, AREAS.filter(a => a !== p.monster.area && !p.areas[a])); // rule 4.4.7
     }
     if (hasFx(def, "strat_destroy_area68") || hasFx(def, "strat_destroy_up_to_own_area")) {
       var range = hasFx(def, "strat_destroy_area68") ? [6, 7, 8] : AREAS.filter(a => a <= p.monster.area);
@@ -2615,10 +2616,13 @@
           var area = this.battleAreaOf(source, battle);
           if (!area) return;
           var stack = source.areas[area];
-          stack.pop();
-          if (!stack.length) source.areas[area] = null;
+          // Review ruling (rule 3.2.4): the whole stack moves to the deck
+          // bottom together, keeping stack order (bottom card first, this
+          // card deepest), matching the to_bottom_on_destroy convention.
+          var movable = stack.splice(0);
+          source.areas[area] = null;
           this.breakBattlePair(source, battle);
-          source.deck.push(battle);
+          source.deck.push(...movable);
           this.logMsg(source.idx, "將「" + battle.def.name_zh + "」置於牌庫底。");
         });
       }
