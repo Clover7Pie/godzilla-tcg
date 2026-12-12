@@ -326,21 +326,20 @@ test("ui 11: threat labels cross-placed next to repel badges", () => {
   // Markup: enemy label + ally label inside the battlefield, after mats.
   assert.match(html, /<div class="threat-label enemy" id="oppThreatLabel"><\/div>/);
   assert.match(html, /<div class="threat-label ally" id="myThreatLabel"><\/div>/);
-  // CSS contract: same size as repel badge, no click interception;
+  // CSS contract: responsive sizing, no click interception;
   // enemy label right-aligned above the ally badge (bottom:47%+4px of
   // the battlefield = just above the centre-line badge), ally label
   // left-aligned below the enemy badge (top:47%+4px).
-  assert.match(html, /\.threat-label \{[^}]*font-size:clamp\(13px,3\.8cqw,32px\);[^}]*pointer-events:none; \}/);
+  assert.match(html, /\.threat-label \{[^}]*font-size:clamp\(11px,3\.8cqw,32px\);[^}]*pointer-events:none; \}/);
   assert.match(html, /\.threat-label\.enemy \{ right:1\.5%; bottom:calc\(47% \+ 4px\); background:#ffde00; color:#14100f; \}/);
   assert.match(html, /\.threat-label\.ally \{ left:1\.5%; top:calc\(47% \+ 4px\); color:#fff;/);
   assert.match(html, /\.battlefield \{ position:relative;/);
   // No rotation on the labels themselves (upright on the enemy side).
   assert.doesNotMatch(html, /\.threat-label[^{]*\{[^}]*transform:rotate/);
-  // App wiring: snapshot effective threat, thousands separators, ally
-  // background from the grade-I monster colour like the ally badge.
-  assert.match(appSrc, /\$\("oppThreatLabel"\)\.textContent = "威脅度：" \+\s*\(opp\.monster\.threat \?\? opp\.monster\.top\.threat \?\? 0\)\.toLocaleString\("en-US"\)/);
-  assert.match(appSrc, /myThreatLabel\.textContent = "威脅度：" \+\s*\(me\.monster\.threat \?\? me\.monster\.top\.threat \?\? 0\)\.toLocaleString\("en-US"\)/);
-  assert.match(appSrc, /myThreatLabel\.style\.background =\s*monsterMarkBackground\(\{ color_zh: me\.grade1Color_zh \}\)/);
+  // Each pair sits outside its label, towards the centre of the field.
+  assert.match(html, /\.threat-label\.ally \.threat-marks \{ left:calc\(100% \+/);
+  assert.match(html, /\.threat-label\.enemy \.threat-marks \{ right:calc\(100% \+/);
+  assert.match(html, /\.threat-marks \.number-mark \{[^}]*position:static;[^}]*transform:none;/);
   // Snapshot carries effective threat for both players (public info).
   const { game } = setup();
   const snap = game.snapshot(0);
@@ -520,5 +519,46 @@ test("ui 14: monster grades render as gradient roman numerals", () => {
   // A text shadow inherited from the field circle paints over the gradient.
   assert.match(html, /\.monster-grade-text\s*\{[^}]*\btext-shadow:\s*none\b/);
   assert.doesNotMatch(html, /\.monster-grade-mark \{ color:#fff; \}/);
-  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.18/);
+  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.19/);
+});
+
+// v0.9.19: compare the rendered label with the actual marks on the mat.
+test("ui 15: both threat labels repeat the current monster's grade and area marks", () => {
+  const labels = { myThreatLabel: { style: {} }, oppThreatLabel: { style: {} } };
+  const renderSide = new Function("$", "byId", "byNum", "pending",
+    appSrc.match(/var MONSTER_GRADES = .+;/)[0] +
+    appSrc.match(/var monsterMarkColors = .+;/)[0] +
+    appSrc.slice(appSrc.indexOf("function esc("), appSrc.indexOf("function toast(")) +
+    appSrc.slice(appSrc.indexOf("function monsterMarkBackground("), appSrc.indexOf("function renderHand(")) +
+    "; return renderSide;")(id => labels[id], byId, {}, null);
+  const { game } = setup();
+  const [me, opp] = game.snapshotFor(0).players;
+  const mat = { querySelectorAll: () => [] };
+  function check(player, isMe, grade, area, threat) {
+    renderSide({}, mat, player, isMe);
+    const label = isMe ? labels.myThreatLabel : labels.oppThreatLabel;
+    assert.ok(label.innerHTML.startsWith("威脅度：" + threat + "<"));
+    const gradeMark = mat.innerHTML.match(/<span class='number-mark field-grade-mark monster-grade-mark'[^>]*><span class='monster-grade-text'>([IV]+)<\/span><\/span>/);
+    const areaMark = mat.innerHTML.match(/<span class='number-mark monster-area-mark (ally|enemy)-mark'[^>]*>(\d+)<\/span>/);
+    assert.equal(gradeMark[1], grade);
+    assert.equal(areaMark[1], isMe ? "ally" : "enemy");
+    assert.equal(areaMark[2], String(area));
+    assert.ok(label.innerHTML.includes(gradeMark[0] + areaMark[0]));
+    assert.equal(label.innerHTML.match(/number-mark/g).length, 2);
+  }
+  me.grade1Color_zh = "紅";
+  Object.assign(me.monster, { area: 2, threat: 16500 });
+  Object.assign(me.monster.top, { grade: 2, color_zh: "藍/綠" });
+  check(me, true, "II", 2, "16,500");
+  assert.equal(labels.myThreatLabel.style.background, "#bd1930");
+  assert.match(labels.myThreatLabel.innerHTML, /linear-gradient\(90deg, #195c9c .+#137145/);
+  Object.assign(opp.monster, { area: 8, threat: 0 });
+  Object.assign(opp.monster.top, { grade: 4, threat: 20000 });
+  check(opp, false, "IV", 8, "0");
+  assert.equal(labels.oppThreatLabel.style.background, undefined);
+  // A new monster and area must replace the old pair without accumulating marks.
+  Object.assign(me.monster, { area: 5, threat: undefined });
+  Object.assign(me.monster.top, { grade: 3, color_zh: "綠", threat: 12000 });
+  check(me, true, "III", 5, "12,000");
+  assert.match(labels.oppThreatLabel.innerHTML, /威脅度：0</);
 });

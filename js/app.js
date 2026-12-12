@@ -1121,6 +1121,9 @@
       monsterMarkBackground(card) + "' aria-hidden='true'>" +
       monsterGradeTextHtml(card.grade) + "</span>";
   }
+  function monsterAreaMark(area, isMe) {
+    return numberMark(area, "monster-area-mark " + sideMarkClass(isMe));
+  }
   // Bottom stat bar on a field card: enemy yellow/black, ally card-colour/
   // white; red text when the value differs from the printed value.
   function statBar(value, printedValue, isMe, card, extraClass) {
@@ -1285,6 +1288,14 @@
     var m = p.monster;
     var def = byId[m.top.num] || byNum[m.top.num];
     var threat = m.threat ?? m.top.threat ?? 0;
+    // Keep the labels upright outside the rotated mats. The ally label
+    // uses the grade-I colour, while both marks follow the current monster.
+    var threatLabel = $(isMe ? "myThreatLabel" : "oppThreatLabel");
+    threatLabel.innerHTML = "威脅度：" + esc(threat.toLocaleString("en-US")) +
+      "<span class='threat-marks' role='img' aria-label='怪獸等級 " + esc(m.top.grade) + "，區域 " + esc(m.area) + "'>" +
+      monsterGradeMark(m.top) + monsterAreaMark(m.area, isMe) + "</span>";
+    if (isMe) threatLabel.style.background = monsterMarkBackground({ color_zh: p.grade1Color_zh });
+
     var heading = isMe ? "你 · " + esc(p.name) + "（" + esc(p.deckId) + "）" :
       "對手<span class='muted'>手牌 " + p.handCount + " 張</span>";
     summary.innerHTML = "<h2>" + heading + "</h2>" +
@@ -1329,7 +1340,7 @@
             "下方 " + m.under.length + " 張", "monster-stack-chip");
         }
       }
-      var marker = hasMonster ? numberMark(area, "monster-area-mark " + sideMarkClass(isMe)) :
+      var marker = hasMonster ? monsterAreaMark(area, isMe) :
         "<span class='mat-label area-number" + (cell ? " battle-area-mark" : "") + "' aria-hidden='true'>" + area + "</span>";
       return "<div class='mat-slot battle-area' data-area='" + area + "'><div class='mat-slot-content'" + (targetable ? " inert" : "") + ">" +
         cards + marker + "</div>" +
@@ -1452,20 +1463,6 @@
     renderSide($("oppSide"), $("oppPlaymat"), opp, false);
     $("oppHand").innerHTML = "<span class='card-back'></span>".repeat(opp.handCount);
     renderSide($("mySide"), $("myPlaymat"), me, true);
-    // v0.9.14: cross-placed threat labels (see .threat-label in
-    // index.html). Values are each player's current effective monster
-    // threat from the snapshot (monster.threat already includes rage
-    // and effect modifiers; public field information, so P2P guests
-    // receive both). Enemy threat (yellow) sits above my repel badge;
-    // my threat (grade-I monster colour, like my badge) sits below the
-    // enemy repel badge.
-    $("oppThreatLabel").textContent = "威脅度：" +
-      (opp.monster.threat ?? opp.monster.top.threat ?? 0).toLocaleString("en-US");
-    var myThreatLabel = $("myThreatLabel");
-    myThreatLabel.textContent = "威脅度：" +
-      (me.monster.threat ?? me.monster.top.threat ?? 0).toLocaleString("en-US");
-    myThreatLabel.style.background =
-      monsterMarkBackground({ color_zh: me.grade1Color_zh });
     renderHand(me);
     renderLog();
     var busy = mode === "p2p-guest" ? remoteBusy : !!game && game === resolvingGame;
