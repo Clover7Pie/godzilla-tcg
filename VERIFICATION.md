@@ -446,3 +446,17 @@
 4. **相容性**：回答仍是 `{id}`，AI 只看 id／既有欄位；P2P 舊版收到新欄位忽略、新版收到舊格式文字列（無 `num`）仍以文字列顯示並可選，舊格式卡號字串自動回填卡名與圖。
 
 - 驗證：新增 `test/ui-choice-options.test.js` ui 12，以真實路徑重現截圖（BP02-047 王者基多拉（1991）前進＋區域 5 BP02-058 多拉特被破壞觸發【逆襲】），斷言結算順序選項標籤、卡號、卡名、圖與前端 `choiceCardInfo` 接線，並驗舊格式文字列／卡號字串仍可排入結算；靜態稽核確認 107 處 `queueAbility` 呼叫全部帶來源參數。全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）170 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤。無真實瀏覽器目視，小圖列與懸停位置待使用者桌機確認。
+
+## 選擇視窗提示來源卡小圖（v0.9.16，2026-12-13）
+
+使用者截圖回報：選擇卡片視窗提示「【逆襲】選擇要從棄牌區返回手牌的《王者基多拉》怪獸卡」選項列已有小圖，但提示文字前面沒有來源卡小圖。要求所有效果選擇視窗只要有來源卡，提示文字前面顯示來源卡小圖＋懸停大圖中文效果文。
+
+修復（只補顯示欄位，不改結算邏輯、提示文字與回答格式）：
+
+1. **中央附來源**：所有選擇請求（引擎與 DSL 共 29 處 `kind:` 請求建立點）都經 `Game.choose()` 送出。`resolveAbilities` 結算每個佇列效果時以 `withChoiceSource` 推入該效果 v0.9.15 已稽核的來源卡（107 處 `queueAbility` 全部帶來源），結算期間產生的任何選擇（`choose-card`／`choose-area`／`choose-option`／`yes-no`／`destroy-targets`／`destroy-by-grade`，含 `chooseCard`／`chooseArea`／`chooseYesNo`／`searchDeckToHand`／`discardTo`／`stackFromDiscard`／`resolveReveal`／`summonTokens`／`appearFrom`／`evolveChoice`／`chooseKeepOne` 等共用路徑與 DSL `select`／各動作的直接請求）自動在請求頂層帶 `num`／`name_zh`／`image`（與 v0.9.15 選項列同欄位名）。來源正規化抽為 `sourceInfo()`（卡實例／卡 def／卡號字串／既有 num 物件，缺卡名圖時由卡表回填），`queueAbility` 共用。
+2. **佇列外與明示來源**：不在佇列內的兩個選擇以 `withChoiceSource` 明示——出交戰卡的捨牌減免費用（來源＝要出的交戰卡）、出怪獸的畢奧蘭蒂疊牌費用（來源＝要出的怪獸卡）。`destroyChoice`／`destroyAdjacent` 以既有 `sourceCard` 參數明示（與佇列來源一致、佇列外呼叫也不漏）；`doEvolve` 的【進化】是否發動與進化目標選擇來源改為進化中的交戰卡本身（經 `evolveChoice` 由怪獸／戰略效果觸發時亦然）。
+3. **無來源維持純文字**：結算順序選擇「選擇先結算的卡片效果」有多張來源卡、無單一來源，請求明示 `num:null`，提示維持純文字、各選項列照舊帶各自卡圖；舊版對手送來的純文字請求（無 `num`）前端照舊純文字顯示。稽核結果除此之外無真正無來源卡的效果選擇（是／否、略過等列本身維持文字列不變）。
+4. **前端**：`humanChoose` 以 `choiceCardInfo(req)` 取得來源，提示改為 `.choice-prompt` 列（小圖在提示文字前面，橫式戰略卡用 landscape 寬），小圖綁既有 `bindCardHover`（懸停大圖＋中文效果文、modal 外側定位不遮選項、自動適配不捲動、橫式 40vw 上限皆沿用 v0.9.12 規格）；無來源時維持原本 `<p>` 純文字。
+5. **相容性**：新欄位為附加資訊，AI 只看既有欄位；P2P 舊版忽略新欄位（提示純文字、仍可選），新版收到舊格式純文字提示正常顯示；回答格式不變。
+
+- 驗證：新增 `test/ui-choice-options.test.js` ui 13——截圖情境（BP02-058 多拉特被破壞【逆襲】從棄牌區選《王者基多拉》怪獸卡，請求帶 BP02-058 卡號／卡名／圖）、DSL 路徑（BP01-055 巴特拉成蟲【出現時】捨手牌）、引擎 `destroy-targets`（SD01-006 哥吉拉（2023）登場破壞）、結算順序提示 `num:null` 且選項列卡號不變、前端提示小圖與懸停接線。另以全卡表 AI 對 AI 40 局實測稽核 799 個選擇請求：695 個帶來源卡，104 個無來源者全為結算順序提示，無其他漏失。全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）171 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤並通過卡片守恆檢查。無真實瀏覽器目視，提示小圖版面與懸停位置待使用者桌機確認。

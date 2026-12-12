@@ -913,9 +913,22 @@
       var title = { "destroy-targets": "選擇破壞目標", "destroy-by-grade": "選擇破壞目標",
         "choose-card": "選擇卡片", "choose-area": "選擇區域", "choose-option": "選擇效果",
         "yes-no": "是否發動？" }[req.kind];
+      // v0.9.16: when the request carries its source card
+      // (num/name_zh/image), show its thumbnail before the prompt text
+      // with the usual hover preview (large image + Chinese effect
+      // text, modal-outside placement). Requests without one (older
+      // peers, resolution order) keep the plain-text prompt.
+      var promptInfo = choiceCardInfo(req);
       modal.innerHTML = "<div class='choice-head'><h2>" + esc(title || "請選擇") + "</h2>" +
         "<button type='button' id='btnMinimizeChoice'>縮小</button></div>" +
-        "<p>" + esc(req.prompt || "") + "</p><div class='opt-list'></div>";
+        (promptInfo ?
+          "<div class='choice-prompt'><span class='choice-thumb" +
+            (promptInfo.landscape ? " landscape" : "") + "' title='" + esc(promptInfo.name) + "'>" +
+            imgTag(promptInfo.image, promptInfo.name) + "</span><p>" + esc(req.prompt || "") + "</p></div>" :
+          "<p>" + esc(req.prompt || "") + "</p>") +
+        "<div class='opt-list'></div>";
+      if (promptInfo) bindCardHover(modal.querySelector(".choice-prompt .choice-thumb"),
+        promptInfo.num, promptInfo.image);
       var list = modal.querySelector(".opt-list");
       function finish(selection) {
         finishChoice = null;

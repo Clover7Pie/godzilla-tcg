@@ -112,6 +112,7 @@
     }
     this.logEntries = [];
     this.abilities = [];
+    this.choiceSources = []; // stack of {num,name_zh,image} for prompt thumbnails (v0.9.16)
     this.resolving = false;
     this.chooser = null; // {choose(req)->Promise<selection>}
     this.state = null;
@@ -790,8 +791,56 @@
   };
 
   // ---- choice helper ----
+  // v0.9.16: every choice request carries its source card at the top
+  // level (num/name_zh/image, same field names as v0.9.15 option rows)
+  // so the frontend can show a thumbnail + hover preview before the
+  // prompt text. Requests created while an ability resolves inherit
+  // that ability's queued source card (see resolveAbilities); callers
+  // outside the queue wrap with withChoiceSource, and a request that
+  // presets num (including null, e.g. the resolution-order prompt
+  // which has no single source) is left untouched. Old frontends
+  // ignore the extra fields; answers are unchanged.
+  Game.prototype.sourceInfo = function (source) {
+    var num = null, name_zh = null, image = null;
+    if (typeof source === "string") {
+      num = source;
+    } else if (source && source.def) {
+      num = source.num || null;
+      name_zh = source.def.name_zh || null;
+      image = source.def.image || null;
+    } else if (source && (source.id || source.number)) {
+      num = source.id || source.number;
+      name_zh = source.name_zh || null;
+      image = source.image || null;
+    } else if (source && source.num) {
+      num = source.num;
+      name_zh = source.name_zh || null;
+      image = source.image || null;
+    }
+    if (num && (!name_zh || !image)) {
+      var def = this.cards[num];
+      if (def) { name_zh = name_zh || def.name_zh || null; image = image || def.image || null; }
+    }
+    return { num: num, name_zh: name_zh, image: image };
+  };
+  Game.prototype.withChoiceSource = async function (source, fn) {
+    this.choiceSources.push(this.sourceInfo(source));
+    try { return await fn(); } finally { this.choiceSources.pop(); }
+  };
   Game.prototype.choose = async function (req) {
     if (!this.chooser) throw new Error("no chooser for " + req.kind);
+    if (req.num === undefined) {
+      var current = this.choiceSources[this.choiceSources.length - 1];
+      if (current && current.num) {
+        req.num = current.num;
+        req.name_zh = current.name_zh;
+        req.image = current.image;
+      }
+    } else if (req.num && (!req.name_zh || !req.image)) {
+      var info = this.sourceInfo(req.num);
+      req.name_zh = req.name_zh || info.name_zh;
+      req.image = req.image || info.image;
+    }
     return await this.chooser.choose(req);
   };
   Game.prototype.chooseOrDefault = async function (req, def) {
@@ -810,22 +859,9 @@
   // ({id/number, name_zh, image}), or a bare card number string
   // (older callers); anything else leaves the row text-only.
   Game.prototype.queueAbility = function (p, label, resolve, source) {
-    var num = null, name_zh = null, image = null;
-    if (typeof source === "string") {
-      num = source;
-      var byNum = this.cards[num];
-      if (byNum) { name_zh = byNum.name_zh; image = byNum.image; }
-    } else if (source && source.def) {
-      num = source.num || null;
-      name_zh = source.def.name_zh || null;
-      image = source.def.image || null;
-    } else if (source && (source.id || source.number)) {
-      num = source.id || source.number;
-      name_zh = source.name_zh || null;
-      image = source.image || null;
-    }
+    var info = this.sourceInfo(source);
     this.abilities.push({ player: p.idx, label: label, resolve: resolve,
-      num: num, name_zh: name_zh, image: image });
+      num: info.num, name_zh: info.name_zh, image: info.image });
   };
 
   Game.prototype.queueCardEffects = function (trigger, owner, card, event) {
@@ -876,13 +912,16 @@
         var first = options[0];
         var selected = first;
         if (options.some(function (o) { return o.label !== first.label; })) {
-          var req = { kind: "choose-option", player: player, options: options, prompt: "選擇先結算的卡片效果" };
+          var req = { kind: "choose-option", player: player, options: options, prompt: "選擇先結算的卡片效果", num: null, name_zh: null, image: null };
           var answer = await this.chooseOrDefault(req, first);
           selected = options.find(function (o) { return o.id === answer?.id; }) || first;
         }
         if (this.state.over) break;
         var ability = this.abilities.splice(selected.id, 1)[0];
-        await ability.resolve();
+        // Choices made while this ability resolves (choose-card / area /
+        // option / yes-no / destroy targets, engine or DSL) inherit its
+        // source card for the prompt thumbnail.
+        await this.withChoiceSource(ability, () => ability.resolve());
       }
     } finally {
       this.resolving = false;
@@ -1627,6 +1666,7 @@
     var min = opts.optional ? 0 : count;
     var defaults = options.slice(0, count).map(function (o) { return o.area; });
     var req = { kind: "destroy-targets", player: actor.idx, options: options, min: min, max: count, prompt: prompt };
+    if (opts.sourceCard) Object.assign(req, this.sourceInfo(opts.sourceCard));
     var sel = await this.chooseOrDefault(req, { areas: defaults });
     var selected = Array.isArray(sel?.areas) ? [...new Set(sel.areas)] : [];
     if (selected.length < min || selected.length > count || selected.some(a => !options.some(o => o.area === a))) selected = defaults;
@@ -1644,13 +1684,17 @@
     var base = previous?.def;
     var spec = base && evolution(base);
     if (!spec) return false;
-    if (optional) {
-      var req = { kind: "yes-no", player: p.idx, prompt: "要發動區域 " + area + "「" + base.name_zh + "」的【進化】嗎？" };
-      if (!(await this.chooseOrDefault(req, { yes: false }))?.yes) return false;
-    }
-    var target = await this.chooseCard(p, p.deck.filter(c => {
-      return c.def.kind === "交戦" && hasTrait(c.def, spec[0]) && c.def.grade <= spec[1] && this.battleAreas(p, c).includes(area);
-    }), "選擇「" + base.name_zh + "」的進化目標");
+    var declined = false;
+    var target = await this.withChoiceSource(previous, async () => {
+      if (optional) {
+        var req = { kind: "yes-no", player: p.idx, prompt: "要發動區域 " + area + "「" + base.name_zh + "」的【進化】嗎？" };
+        if (!(await this.chooseOrDefault(req, { yes: false }))?.yes) { declined = true; return null; }
+      }
+      return this.chooseCard(p, p.deck.filter(c => {
+        return c.def.kind === "交戦" && hasTrait(c.def, spec[0]) && c.def.grade <= spec[1] && this.battleAreas(p, c).includes(area);
+      }), "選擇「" + base.name_zh + "」的進化目標");
+    });
+    if (declined) return false;
     if (target) p.deck.splice(p.deck.indexOf(target), 1);
     shuffle(p.deck);
     if (!target) return false;
@@ -2270,6 +2314,7 @@
 
   Game.prototype.destroyAdjacent = async function (p, o, maxGrade, allowed = AREAS, sourceCard = null) {
     var req = { kind: "choose-area", player: p.idx, prompt: "指定要破壞交戰卡的對手區域（包含相鄰區域）" };
+    if (sourceCard) Object.assign(req, this.sourceInfo(sourceCard));
     if (allowed !== AREAS) req.options = allowed.map(a => {
       var card = o.areas[a] && top(o.areas[a]);
       return { area: a, grade: this.battleGrade(o, a) || 0, num: card ? card.num : null,
@@ -2439,7 +2484,8 @@
     var costSpec = this.playDiscardCostSpec(card, p);
     if (costSpec && costSpec.candidates.length) {
       var needed = this.effectiveBattleGrade(card, p, { ignoreDiscardCost: true }) > this.opp(p).monster.area;
-      var paid = await this.chooseCard(p, costSpec.candidates, costSpec.prompt, !needed, true);
+      var paid = await this.withChoiceSource(card, () =>
+        this.chooseCard(p, costSpec.candidates, costSpec.prompt, !needed, true));
       if (paid) this.discardHandCard(p, paid, p);
       else if (needed) throw new Error("需要捨棄指定的手牌才能以減免等級出現");
     }
@@ -2499,7 +2545,8 @@
     var mode = this.monsterPlayMode(p, card);
     if (!mode) throw new Error("怪獸卡需符合等級及共同特徵，或符合【強襲】的出現條件");
     if (mode === "biollante") {
-      var cost = await this.chooseCard(p, p.monsterDeck.filter(c => c.def.grade === 3), "將等級Ⅲ怪獸牌組卡疊於目前怪獸下方");
+      var cost = await this.withChoiceSource(card, () =>
+        this.chooseCard(p, p.monsterDeck.filter(c => c.def.grade === 3), "將等級Ⅲ怪獸牌組卡疊於目前怪獸下方"));
       p.monsterDeck.splice(p.monsterDeck.indexOf(cost), 1);
       p.monster.stack.splice(p.monster.stack.length - 1, 0, cost);
     }

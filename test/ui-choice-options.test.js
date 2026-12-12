@@ -387,3 +387,67 @@ test("ui 12: counterattack and advance order options carry card identity", async
   assert.ok(legacyReq.options[1].image);
   assert.deepEqual(order, ["text", "num"]);
 });
+
+// v0.9.16 prompt source card: the choice request itself carries
+// num/name_zh/image so the frontend shows a thumbnail + hover preview
+// before the prompt text (screenshot: 【逆襲】recover a King Ghidorah
+// monster card from the discard, options had thumbnails but the prompt
+// did not). Covers an engine counterattack (choose-card), a DSL
+// battle-appeared discard (choose-card via effect-definitions), and an
+// engine monster-appeared destroy choice (destroy-targets). The
+// resolution-order prompt has no single source and stays plain text.
+test("ui 13: choice prompts carry their source card", async () => {
+  const assertSource = (req, num) => {
+    assert.ok(req, "request was offered");
+    assert.equal(req.num, num);
+    assert.equal(req.name_zh, byId[num].name_zh);
+    assert.ok(req.image && (req.image.drive_url || req.image.official_url));
+  };
+
+  // Screenshot case: Dorat destroyed -> 【逆襲】choose a King Ghidorah
+  // monster card in the discard to return to hand.
+  const s1 = setup();
+  battle(s1.p, 5, "BP02-058"); // 多拉特 counterattack_return_kg
+  s1.p.discard = [card("BP02-047")]; // 王者基多拉（1991）
+  s1.game.destroyBattle(s1.p, 5, s1.o, "effect");
+  await s1.game.resolveAbilities();
+  assertSource(s1.seen.find(r => r.prompt ===
+    "【逆襲】選擇要從棄牌區返回手牌的《王者基多拉》怪獸卡"), "BP02-058");
+
+  // DSL path: BP01-055 battle-appeared draws, then discards a hand card
+  // through effect-definitions chooseCard.
+  const s2 = setup();
+  const battra = battle(s2.p, 3, "BP01-055");
+  s2.p.deck = [card("BP02-058"), card("BP02-058")];
+  s2.p.hand = [card("SD05-003")];
+  s2.game.queueBattleAppear(s2.p, battra, false, "hand");
+  await s2.game.resolveAbilities();
+  assertSource(s2.seen.find(r => r.kind === "choose-card" &&
+    /選擇要捨棄的手牌/.test(r.prompt)), "BP01-055");
+
+  // Engine destroy-targets: SD01-006 monster-appeared destroys a
+  // grade<=4 opponent battle card.
+  const s3 = setup();
+  s3.p.monster.stack = [card("SD01-006")];
+  battle(s3.o, 4, "BP02-058");
+  s3.game.queueMonsterAppear(s3.p, s3.p.monster.stack[0], "hand");
+  await s3.game.resolveAbilities();
+  assertSource(s3.seen.find(r => r.kind === "destroy-targets"), "SD01-006");
+
+  // Resolution order: multiple sources, prompt itself stays plain text
+  // (num null) while each option row keeps its own card.
+  const s4 = setup();
+  s4.game.queueAbility(s4.p, "效果甲", () => {}, "BP02-045");
+  s4.game.queueAbility(s4.p, "效果乙", () => {}, "BP02-049");
+  await s4.game.resolveAbilities();
+  const orderReq = s4.seen.find(r => r.prompt === "選擇先結算的卡片效果");
+  assert.ok(orderReq);
+  assert.equal(orderReq.num, null);
+  assert.deepEqual(orderReq.options.map(x => x.num), ["BP02-045", "BP02-049"]);
+
+  // Frontend: prompt thumbnail rendered before the prompt text and
+  // bound to the existing hover preview; no source -> plain <p>.
+  assert.match(appSrc, /var promptInfo = choiceCardInfo\(req\);/);
+  assert.match(appSrc, /<div class='choice-prompt'><span class='choice-thumb/);
+  assert.match(appSrc, /bindCardHover\(modal\.querySelector\("\.choice-prompt \.choice-thumb"\),\s*promptInfo\.num, promptInfo\.image\)/);
+});
