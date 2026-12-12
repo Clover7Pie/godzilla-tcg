@@ -1380,6 +1380,20 @@
     renderSide($("oppSide"), $("oppPlaymat"), opp, false);
     $("oppHand").innerHTML = "<span class='card-back'></span>".repeat(opp.handCount);
     renderSide($("mySide"), $("myPlaymat"), me, true);
+    // v0.9.14: cross-placed threat labels (see .threat-label in
+    // index.html). Values are each player's current effective monster
+    // threat from the snapshot (monster.threat already includes rage
+    // and effect modifiers; public field information, so P2P guests
+    // receive both). Enemy threat (yellow) sits above my repel badge;
+    // my threat (grade-I monster colour, like my badge) sits below the
+    // enemy repel badge.
+    $("oppThreatLabel").textContent = "威脅度：" +
+      (opp.monster.threat ?? opp.monster.top.threat ?? 0).toLocaleString("en-US");
+    var myThreatLabel = $("myThreatLabel");
+    myThreatLabel.textContent = "威脅度：" +
+      (me.monster.threat ?? me.monster.top.threat ?? 0).toLocaleString("en-US");
+    myThreatLabel.style.background =
+      monsterMarkBackground({ color_zh: me.grade1Color_zh });
     renderHand(me);
     renderLog();
     var busy = mode === "p2p-guest" ? remoteBusy : !!game && game === resolvingGame;

@@ -108,7 +108,7 @@
   #oppSide { grid-row:2; }
   .monster-name { background:none; border:0; padding:4px 0; color:var(--gold); text-align:left; }
   .monster-name:hover:not(:disabled) { background:none; text-decoration:underline; }
-  .battlefield { grid-area:field; align-self:center; --playmat-image:url("https://drive.google.com/thumbnail?id=1hiqGLJ9ztacWAadVSzvs7vHWFUgu-xPN&sz=w1024"); container-type:inline-size; isolation:isolate; overflow:hidden; border-radius:10px; background:#211512; }
+  .battlefield { position:relative; grid-area:field; align-self:center; --playmat-image:url("https://drive.google.com/thumbnail?id=1hiqGLJ9ztacWAadVSzvs7vHWFUgu-xPN&sz=w1024"); container-type:inline-size; isolation:isolate; overflow:hidden; border-radius:10px; background:#211512; }
   .playmat { position:relative; aspect-ratio:1024 / 558; }
   .playmat::before { content:""; position:absolute; inset:0; background:var(--playmat-image) center / 100% 100% no-repeat; }
   /* Trim only the outer margins of the two mats, keeping the card slots in view. */
@@ -165,6 +165,20 @@
   .repel-total { position:absolute; right:1.5%; top:6%; max-width:46%; padding:4px 14px; border-radius:10px; font-weight:800; font-size:clamp(13px,3.8cqw,32px); line-height:1.3; white-space:nowrap; pointer-events:none; }
   .repel-total.enemy { background:#ffde00; color:#14100f; transform:rotate(180deg); }
   .repel-total.ally { color:#fff; text-shadow:0 1px 2px #000; }
+  /* v0.9.14: cross-placed threat labels next to the repel-total badges.
+     Both badges sit 6% of a mat height from the centre line (ally badge
+     below it on the right, enemy badge above it on the left, because the
+     opponent mat is rotated 180deg), i.e. 3% of the battlefield height.
+     The labels live on the battlefield layer (not inside either rotated
+     mat) so their text stays upright and paints above both mats: the
+     enemy threat sits just above the ally badge (right-aligned with it,
+     in the empty bottom-right corner of the opponent mat), and the ally
+     threat just below the enemy badge (left-aligned with it, in the
+     strip above the strategy/rage slots). Same size as the badges,
+     pointer-events none so field clicks pass through. */
+  .threat-label { position:absolute; z-index:5; max-width:46%; padding:4px 14px; border-radius:10px; font-weight:800; font-size:clamp(13px,3.8cqw,32px); line-height:1.3; white-space:nowrap; pointer-events:none; }
+  .threat-label.enemy { right:1.5%; bottom:calc(47% + 4px); background:#ffde00; color:#14100f; }
+  .threat-label.ally { left:1.5%; top:calc(47% + 4px); color:#fff; text-shadow:0 1px 2px #000; }
   .discard-pile-btn { position:absolute; inset:0; width:100%; padding:0; border:0; border-radius:inherit; background:none; cursor:pointer; }
   .discard-pile-btn:hover:not(:disabled), .discard-pile-btn:focus-visible { background:#e8b64c33; outline:2px solid var(--gold); outline-offset:-2px; }
   /* v0.9.11 stack viewer, v0.9.13 chip restyle: every stacked field
@@ -269,7 +283,7 @@
 </head>
 <body>
 <header>
-  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.13</span></h1>
+  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.14</span></h1>
   <nav>
     <button id="btnVsAI" class="primary">AI 對戰</button>
     <button id="btnHost" class="gold">開房間</button>
@@ -354,6 +368,8 @@
       <div class="battlefield">
         <div class="playmat playmat-opponent" id="oppPlaymat" role="group" aria-label="對手場地"></div>
         <div class="playmat playmat-player" id="myPlaymat" role="group" aria-label="你的場地"></div>
+        <div class="threat-label enemy" id="oppThreatLabel"></div>
+        <div class="threat-label ally" id="myThreatLabel"></div>
       </div>
       <div class="opponent-panel">
         <div class="opponent-hand" id="oppHand" aria-hidden="true"></div>
@@ -414,10 +430,10 @@
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/effect-definitions.js?v=0.9.13"></script>
-<script src="js/card-rules.js?v=0.9.13"></script>
-<script src="js/engine.js?v=0.9.13"></script>
-<script src="js/ai.js?v=0.9.13"></script>
-<script src="js/app.js?v=0.9.13"></script>
+<script src="js/effect-definitions.js?v=0.9.14"></script>
+<script src="js/card-rules.js?v=0.9.14"></script>
+<script src="js/engine.js?v=0.9.14"></script>
+<script src="js/ai.js?v=0.9.14"></script>
+<script src="js/app.js?v=0.9.14"></script>
 </body>
 </html>

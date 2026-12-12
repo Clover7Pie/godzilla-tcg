@@ -424,3 +424,12 @@
 3. **行為不變**：晶片仍為可點擊按鈕，點開整疊列表（v0.9.11：頂層在上、每列小圖＋卡名＋卡號、懸停大圖＋效果、點列開詳情）；`aria-label` 保留完整說明（「查看整疊卡片（下方 N 張）」／戰略「下方 N 疊 · M 張」）。摘要列「下方 N 張」連結保留原文字（摘要為文字行、非卡片標示，保留完整敘述較清楚），點開同一列表。懸停彈出、選擇視窗、出牌區域覆蓋層（inert）行為不變。
 
 - 驗證：新增 `test/ui-choice-options.test.js` ui 10（抽出實際 `stackChipHtml` 驗證三種晶片「疊X」文字、戰略總張數、aria-label、三處呼叫傳入張數、摘要連結保留、CSS 右上直排與 shared-area 避讓契約）；全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）168 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤。無真實瀏覽器目視，直式晶片大小、怪獸同區域時交戰晶片位置與對手側旋轉呈現待使用者桌機確認。P2P 協定未變更。
+
+## 合計擊退力徽章旁威脅度顯示（v0.9.14，2026-12-13）
+
+合計擊退力徽章旁交叉對照顯示威脅度，只加顯示，不改效果結算與 snapshot（雙方有效威脅度原本即在 snapshot 的 `monster.threat`，含怒氣與效果修正，為公開場上資訊，P2P 不多傳任何資訊）。
+
+1. **交叉放法**：我方合計擊退力徽章（我方怪獸顏色底白字，中央線下方右側）正上方顯示敵方威脅度標籤（黃底黑字、右緣與徽章對齊，落在敵方場地右下空區）；敵方合計擊退力徽章（黃底黑字，中央線上方左側）正下方顯示我方威脅度標籤（我方等級 I 怪獸顏色底白字、左緣與徽章對齊，落在我方戰略／怒氣槽上方空帶）。格式「威脅度：16,000」千分位逗號，字體大小與合計擊退力相同（`clamp(13px,3.8cqw,32px)`），`pointer-events:none` 不攔截點擊。
+2. **定位方式**：兩徽章皆距中央線 6% 場地高（=3% battlefield 高）；標籤置於 battlefield 層（非任一場地內），以中央線為基準定位（敵方標籤 `bottom:calc(47% + 4px)`、我方標籤 `top:calc(47% + 4px)`，與相鄰徽章間隔 4px），避免敵方場地 180° 旋轉使文字倒置，也避免跨場地溢出被另一場地背景遮蓋；`z-index:5` 浮於兩場地之上。不遮擋場上卡與區域（兩標籤皆落在空區／空帶）。
+
+- 驗證：新增 `test/ui-choice-options.test.js` ui 11（標籤 markup、CSS 尺寸／顏色／交叉定位／不旋轉／`pointer-events:none` 契約、app.js 以 snapshot 有效威脅度＋千分位＋等級 I 怪獸顏色接線、snapshot 雙方 `monster.threat` 皆為數值）；全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）169 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤。無真實瀏覽器目視，標籤與徽章的實際間距、是否遮擋場上卡待使用者桌機確認。P2P 協定未變更。

@@ -315,3 +315,34 @@ test("ui 10: stack chips show vertical 疊X, descriptive aria-label kept", () =>
   assert.match(html, /\.battle-stack-chip\.shared-area \{[^}]*right:calc\(56% \+ 3px\);/);
   assert.doesNotMatch(html, /\.battle-stack-chip \{[^}]*bottom:/);
 });
+
+// v0.9.14 cross-placed threat labels: enemy threat (yellow/black) above
+// my repel-total badge, my threat (grade-I monster colour/white) below
+// the enemy badge. Labels live on the battlefield layer so text stays
+// upright despite the opponent mat's 180deg rotation; values come from
+// the snapshot's effective monster.threat with thousands separators.
+test("ui 11: threat labels cross-placed next to repel badges", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  // Markup: enemy label + ally label inside the battlefield, after mats.
+  assert.match(html, /<div class="threat-label enemy" id="oppThreatLabel"><\/div>/);
+  assert.match(html, /<div class="threat-label ally" id="myThreatLabel"><\/div>/);
+  // CSS contract: same size as repel badge, no click interception;
+  // enemy label right-aligned above the ally badge (bottom:47%+4px of
+  // the battlefield = just above the centre-line badge), ally label
+  // left-aligned below the enemy badge (top:47%+4px).
+  assert.match(html, /\.threat-label \{[^}]*font-size:clamp\(13px,3\.8cqw,32px\);[^}]*pointer-events:none; \}/);
+  assert.match(html, /\.threat-label\.enemy \{ right:1\.5%; bottom:calc\(47% \+ 4px\); background:#ffde00; color:#14100f; \}/);
+  assert.match(html, /\.threat-label\.ally \{ left:1\.5%; top:calc\(47% \+ 4px\); color:#fff;/);
+  assert.match(html, /\.battlefield \{ position:relative;/);
+  // No rotation on the labels themselves (upright on the enemy side).
+  assert.doesNotMatch(html, /\.threat-label[^{]*\{[^}]*transform:rotate/);
+  // App wiring: snapshot effective threat, thousands separators, ally
+  // background from the grade-I monster colour like the ally badge.
+  assert.match(appSrc, /\$\("oppThreatLabel"\)\.textContent = "威脅度：" \+\s*\(opp\.monster\.threat \?\? opp\.monster\.top\.threat \?\? 0\)\.toLocaleString\("en-US"\)/);
+  assert.match(appSrc, /myThreatLabel\.textContent = "威脅度：" \+\s*\(me\.monster\.threat \?\? me\.monster\.top\.threat \?\? 0\)\.toLocaleString\("en-US"\)/);
+  assert.match(appSrc, /myThreatLabel\.style\.background =\s*monsterMarkBackground\(\{ color_zh: me\.grade1Color_zh \}\)/);
+  // Snapshot carries effective threat for both players (public info).
+  const { game } = setup();
+  const snap = game.snapshot(0);
+  for (const p of snap.players) assert.equal(typeof p.monster.threat, "number");
+});
