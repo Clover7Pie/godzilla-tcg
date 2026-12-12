@@ -554,6 +554,8 @@ const card = top(stack);
 return matches({ def: {...card.def, grade: context.game.battleGrade(victim, area)}});
 }).map(area => ({
 area, grade: context.game.battleGrade(victim, area),
+num: top(victim.areas[area]).num, name_zh: top(victim.areas[area]).def.name_zh,
+image: top(victim.areas[area]).def.image,
 label: "區域 " + area + "「" + top(victim.areas[area]).def.name_zh + "」（等級 " +
 context.game.battleGrade(victim, area) + "）",
 }));
@@ -609,11 +611,13 @@ let destroyOwn = false;
 if (options.length >= count) {
 const req = { kind: "choose-option", player: owner.idx, prompt: "選擇「" + card.def.name_zh + "」的效果",
 options: [{ id: "own", label: "破壞自己的 " + count + " 張交戰卡"},
-{ id: "source", label: "破壞這張卡"}]};
+{ id: "source", label: "破壞這張卡", num: card.num, name_zh: card.def.name_zh, image: card.def.image}]};
 destroyOwn = (await game.chooseOrDefault(req, req.options[1]))?.id === "own";
 }
 if (destroyOwn) {
 const targets = options.map(area => ({ area, grade: game.battleGrade(owner, area),
+num: top(owner.areas[area]).num, name_zh: top(owner.areas[area]).def.name_zh,
+image: top(owner.areas[area]).def.image,
 label: "區域 " + area + "「" + top(owner.areas[area]).def.name_zh + "」"}));
 const selected = await chooseDestroyTargets(context, owner, targets, count, count, Infinity,
 "選擇要破壞的自己交戰卡");
@@ -954,7 +958,8 @@ if (action.mode === "top-or-discard") {
 const card = looked[0];
 const req = { kind: "choose-option", player: player.idx,
 prompt: "牌庫頂：「" + card.def.name_zh + "」",
-options: [{ id: "keep", label: "放回牌庫頂"}, { id: "discard", label: "置入棄牌區"}]};
+options: [{ id: "keep", label: "放回牌庫頂", num: card.num, name_zh: card.def.name_zh, image: card.def.image},
+{ id: "discard", label: "置入棄牌區", num: card.num, name_zh: card.def.name_zh, image: card.def.image}]};
 if ((await context.game.chooseOrDefault(req, req.options[0]))?.id === "discard") {
 context.game.takeCard(player.deck, player.discard, card);
 }
@@ -1054,7 +1059,7 @@ return context => {
 const { game, owner} = context;
 const card = top(owner.monster.stack);
 if (card.def.effects?.some(tag => tag.startsWith("appear_"))) {
-game.queueAbility(owner, "「" + card.def.name_zh + "」", () => game.onMonsterAppear(owner, card));
+game.queueAbility(owner, "「" + card.def.name_zh + "」", () => game.onMonsterAppear(owner, card), card.num);
 }
 game.queueCardEffects("monster-appeared", owner, card, { area: owner.monster.area, origin: "retrigger"});
 return true;
@@ -1125,6 +1130,8 @@ if (typeof grade!== "number") continue;
 const options = AREAS.filter(area => opponent.areas[area] &&
 game.battleGrade(opponent, area) <= grade).map(area => ({ area,
 grade: game.battleGrade(opponent, area),
+num: top(opponent.areas[area]).num, name_zh: top(opponent.areas[area]).def.name_zh,
+image: top(opponent.areas[area]).def.image,
 label: "區域 " + area + "「" + top(opponent.areas[area]).def.name_zh + "」"}));
 if (!options.length) continue;
 const selected = await chooseDestroyTargets(context, opponent, options, 0, 1, Infinity,

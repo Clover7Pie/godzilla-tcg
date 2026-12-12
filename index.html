@@ -214,11 +214,20 @@
   .modal .carddetail img { width:100%; border-radius:8px; }
   .modal .card-text { white-space:pre-line; }
   .opt-list { display:flex; flex-direction:column; gap:8px; margin:12px 0; }
-  .opt-list button { text-align:left; padding:12px; }
+  .opt-list button { text-align:left; padding:12px; display:flex; gap:10px; align-items:center; }
+  .opt-list button[aria-disabled="true"] { opacity:.45; cursor:not-allowed; }
+  .choice-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .choice-head h2 { margin:0; }
+  .choice-thumb { flex:0 0 auto; }
+  .choice-thumb img { width:40px; border-radius:4px; display:block; }
+  .choice-thumb.landscape img { width:56px; }
+  .choice-text { min-width:0; overflow-wrap:anywhere; }
+  #choiceReturnRow { margin:-4px 0 12px; }
+  #choiceReturnRow[hidden] { display:none; }
   .opt-list button[aria-pressed="true"] { background:var(--gold); border-color:var(--gold); color:#201400; }
   .kv { font-size:14px; line-height:1.9; }
   .kv b { color:var(--gold); }
-  #hoverPreview { position:fixed; z-index:90; display:none; flex-direction:column; max-width:calc(100vw - 16px); max-height:calc(100vh - 16px); overflow:hidden; pointer-events:none; background:var(--panel); border:1px solid var(--gold); border-radius:10px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.6); }
+  #hoverPreview { position:fixed; z-index:110; display:none; flex-direction:column; max-width:calc(100vw - 16px); max-height:calc(100vh - 16px); overflow:hidden; pointer-events:none; background:var(--panel); border:1px solid var(--gold); border-radius:10px; padding:6px; box-shadow:0 8px 30px rgba(0,0,0,.6); }
   #hoverPreview img { width:100%; height:auto; aspect-ratio:63 / 88; object-fit:contain; flex:0 0 auto; align-self:center; border-radius:6px; display:block; }
   #hoverPreview.hover-landscape img { aspect-ratio:88 / 63; }
   #hoverPreview .hover-effect { margin-top:6px; padding:8px 10px 2px; border-top:1px solid var(--line); white-space:pre-line; overflow-wrap:anywhere; font-size:14px; line-height:1.55; }
@@ -240,7 +249,7 @@
 </head>
 <body>
 <header>
-  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.9</span></h1>
+  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.10</span></h1>
   <nav>
     <button id="btnVsAI" class="primary">AI 對戰</button>
     <button id="btnHost" class="gold">開房間</button>
@@ -339,6 +348,7 @@
             <button id="btnRage">捨怪獸卡得怒氣</button>
             <button id="btnEndMain" class="primary">結束主要階段 → 擊退／結束</button>
           </div>
+          <div id="choiceReturnRow" hidden><button id="btnReturnChoice" class="gold">回到效果選擇</button></div>
           <div id="hint" class="muted" role="status">點選手牌出牌，或點場上的卡查看詳情。</div>
           <h2 class="hand-title" id="handTitle">手牌</h2>
           <div class="hand" id="myHand" role="group" aria-labelledby="handTitle"></div>
@@ -384,10 +394,10 @@
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/effect-definitions.js?v=0.9.9"></script>
-<script src="js/card-rules.js?v=0.9.9"></script>
-<script src="js/engine.js?v=0.9.9"></script>
-<script src="js/ai.js?v=0.9.9"></script>
-<script src="js/app.js?v=0.9.9"></script>
+<script src="js/effect-definitions.js?v=0.9.10"></script>
+<script src="js/card-rules.js?v=0.9.10"></script>
+<script src="js/engine.js?v=0.9.10"></script>
+<script src="js/ai.js?v=0.9.10"></script>
+<script src="js/app.js?v=0.9.10"></script>
 </body>
 </html>

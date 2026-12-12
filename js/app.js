@@ -8,7 +8,7 @@
   var CARDS = [], DECKS = [], byId = {}, byNum = {};
   var game = null, myIdx = 0, mode = null; // mode: 'ai' | 'p2p-host' | 'p2p-guest'
   var snap = null;
-  var pending = null, finishChoice = null, resolvingGame = null, remoteBusy = false;
+  var pending = null, finishChoice = null, choiceMinimized = false, resolvingGame = null, remoteBusy = false;
   var peer = null, conn = null, roomCode = null, choiceSeq = 0, pendingChoices = {};
   var guestDeckId = null, guestDeckDef = null;
   var logEl = document.getElementById("log");
@@ -268,13 +268,11 @@
     ol.querySelectorAll("[data-id]").forEach(function (n) {
       n.addEventListener("click", function () { showCardModal(n.getAttribute("data-id")); });
     });
-    // Hover preview on deck-panel thumbnails: same enlarged preview, placed left of the panel.
+    // Hover preview on deck-panel rows (thumbnail or text): same enlarged
+    // preview, placed beside the row.
     [ml, ol].forEach(function (listEl) {
-      listEl.querySelectorAll(".deckrow[data-id] img").forEach(function (img) {
-        var row = img.closest(".deckrow");
-        var id = row.getAttribute("data-id");
-        img.addEventListener("mouseenter", function () { if (byId[id]) showHover(byId[id], img); });
-        img.addEventListener("mouseleave", hideHover);
+      listEl.querySelectorAll(".deckrow[data-id]").forEach(function (row) {
+        bindCardHover(row, row.getAttribute("data-id"));
       });
     });
     validateHoverAnchor();
@@ -452,9 +450,8 @@
       });
       div.querySelector("[data-a=\"-\"]").addEventListener("click", function () { removeCard(c, targetOf(c)); });
       div.querySelector("[data-a=\"+\"]").addEventListener("click", function () { addCard(c, targetOf(c)); });
-      var thumb = div.querySelector(".thumb");
-      thumb.addEventListener("mouseenter", function () { showHover(c, div); });
-      thumb.addEventListener("mouseleave", hideHover);
+      div.addEventListener("mouseenter", function () { showHover(c, div); });
+      div.addEventListener("mouseleave", hideHover);
       grid.appendChild(div);
     });
     $("btnMore").style.display = list.length > shownCount ? "" : "none";
@@ -565,6 +562,23 @@
   function validateHoverAnchor() {
     if (hoverAnchor && !hoverAnchor.isConnected) hideHover();
   }
+  // Hover preview for any element showing a card (row, tile, grid cell):
+  // enlarged image + Chinese effect text, auto-fit, never intercepts clicks.
+  function bindCardHover(el, num, image) {
+    if (!el || !num) return;
+    el.addEventListener("mouseenter", function () {
+      var def = byId[num] || byNum[num];
+      if (def) showHover(def, el, image);
+    });
+    el.addEventListener("mouseleave", hideHover);
+  }
+  // "回到效果選擇" shows only while a human effect choice is unfinished
+  // and its window is minimized. AI/opponent choices never set
+  // finishChoice locally, so the button cannot appear for them.
+  function updateChoiceReturnButton() {
+    var row = $("choiceReturnRow");
+    if (row) row.hidden = !(finishChoice && choiceMinimized);
+  }
   function positionHover(point) {
     var hp = $("hoverPreview");
     if (!hoverAnchor || hp.style.display === "none") return;
@@ -642,6 +656,18 @@
       var inst = hand.filter(function (c) { return String(c.uid) === handCard.dataset.uid; })[0];
       var handDef = inst && (byId[inst.num] || byNum[inst.num]);
       return handDef ? { card: handDef, image: inst.image, anchor: handCard } : null;
+    }
+    var rageCard = target.closest(".rage-card[data-rage-i]");
+    if (rageCard && snap) {
+      var owner = snap.players[rageCard.dataset.rageSide === "me" ? myIdx : 1 - myIdx];
+      var rageImage = owner && owner.monster.rageImages[Number(rageCard.dataset.rageI)];
+      if (rageImage) return { card: { name_zh: "怒氣卡", text_zh: "", kind: "怒り", variants: [rageImage] },
+        image: rageImage, anchor: rageCard };
+    }
+    var monsterName = target.closest(".monster-name[data-num]");
+    if (monsterName) {
+      var mDef = byId[monsterName.dataset.num] || byNum[monsterName.dataset.num];
+      return mDef ? { card: mDef, image: battleSnapshotImage(monsterName.dataset.num) || mDef.image, anchor: monsterName } : null;
     }
     var fieldCard = target.closest(".mat-card[data-num]");
     if (!fieldCard) {
@@ -745,6 +771,7 @@
   function closeCardModal() { $("cardModalBg").classList.remove("open"); }
   $("cardModalBg").addEventListener("click", function (e) { if (e.target === $("cardModalBg")) closeCardModal(); });
   function dismissChoice() {
+    if (choiceMinimized) return; // minimized: only 回到效果選擇 reopens it
     if (finishChoice) {
       if ($("choiceModal").querySelector("[data-skip]")) finishChoice({ skip: true });
       return;
@@ -760,12 +787,38 @@
         closeBattleMenu(true);
         return;
       }
-      closeCardModal();
+      if ($("cardModalBg").classList.contains("open")) { closeCardModal(); return; }
       dismissChoice();
     }
   });
 
   // ---------- choice modal (engine chooser for humans) ----------
+  // Card rows in the choice window look like deck-builder rows: thumbnail
+  // + name + number/grade, with the usual hover preview (large image +
+  // Chinese effect text). Options without a specific card (empty area,
+  // plain effect text, confirm/skip) stay text-only.
+  function choiceCardInfo(o) {
+    if (!o || !o.num) return null;
+    var def = byId[o.num] || byNum[o.num];
+    return {
+      def: def,
+      num: o.num,
+      name: o.name_zh || (def && def.name_zh) || o.num,
+      grade: o.grade != null ? o.grade : (def && def.grade),
+      kind: o.kind || (def && def.kind_zh),
+      image: o.image || (def && def.image),
+      landscape: !!def && (def.kind === "戦略" || def.kind === "戰略"),
+    };
+  }
+  function fillChoiceButton(el, label, info, subExtra) {
+    if (!info) { el.textContent = label; return; }
+    var sub = info.num + (info.kind ? " · " + info.kind : "") +
+      " · 等級 " + (info.grade == null ? "無" : info.grade) + (subExtra || "");
+    el.innerHTML = "<span class='choice-thumb" + (info.landscape ? " landscape" : "") + "'>" +
+      imgTag(info.image, info.name) + "</span><span class='choice-text'><b>" + esc(label) +
+      "</b><br><span class='muted'>" + esc(sub) + "</span></span>";
+    bindCardHover(el, info.num, info.image);
+  }
   function humanChoose(req) {
     hideHover();
     return new Promise(function (resolve) {
@@ -774,17 +827,31 @@
       var title = { "destroy-targets": "選擇破壞目標", "destroy-by-grade": "選擇破壞目標",
         "choose-card": "選擇卡片", "choose-area": "選擇區域", "choose-option": "選擇效果",
         "yes-no": "是否發動？" }[req.kind];
-      modal.innerHTML = "<h2>" + esc(title || "請選擇") + "</h2><p>" + esc(req.prompt || "") + "</p><div class='opt-list'></div>";
+      modal.innerHTML = "<div class='choice-head'><h2>" + esc(title || "請選擇") + "</h2>" +
+        "<button type='button' id='btnMinimizeChoice'>縮小</button></div>" +
+        "<p>" + esc(req.prompt || "") + "</p><div class='opt-list'></div>";
       var list = modal.querySelector(".opt-list");
       function finish(selection) {
         finishChoice = null;
+        choiceMinimized = false;
         bg.classList.remove("open");
+        hideHover();
+        updateChoiceReturnButton();
         resolve(selection);
       }
-      function button(label, handler) {
+      // Minimize only hides the window so the player can inspect the
+      // field/hand/discard; the choice stays unfinished and unresolved.
+      modal.querySelector("#btnMinimizeChoice").addEventListener("click", function () {
+        choiceMinimized = true;
+        bg.classList.remove("open");
+        hideHover();
+        updateChoiceReturnButton();
+        hint("效果選擇已縮小，可查看場上、手牌與棄牌；點「回到效果選擇」繼續選擇。");
+      });
+      function button(label, handler, info, subExtra) {
         var el = document.createElement("button");
         el.type = "button";
-        el.textContent = label;
+        fillChoiceButton(el, label, info, subExtra);
         el.addEventListener("click", handler);
         list.appendChild(el);
         return el;
@@ -795,11 +862,15 @@
         var min = req.min ?? 0;
         var max = req.max ?? req.options.length;
         var buttons = req.options.map(function (o) {
-          var el = button(o.label, function () {
+          var info = choiceCardInfo(o);
+          var el = button(info ? info.name : o.label, function () {
+            // aria-disabled (not disabled) so hover preview still works
+            // on rows that cannot be selected right now.
+            if (el.getAttribute("aria-disabled") === "true") return;
             if (selected.has(o)) selected.delete(o);
             else selected.add(o);
             update();
-          });
+          }, info, " · 區域 " + o.area);
           return { choice: o, element: el };
         });
         var confirmChoice = button("確認", function () {
@@ -811,7 +882,8 @@
             var checked = selected.has(item.choice);
             item.element.setAttribute("aria-pressed", String(checked));
             item.element.classList.toggle("sel", checked);
-            item.element.disabled = !checked && (selected.size >= max || total + item.choice.grade > budget);
+            item.element.setAttribute("aria-disabled",
+              String(!checked && (selected.size >= max || total + item.choice.grade > budget)));
           }
           confirmChoice.textContent = Number.isFinite(budget) ?
             "確認（等級合計 " + total + "／" + budget + "）" :
@@ -821,13 +893,30 @@
         update();
       } else if (req.kind === "choose-card") {
         req.hand.forEach(function (c) {
-          button(c.name_zh + "（" + c.num + " · 等級 " + c.grade + "）", function () { finish({ uid: c.uid }); });
+          var info = choiceCardInfo(c);
+          button(info ? info.name : c.name_zh + "（" + c.num + " · 等級 " + c.grade + "）",
+            function () { finish({ uid: c.uid }); }, info);
         });
       } else if (req.kind === "choose-area") {
-        var options = req.options || Array.from({ length: 8 }, function (_, i) { return { area: i + 1, label: "區域 " + (i + 1) }; });
-        options.forEach(function (o) { button(o.label, function () { finish({ area: o.area }); }); });
+        var options = req.options || Array.from({ length: 8 }, function (_, i) {
+          // destroyAdjacent sends no options; resolve the opponent's area
+          // card from the snapshot for the thumbnail (UI only).
+          var cell = snap && snap.players[1 - myIdx] ? snap.players[1 - myIdx].areas[i] : null;
+          var top = cell && cell.top;
+          return { area: i + 1, grade: cell ? cell.grade : null,
+            num: top ? top.num : null, name_zh: top ? top.name_zh : null,
+            image: top ? top.image : null,
+            label: "區域 " + (i + 1) + (top ? "「" + top.name_zh + "」" : "（空）") };
+        });
+        options.forEach(function (o) {
+          var info = choiceCardInfo(o);
+          button(info ? info.name : o.label, function () { finish({ area: o.area }); },
+            info, " · 區域 " + o.area);
+        });
       } else if (req.kind === "choose-option") {
-        req.options.forEach(function (o) { button(o.label, function () { finish({ id: o.id }); }); });
+        req.options.forEach(function (o) {
+          button(o.label, function () { finish({ id: o.id }); }, choiceCardInfo(o));
+        });
       } else if (req.kind === "yes-no") {
         button("發動", function () { finish({ yes: true }); });
         button("略過", function () { finish({ yes: false }); });
@@ -836,10 +925,20 @@
         button("略過", function () { finish({ skip: true }); }).setAttribute("data-skip", "");
       }
       finishChoice = finish;
+      choiceMinimized = false;
+      updateChoiceReturnButton();
       bg.classList.add("open");
-      list.querySelector("button:not([disabled])")?.focus();
+      list.querySelector("button:not([disabled]):not([aria-disabled='true'])")?.focus();
     });
   }
+  $("btnReturnChoice").addEventListener("click", function () {
+    if (!finishChoice || !choiceMinimized) return;
+    choiceMinimized = false;
+    $("choiceModalBg").classList.add("open");
+    updateChoiceReturnButton();
+    $("choiceModal").querySelector(
+      ".opt-list button:not([disabled]):not([aria-disabled='true'])")?.focus();
+  });
 
   // ---------- board rendering ----------
   function monsterMarkBackground(monster) {
@@ -889,13 +988,14 @@
     return "<div class='mat-slot " + slot + "'><div class='mat-slot-content'>" + content + "<span class='mat-label'>" +
       label + " <b>" + count + "</b></span></div></div>";
   }
-  function rageSlotHtml(monster) {
+  function rageSlotHtml(monster, isMe) {
     var images = monster.rageImages || [];
     var gaps = images.length - 1;
     var step = Math.min(3, 10 / Math.max(1, gaps));
     var cards = images.map(function (image, i) {
       var offset = (i - gaps / 2) * step;
-      return "<span class='rage-card' style='--rage-offset:" + offset + "%'>" + imgTag(image, "") + "</span>";
+      return "<span class='rage-card' data-rage-side='" + (isMe ? "me" : "opp") + "' data-rage-i='" + i +
+        "' style='--rage-offset:" + offset + "%'>" + imgTag(image, "") + "</span>";
     }).join("");
     var stack = cards ? "<div class='rage-card-stack' aria-hidden='true'>" + cards + "</div>" : "";
     return matCounterHtml("rage-slot", "怒氣", monster.rage, stack);
@@ -913,7 +1013,8 @@
       }).join("") + "</div>" : "<p class='muted'>棄牌區是空的。</p>") +
       "<div class='row'><button id='btnCloseCard'>關閉</button></div>";
     $("cardModalBg").classList.add("open");
-    $("cardModal").querySelectorAll(".discard-card").forEach(function (b) {
+    $("cardModal").querySelectorAll(".discard-card").forEach(function (b, i) {
+      bindCardHover(b, b.dataset.num, cards[i] && cards[i].image);
       b.addEventListener("click", function () { showCardModal(b.dataset.num); });
     });
     $("btnCloseCard").addEventListener("click", closeCardModal);
@@ -938,7 +1039,8 @@
       }).join("") + "</div>" : "<p class='muted'>怪獸牌組是空的。</p>") +
       "<div class='row'><button id='btnCloseCard'>關閉</button></div>";
     $("cardModalBg").classList.add("open");
-    $("cardModal").querySelectorAll(".discard-card").forEach(function (b) {
+    $("cardModal").querySelectorAll(".discard-card").forEach(function (b, i) {
+      bindCardHover(b, b.dataset.num, cards[i] && cards[i].image);
       b.addEventListener("click", function () { showCardModal(b.dataset.num); });
     });
     $("btnCloseCard").addEventListener("click", closeCardModal);
@@ -1003,7 +1105,7 @@
         "對手的怪獸牌組（" + p.monsterDeckCount + " 張，非公開）") + "'>" +
       "<span class='mat-label'>怪獸牌組 <b>" + p.monsterDeckCount + "</b></span></button></div></div>";
     mat.innerHTML = "<div class='mat-layout'>" + areaHtml + strategyHtml +
-      rageSlotHtml(m) + monsterDeckHtml +
+      rageSlotHtml(m, isMe) + monsterDeckHtml +
       matCounterHtml("mat-pile main-pile", "牌庫", p.deckCount) + discardHtml + totalHtml + "</div>";
 
     summary.onclick = mat.onclick = function (e) {
@@ -1080,7 +1182,8 @@
     renderHand(me);
     renderLog();
     var busy = mode === "p2p-guest" ? remoteBusy : !!game && game === resolvingGame;
-    var myTurn = !busy && !snap.over && snap.current === myIdx && snap.phase === "main";
+    var myTurn = !busy && !finishChoice && !snap.over && snap.current === myIdx && snap.phase === "main";
+    updateChoiceReturnButton();
     $("btnAdvance").disabled = !myTurn || !me.legal?.canAdvance;
     $("btnAdvanceFromDeck").hidden = !myTurn || !me.legal?.advanceFromDeck;
     $("btnRage").disabled = !myTurn || !me.legal?.rageSources.length;
@@ -1092,7 +1195,8 @@
       hint("");
     } else if (!myTurn) {
       if (pending) { pending = null; }
-      hint(busy || snap.current === myIdx ? "處理中…" : "對手回合中，請稍候。");
+      hint(finishChoice && choiceMinimized ? "效果選擇已縮小，可查看場上、手牌與棄牌；點「回到效果選擇」繼續選擇。" :
+        busy || snap.current === myIdx ? "處理中…" : "對手回合中，請稍候。");
     } else {
       hint("你的主要階段：出牌、進攻或結束階段。");
     }
@@ -1113,6 +1217,7 @@
 
   // ---------- actions ----------
   function onHandCardClick(uid, kind) {
+    if (finishChoice) { hint("請先完成效果選擇（點「回到效果選擇」）。"); return; }
     if (!snap || snap.over || snap.current !== myIdx || snap.phase !== "main" ||
         (mode === "p2p-guest" ? remoteBusy : game === resolvingGame)) return;
     if (pending && pending.kind === "advance") { doAction({ kind: "advance", uid: uid }); pending = null; render(); return; }
@@ -1135,10 +1240,18 @@
       hideHover();
       pending = { kind: "monster-menu", uid: uid };
       var m = $("choiceModal");
-      m.innerHTML = "<h2>怪獸卡</h2><p>要如何使用這張怪獸卡？</p><div class='opt-list'>" +
+      var inst = (snap.players[myIdx].hand || []).filter(function (c) { return String(c.uid) === String(uid); })[0];
+      var info = inst && choiceCardInfo(inst);
+      m.innerHTML = "<h2>怪獸卡</h2>" +
+        (info ? "<div class='deckrow' id='monsterMenuCard' style='cursor:default'></div>" : "") +
+        "<p>要如何使用這張怪獸卡？</p><div class='opt-list'>" +
         "<button data-a='play'>出現為新的進攻怪獸（每回合 1 次，需同等級＋同特徵／強襲）</button>" +
         "<button data-a='rage'>捨棄，得怒氣 +1</button>" +
         "<button data-a='cancel'>取消</button></div>";
+      if (info) {
+        var cardRow = m.querySelector("#monsterMenuCard");
+        fillChoiceButton(cardRow, info.name, info);
+      }
       $("choiceModalBg").classList.add("open");
       m.querySelectorAll("[data-a]").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -1222,19 +1335,21 @@
     if (error) hint("無法完成 AI 回合：" + error.message);
   }
   $("btnAdvance").addEventListener("click", function () {
+    if (finishChoice) return;
     if (pending && pending.kind === "advance") { pending = null; render(); return; }
     pending = { kind: "advance" };
     hint("點一張手牌捨棄以進攻（按該卡進攻圖示前進 1 或 2 區）。再點一次取消。");
     render();
   });
-  $("btnAdvanceFromDeck").addEventListener("click", function () { doAction({ kind: "advance", uid: null }); });
+  $("btnAdvanceFromDeck").addEventListener("click", function () { if (!finishChoice) doAction({ kind: "advance", uid: null }); });
   $("btnRage").addEventListener("click", function () {
+    if (finishChoice) return;
     if (pending && pending.kind === "rage") { pending = null; render(); return; }
     pending = { kind: "rage" };
     hint("點一張手牌怪獸卡捨棄，怒氣 +1。再點一次取消。");
     render();
   });
-  $("btnEndMain").addEventListener("click", function () { doAction({ kind: "endMain" }); });
+  $("btnEndMain").addEventListener("click", function () { if (!finishChoice) doAction({ kind: "endMain" }); });
   $("btnSurrender").addEventListener("click", function () {
     if (!confirm("確定投降嗎？")) return;
     closeBattleMenu(true);
@@ -1248,6 +1363,9 @@
     game = null; mode = null; snap = null;
     pending = null; resolvingGame = null; remoteBusy = false;
     if (finishChoice) finishChoice({});
+    choiceMinimized = false;
+    $("choiceModalBg").classList.remove("open");
+    updateChoiceReturnButton();
     closeCardModal();
     showScreen("cards");
   }

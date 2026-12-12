@@ -803,8 +803,8 @@
     return !!(await this.chooseOrDefault(req, { yes: false }))?.yes;
   };
 
-  Game.prototype.queueAbility = function (p, label, resolve) {
-    this.abilities.push({ player: p.idx, label: label, resolve: resolve });
+  Game.prototype.queueAbility = function (p, label, resolve, num) {
+    this.abilities.push({ player: p.idx, label: label, resolve: resolve, num: num || null });
   };
 
   Game.prototype.queueCardEffects = function (trigger, owner, card, event) {
@@ -823,7 +823,7 @@
         if (selection == null || this.state !== state || state.over ||
             (effect.canResolve && !effect.canResolve(context))) return;
         return effect.resolve(context, selection);
-      });
+      }, card.num);
     }
   };
 
@@ -843,7 +843,7 @@
         var active = this.state.current;
         var player = this.abilities.some(function (a) { return a.player === active; }) ? active : 1 - active;
         var options = this.abilities.flatMap(function (a, id) {
-          return a.player === player ? [{ id: id, label: a.label }] : [];
+          return a.player === player ? [{ id: id, label: a.label, num: a.num || null }] : [];
         });
         var first = options[0];
         var selected = first;
@@ -875,6 +875,8 @@
     var options = areas.map(area => {
       var card = owner.areas[area] && top(owner.areas[area]);
       return { area: area, grade: this.battleGrade(owner, area) || 0,
+        num: card ? card.num : null, name_zh: card ? card.def.name_zh : null,
+        image: card ? card.def.image : null,
         label: "區域 " + area + (card ? "「" + card.def.name_zh + "」" : "（空）") };
     });
     var req = { kind: "choose-area", player: p.idx, options: options, prompt: prompt, skippable: optional, placement: placement };
@@ -1589,7 +1591,8 @@
       var grade = this.battleGrade(victim, a);
       if (grade > maxGrade) continue;
       if (opts.maxCP !== undefined && this.battleCP(victim, a) > opts.maxCP) continue;
-      options.push({ area: a, grade: grade, label: "區域 " + a + "「" + def.name_zh + "」（等級 " + grade + "）" });
+      options.push({ area: a, grade: grade, num: top(st).num, name_zh: def.name_zh, image: def.image,
+        label: "區域 " + a + "「" + def.name_zh + "」（等級 " + grade + "）" });
     }
     if (!options.length) { this.logMsg("沒有可破壞的目標。"); return; }
     var count = Math.min(maxCount, options.length);
@@ -1674,7 +1677,8 @@
 
   Game.prototype.storeReducedRage = async function (p, reduced) {
     var options = p.strategies.flatMap((slot, id) => slot && hasFx(slot.card.def, "store_reduced_rage") ?
-      [{ id, label: "戰略區 " + (id + 1) + "「" + slot.card.def.name_zh + "」 · 已累積 " + (slot.rageStored || 0) }] : []);
+      [{ id, num: slot.card.num, name_zh: slot.card.def.name_zh, image: slot.card.def.image,
+        label: "戰略區 " + (id + 1) + "「" + slot.card.def.name_zh + "」 · 已累積 " + (slot.rageStored || 0) }] : []);
     if (!options.length) return;
     var selected = options[0];
     if (options.length > 1) {
@@ -1955,7 +1959,8 @@
     if (hasFx(def, "appear_scry1") && p.deck.length) {
       var looked = p.deck[0];
       var req = { kind: "choose-option", player: p.idx, prompt: "牌庫頂：「" + looked.def.name_zh + "」",
-        options: [{ id: "keep", label: "放回牌庫頂" }, { id: "discard", label: "置入棄牌區" }] };
+        options: [{ id: "keep", label: "放回牌庫頂", num: looked.num, name_zh: looked.def.name_zh, image: looked.def.image },
+          { id: "discard", label: "置入棄牌區", num: looked.num, name_zh: looked.def.name_zh, image: looked.def.image }] };
       if ((await this.chooseOrDefault(req, req.options[0]))?.id === "discard") {
         this.takeCard(p.deck, p.discard, looked);
         this.logMsg(p.idx, "將牌庫頂的「" + looked.def.name_zh + "」置入棄牌區。");
@@ -2163,7 +2168,8 @@
           var st2 = o.areas[a2];
           if (!st2) continue;
           var grade = this.battleGrade(o, a2);
-          if (grade <= budget) options.push({ area: a2, grade: grade, label: "區域 " + a2 + "「" + top(st2).def.name_zh + "」（等級 " + grade + "）" });
+          if (grade <= budget) options.push({ area: a2, grade: grade, num: top(st2).num, name_zh: top(st2).def.name_zh,
+            image: top(st2).def.image, label: "區域 " + a2 + "「" + top(st2).def.name_zh + "」（等級 " + grade + "）" });
         }
         if (options.length) {
           var req = { kind: "destroy-by-grade", player: p.idx, options: options, budget: budget, prompt: "選擇要破壞的對手交戰卡（等級合計不超過 " + budget + "）" };
@@ -2236,7 +2242,11 @@
 
   Game.prototype.destroyAdjacent = async function (p, o, maxGrade, allowed = AREAS, sourceCard = null) {
     var req = { kind: "choose-area", player: p.idx, prompt: "指定要破壞交戰卡的對手區域（包含相鄰區域）" };
-    if (allowed !== AREAS) req.options = allowed.map(a => ({ area: a, grade: this.battleGrade(o, a) || 0, label: "區域 " + a }));
+    if (allowed !== AREAS) req.options = allowed.map(a => {
+      var card = o.areas[a] && top(o.areas[a]);
+      return { area: a, grade: this.battleGrade(o, a) || 0, num: card ? card.num : null,
+        name_zh: card ? card.def.name_zh : null, image: card ? card.def.image : null, label: "區域 " + a };
+    });
     var sel = await this.chooseOrDefault(req, { area: allowed[0] });
     var target = allowed.includes(sel?.area) ? sel.area : allowed[0];
     for (var area of AREAS) {
