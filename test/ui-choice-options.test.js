@@ -517,6 +517,8 @@ test("ui 14: monster grades render as gradient roman numerals", () => {
   // stroke/shadow; the old plain-white monster mark is gone.
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.match(html, /\.monster-grade-text \{ background-image:linear-gradient\(180deg,#fff3b0[^}]*#e60012 100%\); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; -webkit-text-stroke:[^}]*filter:drop-shadow/);
+  // A text shadow inherited from the field circle paints over the gradient.
+  assert.match(html, /\.monster-grade-text\s*\{[^}]*\btext-shadow:\s*none\b/);
   assert.doesNotMatch(html, /\.monster-grade-mark \{ color:#fff; \}/);
-  assert.match(html, /v0\.9\.17/);
+  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.18/);
 });

@@ -221,10 +221,10 @@
      gradient everywhere it shows. The grade circle keeps its
      monster-colour background; the gradient lives on an inner
      .monster-grade-text span (background-clip:text on the circle
-     itself would clip the circle background away). Thin dark stroke
-     + drop shadow keep the gold/red readable on red, blue, green
-     and near-white circle backgrounds and on dark panels. */
-  .monster-grade-text { background-image:linear-gradient(180deg,#fff3b0 0%,#ffd23f 38%,#ff7b2e 68%,#e60012 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; -webkit-text-stroke:.4px rgba(60,20,0,.65); filter:drop-shadow(0 1px 1px rgba(0,0,0,.75)); font-weight:800; letter-spacing:-.04em; }
+     itself would clip the circle background away). Clear the field
+     circle's inherited text-shadow so it cannot cover the gradient.
+     The stroke and drop-shadow still outline the numerals. */
+  .monster-grade-text { background-image:linear-gradient(180deg,#fff3b0 0%,#ffd23f 38%,#ff7b2e 68%,#e60012 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; -webkit-text-stroke:.4px rgba(60,20,0,.65); text-shadow:none; filter:drop-shadow(0 1px 1px rgba(0,0,0,.75)); font-weight:800; letter-spacing:-.04em; }
   .monster-grade-changed { text-decoration:underline; text-decoration-color:#e60012; text-decoration-thickness:2px; text-underline-offset:2px; }
   .hand .cardmini[data-kind="戰略"] .hand-grade-mark { top:auto; bottom:2px; }
   .stat { font-size:13px; }
@@ -293,7 +293,7 @@
 </head>
 <body>
 <header>
-  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.17</span></h1>
+  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.18</span></h1>
   <nav>
     <button id="btnVsAI" class="primary">AI 對戰</button>
     <button id="btnHost" class="gold">開房間</button>
@@ -440,10 +440,10 @@
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/effect-definitions.js?v=0.9.17"></script>
-<script src="js/card-rules.js?v=0.9.17"></script>
-<script src="js/engine.js?v=0.9.17"></script>
-<script src="js/ai.js?v=0.9.17"></script>
-<script src="js/app.js?v=0.9.17"></script>
+<script src="js/effect-definitions.js?v=0.9.18"></script>
+<script src="js/card-rules.js?v=0.9.18"></script>
+<script src="js/engine.js?v=0.9.18"></script>
+<script src="js/ai.js?v=0.9.18"></script>
+<script src="js/app.js?v=0.9.18"></script>
 </body>
 </html>

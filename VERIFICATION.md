@@ -471,3 +471,10 @@
 4. **版號**：`index.html` 標題與 5 個 script 的 `?v=` 同步升至 v0.9.17。
 
 - 驗證：新增 `test/ui-choice-options.test.js` ui 14（抽出實際 helper 驗證兩種 kind 寫法、I–IV 漸層 span、交戰／戰略／等級 23／無等級不誤改、散文高亮只限怪獸等級且正確跳脫 HTML、各顯示位置接線與 CSS 漸層契約）；全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）172 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤。無真實瀏覽器目視，漸層在各色等級圈（尤其紅底與近白底）上的實際可讀性與 III／IV 在小圈內的寬度待使用者桌機確認。P2P 協定未變更，舊版對手不受影響。
+
+## 場上怪獸等級字色修正（v0.9.18，2026-12-13）
+
+場上怪獸的羅馬數字繼承了 `.field-grade-mark` 的黑色文字陰影，遮住字形內的金紅漸層。`.monster-grade-text` 現在以 `text-shadow:none` 清除這層陰影，保留手牌也使用的描邊和 `drop-shadow`。圓底、尺寸與交戰卡、戰略卡的數字樣式維持原樣。
+
+- 在 Chrome 無頭模式以專案的等級圈和手牌渲染函式比對兩版。紅、藍、綠、白底的 I～IV 在大、小兩種場上尺寸都恢復金紅漸層，與手牌一致。一般數字仍為白色，等級改變時仍為紅色。
+- `test/ui-choice-options.test.js` 的 ui 14 新增文字陰影回歸檢查，修正前失敗、修正後通過。全套 `node --test "test/*.test.js"` 共 172 項通過。
