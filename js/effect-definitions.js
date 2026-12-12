@@ -610,7 +610,7 @@ return stack && top(stack)!== card && matches(top(stack));
 let destroyOwn = false;
 if (options.length >= count) {
 const req = { kind: "choose-option", player: owner.idx, prompt: "選擇「" + card.def.name_zh + "」的效果",
-options: [{ id: "own", label: "破壞自己的 " + count + " 張交戰卡"},
+options: [{ id: "own", label: "破壞自己的 " + count + " 張交戰卡", num: card.num, name_zh: card.def.name_zh, image: card.def.image},
 { id: "source", label: "破壞這張卡", num: card.num, name_zh: card.def.name_zh, image: card.def.image}]};
 destroyOwn = (await game.chooseOrDefault(req, req.options[1]))?.id === "own";
 }
@@ -994,7 +994,7 @@ return async context => {
 const available = options.filter(option =>!option.when || option.when(context));
 if (!available.length) return true;
 const req = { kind: "choose-option", player: context.owner.idx, prompt: "選擇 1 項執行",
-options: available.map(({ id, label}) => ({ id, label}))};
+options: available.map(({ id, label}) => ({ id, label, num: context.card.num, name_zh: context.card.def.name_zh, image: context.card.def.image}))};
 const answer = await context.game.chooseOrDefault(req, req.options[0]);
 const selected = available.find(option => option.id === answer?.id) || available[0];
 for (const step of selected.steps) if (await step(context) === false) break;
@@ -1059,7 +1059,7 @@ return context => {
 const { game, owner} = context;
 const card = top(owner.monster.stack);
 if (card.def.effects?.some(tag => tag.startsWith("appear_"))) {
-game.queueAbility(owner, "「" + card.def.name_zh + "」", () => game.onMonsterAppear(owner, card), card.num);
+game.queueAbility(owner, "「" + card.def.name_zh + "」", () => game.onMonsterAppear(owner, card), card);
 }
 game.queueCardEffects("monster-appeared", owner, card, { area: owner.monster.area, origin: "retrigger"});
 return true;

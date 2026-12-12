@@ -433,3 +433,16 @@
 2. **定位方式**：兩徽章皆距中央線 6% 場地高（=3% battlefield 高）；標籤置於 battlefield 層（非任一場地內），以中央線為基準定位（敵方標籤 `bottom:calc(47% + 4px)`、我方標籤 `top:calc(47% + 4px)`，與相鄰徽章間隔 4px），避免敵方場地 180° 旋轉使文字倒置，也避免跨場地溢出被另一場地背景遮蓋；`z-index:5` 浮於兩場地之上。不遮擋場上卡與區域（兩標籤皆落在空區／空帶）。
 
 - 驗證：新增 `test/ui-choice-options.test.js` ui 11（標籤 markup、CSS 尺寸／顏色／交叉定位／不旋轉／`pointer-events:none` 契約、app.js 以 snapshot 有效威脅度＋千分位＋等級 I 怪獸顏色接線、snapshot 雙方 `monster.threat` 皆為數值）；全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）169 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤。無真實瀏覽器目視，標籤與徽章的實際間距、是否遮擋場上卡待使用者桌機確認。P2P 協定未變更。
+
+## 結算順序選項小圖與懸停（v0.9.15，2026-12-13）
+
+使用者截圖回報：「選擇效果」結算順序視窗兩列「區域 5「多拉特」【逆襲】」「「王者基多拉（1991）」前進」都是純文字，沒有小圖、懸停也沒有大圖效果文。根因：v0.9.10 的小圖列＋懸停元件（`choiceCardInfo`）以選項的 `num` 判定，前端 `choose-option` 本來就接好；但效果佇列 `queueAbility` 的來源卡號參數只有 DSL 路徑（`queueCardEffects`）與 1 處有傳，引擎內 105 處直接排入的效果（【逆襲】、前進、【出現時】、【破壞】、【進攻時】、怒氣、戰略、覺醒、壓倒、結束階段等）都沒傳，選項 `num` 為 null 而退回文字列。
+
+修復（只補顯示欄位，不改結算邏輯、標籤文字與回答格式）：
+
+1. **稽核全部排入路徑**：`js/engine.js` 106 處＋`js/effect-definitions.js` 1 處 `queueAbility` 呼叫逐一對應來源卡——交戰／戰略／怪獸卡實例（battle、card、topCard、slot.card、strategyCard 等）、怪獸 def（def／attacker／defender／mdef，含怒氣增加與擊退階段開始的 `label` 變數路徑）、`this.monsterDef(x)` 改傳 `top(x.monster.stack)`、區域【進化】傳該區域頂層卡、「銀座毀滅」傳觸發的戰略卡、區域「哥吉拉（1995）」傳該疊頂層卡。DSL 觸發（`queueCardEffects`，涵蓋【出現時】／【破壞】／回合中等 effectDefinitions）改傳卡實例。稽核結果：所有佇列標籤都有對應來源卡，無真正無卡的標籤維持文字列者。
+2. **正規化與選項欄位**：`queueAbility(p, label, resolve, source)` 接受卡實例（`{num, def}`）、卡 def（`{id/number, name_zh, image}`）或舊格式卡號字串，存入 `num/name_zh/image`；`resolveAbilities` 的結算順序選項帶出三欄位，只帶卡號時由卡表回填卡名與圖。前端沿用既有小圖列＋懸停大圖中文效果文（modal 外側定位不遮選項，v0.9.12），標籤全文保留為列標題，副列顯示卡號・種類・等級。
+3. **其他 choose-option 模式列一併補來源**：王者基多拉（1991）下方 3 張選 1 項、哥吉拉大戰蝶龍／哥吉拉VS王者基多拉戰略模式、進攻時抽牌或怒氣模式、DSL `choice` 與 `destroy-own-or-source` 的模式列都帶來源卡 `num/name_zh/image`（牌庫頂查看、怒氣累積位置原本已有）。是／否、略過、確認等無對應卡的列維持文字列。
+4. **相容性**：回答仍是 `{id}`，AI 只看 id／既有欄位；P2P 舊版收到新欄位忽略、新版收到舊格式文字列（無 `num`）仍以文字列顯示並可選，舊格式卡號字串自動回填卡名與圖。
+
+- 驗證：新增 `test/ui-choice-options.test.js` ui 12，以真實路徑重現截圖（BP02-047 王者基多拉（1991）前進＋區域 5 BP02-058 多拉特被破壞觸發【逆襲】），斷言結算順序選項標籤、卡號、卡名、圖與前端 `choiceCardInfo` 接線，並驗舊格式文字列／卡號字串仍可排入結算；靜態稽核確認 107 處 `queueAbility` 呼叫全部帶來源參數。全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings、ui-choice-options）170 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤。無真實瀏覽器目視，小圖列與懸停位置待使用者桌機確認。

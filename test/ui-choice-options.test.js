@@ -346,3 +346,44 @@ test("ui 11: threat labels cross-placed next to repel badges", () => {
   const snap = game.snapshot(0);
   for (const p of snap.players) assert.equal(typeof p.monster.threat, "number");
 });
+
+// v0.9.15 resolution-order rows carry their source card: the screenshot
+// case (area 5 Dorat counterattack vs King Ghidorah (1991) advance)
+// queued through the real destroy/advance paths, not hand-queued labels.
+test("ui 12: counterattack and advance order options carry card identity", async () => {
+  const { game, p, o, seen } = setup();
+  p.monster.stack = [card("BP02-047")]; // 王者基多拉（1991）advance_mill1
+  p.monster.area = 1;
+  battle(p, 5, "BP02-058"); // 多拉特 counterattack_return_kg
+  game.advanceMonster(p, 1);
+  game.destroyBattle(p, 5, o, "effect");
+  await game.resolveAbilities();
+  const req = seen.find(r => r.kind === "choose-option" &&
+    r.prompt === "選擇先結算的卡片效果");
+  assert.ok(req, "order choice was offered");
+  assert.deepEqual(req.options.map(x => x.label),
+    ["「王者基多拉（1991）」前進", "區域 5「多拉特」【逆襲】"]);
+  assert.deepEqual(req.options.map(x => x.num), ["BP02-047", "BP02-058"]);
+  for (const option of req.options) {
+    assert.equal(option.name_zh, byId[option.num].name_zh);
+    assert.ok(option.image && (option.image.drive_url || option.image.official_url));
+  }
+  // Frontend renders these rows through the thumbnail/hover path.
+  assert.match(appSrc, /req\.kind === "choose-option"\) \{\s*req\.options\.forEach\(function \(o\) \{\s*button\(o\.label, function \(\) \{ finish\(\{ id: o\.id \}\); \}, choiceCardInfo\(o\)\);/);
+
+  // Old-format entries (no source, or a bare number string) still queue
+  // and resolve: text-only row stays selectable, number backfills
+  // name/image from the card table.
+  const legacy = setup();
+  const order = [];
+  legacy.game.queueAbility(legacy.p, "舊格式文字列", () => order.push("text"));
+  legacy.game.queueAbility(legacy.p, "舊格式卡號", () => order.push("num"), "BP02-045");
+  await legacy.game.resolveAbilities();
+  const legacyReq = legacy.seen.find(r => r.kind === "choose-option");
+  assert.equal(legacyReq.options[0].num, null);
+  assert.equal(legacyReq.options[0].image, null);
+  assert.equal(legacyReq.options[1].num, "BP02-045");
+  assert.equal(legacyReq.options[1].name_zh, byId["BP02-045"].name_zh);
+  assert.ok(legacyReq.options[1].image);
+  assert.deepEqual(order, ["text", "num"]);
+});
