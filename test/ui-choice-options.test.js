@@ -501,11 +501,10 @@ test("ui 14: monster grades render as gradient roman numerals", () => {
     /deckrow empty\\">等級 " \+ monsterGradeTextHtml\(g\)/,
     /c\.grade != null \? " · 等級 " \+ cardGradeTextHtml\(c\)/,
     /等級：<b>" \+ cardGradeTextHtml\(c\)/,
-    /gradeTextHtml\(info\.isMonster \? "怪獸" : info\.kind, info\.grade\)/,
-    /monsterGradeTextHtml\(m\.top\.grade\)/,
-    /number-mark field-grade-mark monster-grade-mark' style='background:" \+\s*monsterMarkBackground\(card\)/,
-    /number-mark hand-grade-mark monster-grade-mark' style='background:" \+\s*monsterMarkBackground\(c\)/,
-    /monster-grade-changed/,
+    /gradeTextHtml\(info\.isMonster \? "怪獸" : info\.kind, info\.grade, info\.printedGrade\)/,
+    /monsterGradeTextHtml\(monsterGrade, m\.top\.grade\)/,
+    /monsterGradeMark\(m\.top\)/,
+    /monsterGradeMark\(c, "hand-grade-mark"\)/,
     /highlightMonsterGrades\(part\)/,
   ]) assert.match(appSrc, pattern);
   // Same row markup at 5 sites: deck rows, card tiles, discard list,
@@ -515,29 +514,39 @@ test("ui 14: monster grades render as gradient roman numerals", () => {
   // CSS contract: gold-to-red gradient clipped to the text, readable
   // stroke/shadow; the old plain-white monster mark is gone.
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /\.monster-grade-text \{ background-image:linear-gradient\(180deg,#fff3b0[^}]*#e60012 100%\); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; -webkit-text-stroke:[^}]*filter:drop-shadow/);
+  assert.match(html, /\.monster-grade-text \{ background-image:linear-gradient\(180deg,#fff3b0[^}]*#e60012 100%\); -webkit-text-stroke:/);
+  assert.match(html, /\.value-up \{ background-image:linear-gradient\(180deg,#fff 32%,#ff2538 72%\)/);
+  assert.match(html, /\.value-down \{ background-image:linear-gradient\(180deg,#fff 32%,#00d66b 72%\)/);
   // A text shadow inherited from the field circle paints over the gradient.
-  assert.match(html, /\.monster-grade-text\s*\{[^}]*\btext-shadow:\s*none\b/);
+  assert.match(html, /\.monster-grade-text, \.value-up, \.value-down\s*\{[^}]*background-clip:text;[^}]*text-shadow:none; filter:drop-shadow/);
   assert.doesNotMatch(html, /\.monster-grade-mark \{ color:#fff; \}/);
-  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.19/);
+  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.20/);
 });
 
-// v0.9.19: compare the rendered label with the actual marks on the mat.
-test("ui 15: both threat labels repeat the current monster's grade and area marks", () => {
-  const labels = { myThreatLabel: { style: {} }, oppThreatLabel: { style: {} } };
-  const renderSide = new Function("$", "byId", "byNum", "pending",
+// Run the app's actual rendering code against lightweight DOM stand-ins.
+function battleUI(snap) {
+  const labels = { myThreatLabel: { style: {} }, oppThreatLabel: { style: {} }, myHand: {}, handTitle: {} };
+  const ui = new Function("$", "byId", "byNum", "pending", "snap", "myIdx", "bindCardHover",
     appSrc.match(/var MONSTER_GRADES = .+;/)[0] +
     appSrc.match(/var monsterMarkColors = .+;/)[0] +
     appSrc.slice(appSrc.indexOf("function esc("), appSrc.indexOf("function toast(")) +
-    appSrc.slice(appSrc.indexOf("function monsterMarkBackground("), appSrc.indexOf("function renderHand(")) +
-    "; return renderSide;")(id => labels[id], byId, {}, null);
+    appSrc.slice(appSrc.indexOf("function choiceCardInfo("), appSrc.indexOf("function humanChoose(")) +
+    appSrc.slice(appSrc.indexOf("function monsterMarkBackground("), appSrc.indexOf("function renderLog(")) +
+    "; return { renderSide, renderHand, choiceCardInfo, fillChoiceButton };")(
+    id => labels[id], byId, {}, null, snap, 0, () => {});
+  return { ...ui, labels };
+}
+
+// v0.9.19: compare the rendered label with the actual marks on the mat.
+test("ui 15: both threat labels repeat the current monster's grade and area marks", () => {
+  const { labels, renderSide } = battleUI();
   const { game } = setup();
   const [me, opp] = game.snapshotFor(0).players;
   const mat = { querySelectorAll: () => [] };
   function check(player, isMe, grade, area, threat) {
     renderSide({}, mat, player, isMe);
     const label = isMe ? labels.myThreatLabel : labels.oppThreatLabel;
-    assert.ok(label.innerHTML.startsWith("威脅度：" + threat + "<"));
+    assert.equal(label.innerHTML.split("<span class='threat-marks'")[0], "威脅度：" + threat);
     const gradeMark = mat.innerHTML.match(/<span class='number-mark field-grade-mark monster-grade-mark'[^>]*><span class='monster-grade-text'>([IV]+)<\/span><\/span>/);
     const areaMark = mat.innerHTML.match(/<span class='number-mark monster-area-mark (ally|enemy)-mark'[^>]*>(\d+)<\/span>/);
     assert.equal(gradeMark[1], grade);
@@ -548,17 +557,73 @@ test("ui 15: both threat labels repeat the current monster's grade and area mark
   }
   me.grade1Color_zh = "紅";
   Object.assign(me.monster, { area: 2, threat: 16500 });
-  Object.assign(me.monster.top, { grade: 2, color_zh: "藍/綠" });
-  check(me, true, "II", 2, "16,500");
+  Object.assign(me.monster.top, { grade: 2, color_zh: "藍/綠", threat: 0 });
+  check(me, true, "II", 2, "<span class='value-up'>16,500</span>");
   assert.equal(labels.myThreatLabel.style.background, "#bd1930");
   assert.match(labels.myThreatLabel.innerHTML, /linear-gradient\(90deg, #195c9c .+#137145/);
   Object.assign(opp.monster, { area: 8, threat: 0 });
   Object.assign(opp.monster.top, { grade: 4, threat: 20000 });
-  check(opp, false, "IV", 8, "0");
+  check(opp, false, "IV", 8, "<span class='value-down'>0</span>");
   assert.equal(labels.oppThreatLabel.style.background, undefined);
   // A new monster and area must replace the old pair without accumulating marks.
   Object.assign(me.monster, { area: 5, threat: undefined });
   Object.assign(me.monster.top, { grade: 3, color_zh: "綠", threat: 12000 });
   check(me, true, "III", 5, "12,000");
-  assert.match(labels.oppThreatLabel.innerHTML, /威脅度：0</);
+  assert.match(labels.oppThreatLabel.innerHTML, /威脅度：<span class='value-down'>0</);
+});
+
+test("ui 16: field and choice values follow printed stats and reset when effects end", async () => {
+  const { game, p, o, seen } = setup();
+  Object.assign(p.monster, { stack: [card("BP02-021")], area: 3, rage: 1 });
+  o.monster.stack = [card("BP03-025")];
+  battle(p, 4, "BP01-024"); // grade 6 -> 5, so the adjacent monster grants +3000 CP
+  game.state.current = o.idx;
+  const snap = game.snapshotFor(0);
+  const { renderSide, labels, fillChoiceButton, choiceCardInfo } = battleUI(snap);
+  const summary = {}, mat = { querySelectorAll: () => [] }, button = {};
+  renderSide(summary, mat, snap.players[0], true);
+  assert.match(mat.innerHTML, /field-grade-mark'[^>]*><span class='value-down'>5</);
+  assert.match(mat.innerHTML, /stat-bar ally'[^>]*><span class='value-up'>5000</);
+  assert.match(mat.innerHTML, /monster-stat'[^>]*><span class='value-up'>30000</);
+  assert.match(summary.innerHTML, /威脅 <b><span class='value-up'>30000</);
+  assert.match(labels.myThreatLabel.innerHTML, /威脅度：<span class='value-up'>30,000</);
+  assert.match(mat.innerHTML, /合計擊退力：[\d,]+<\/div>/);
+  await game.chooseArea(o, [4], "選擇區域", false, false, p);
+  fillChoiceButton(button, "選擇", choiceCardInfo(seen[0].options[0]));
+  assert.match(button.innerHTML, /等級 <span class='value-down'>5</);
+
+  game.state.current = p.idx;
+  p.monster.rage = 0;
+  renderSide(summary, mat, game.snapshotFor(0).players[0], true);
+  assert.doesNotMatch(mat.innerHTML + summary.innerHTML + labels.myThreatLabel.innerHTML, /value-(up|down)/);
+  Object.assign(o.monster, { stack: [card("BP05-010")], area: 6 });
+  renderSide(summary, mat, game.snapshotFor(0).players[1], false);
+  assert.match(mat.innerHTML, /stat-bar enemy monster-stat'><span class='value-down'>20000</);
+  assert.match(labels.oppThreatLabel.innerHTML, /威脅度：<span class='value-down'>20,000</);
+});
+
+test("ui 17: hand circles, captions and choices agree without changing other copies", () => {
+  const { game, p, o } = setup();
+  o.strategies[0] = { card: card("BP05-065") }; // +1 to battle grades in hand
+  p.monster.area = 5;
+  o.monster.area = 1;
+  p.hand = [card("BP02-011"), card("BP05-055")]; // strategy grade 8 -> 6
+  const snap = game.snapshotFor(0);
+  const { renderHand, labels, choiceCardInfo, fillChoiceButton } = battleUI(snap);
+  const me = snap.players[0];
+  renderHand(me);
+  assert.equal(labels.myHand.innerHTML.match(/<span class='value-up'>4<\/span>/g).length, 2);
+  assert.equal(labels.myHand.innerHTML.match(/<span class='value-down'>6<\/span>/g).length, 2);
+  const button = {};
+  fillChoiceButton(button, "手牌", choiceCardInfo({ num: "BP02-011", uid: p.hand[0].uid, grade: 3 }));
+  assert.match(button.innerHTML, /等級 <span class='value-up'>4</);
+  fillChoiceButton(button, "同卡號的其他卡", choiceCardInfo({ num: "BP02-011", uid: "other", grade: 3 }));
+  assert.match(button.innerHTML, /等級 3</);
+  assert.doesNotMatch(button.innerHTML, /value-up/);
+
+  // Synthetic changes also preserve Roman numerals and a reduced grade of zero.
+  me.hand = [{ kind: "怪獸", grade: 2, effectiveGrade: 3 }, { kind: "交戰", grade: 1, effectiveGrade: 0 }];
+  renderHand(me);
+  assert.equal(labels.myHand.innerHTML.match(/<span class='value-up'>III<\/span>/g).length, 2);
+  assert.equal(labels.myHand.innerHTML.match(/<span class='value-down'>0<\/span>/g).length, 2);
 });

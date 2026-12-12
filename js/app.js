@@ -32,29 +32,28 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
-  // v0.9.17: monster grades (I/II/III/IV) render as gold-to-red
-  // gradient text (.monster-grade-text in index.html) everywhere they
-  // are displayed; battle/strategy grades stay plain numerals (white
-  // in grade circles, red when changed). Card-list cards carry the
-  // Japanese kind, battle snapshots the Chinese kind_zh, so accept
-  // both. Monster effective grade always equals the printed grade
-  // (snapshot), so the changed-value red rule never applies to
-  // monsters; if changed data ever arrives the gradient keeps
-  // priority and the hand caption adds an underline marker instead.
+  // Card data uses Japanese kinds and battle snapshots use Chinese.
   function isMonsterKind(kind) { return kind === "怪獣" || kind === "怪獸"; }
-  function monsterGradeTextHtml(grade) {
-    var roman = typeof grade === "string" ? grade : MONSTER_GRADES[grade];
-    if (!roman) return esc(grade);
-    return "<span class='monster-grade-text'>" + esc(roman) + "</span>";
+  // Compare raw numbers before formatting thousands separators or Roman
+  // numerals. Only the text gets the gradient, leaving the badge intact.
+  function valueTextHtml(value, printed, display = value, normalClass = "") {
+    var cls = normalClass;
+    if (Number.isFinite(value) && Number.isFinite(printed) && value !== printed) {
+      cls = value > printed ? "value-up" : "value-down";
+    }
+    return cls ? "<span class='" + cls + "'>" + esc(display) + "</span>" : esc(display);
   }
-  function gradeTextHtml(kind, grade) {
+  function monsterGradeTextHtml(grade, printed) {
+    var roman = typeof grade === "string" ? grade : MONSTER_GRADES[grade];
+    return valueTextHtml(grade, printed, roman || grade, roman ? "monster-grade-text" : "");
+  }
+  function gradeTextHtml(kind, grade, printed) {
     if (grade == null) return "無";
     return isMonsterKind(kind) && MONSTER_GRADES[grade] ?
-      monsterGradeTextHtml(grade) : esc(grade);
+      monsterGradeTextHtml(grade, printed) : valueTextHtml(grade, printed);
   }
-  function cardGradeTextHtml(card, grade) {
-    return gradeTextHtml(card && (card.kind || card.kind_zh),
-      grade === undefined ? card && card.grade : grade);
+  function cardGradeTextHtml(card, grade = card?.grade) {
+    return gradeTextHtml(card?.kind || card?.kind_zh, grade, card?.grade);
   }
   // Plain-text prose (log, prompts, labels, card text): highlight only
   // unambiguous monster grades - full-width roman numerals after
@@ -930,11 +929,15 @@
   function choiceCardInfo(o) {
     if (!o || !o.num) return null;
     var def = byId[o.num] || byNum[o.num];
+    // A choose-card request may also refer to a deck or discard. Only
+    // the same physical card in the current hand has its play modifier.
+    var inHand = o.uid != null && snap?.players[myIdx]?.hand?.find(c => c.uid === o.uid);
     return {
       def: def,
       num: o.num,
       name: o.name_zh || (def && def.name_zh) || o.num,
-      grade: o.grade != null ? o.grade : (def && def.grade),
+      grade: o.effectiveGrade ?? inHand?.effectiveGrade ?? o.grade ?? def?.grade,
+      printedGrade: def?.grade ?? o.grade,
       kind: o.kind || (def && def.kind_zh),
       image: o.image || (def && def.image),
       landscape: !!def && (def.kind === "戦略" || def.kind === "戰略"),
@@ -944,7 +947,7 @@
   function fillChoiceButton(el, label, info, subExtra) {
     if (!info) { el.innerHTML = highlightMonsterGrades(label); return; }
     var sub = esc(info.num + (info.kind ? " · " + info.kind : "")) +
-      " · 等級 " + gradeTextHtml(info.isMonster ? "怪獸" : info.kind, info.grade) +
+      " · 等級 " + gradeTextHtml(info.isMonster ? "怪獸" : info.kind, info.grade, info.printedGrade) +
       esc(subExtra || "");
     el.innerHTML = "<span class='choice-thumb" + (info.landscape ? " landscape" : "") + "'>" +
       imgTag(info.image, info.name) + "</span><span class='choice-text'><b>" +
@@ -1100,38 +1103,29 @@
     return "linear-gradient(90deg, " + stops.join(", ") + ")";
   }
   function sideMarkClass(isMe) { return isMe ? "ally-mark" : "enemy-mark"; }
-  function numberMark(value, classes, background, changed) {
-    return "<span class='number-mark " + classes + (changed ? " changed-value" : "") + "'" +
+  function numberMark(value, classes, background, printed) {
+    return "<span class='number-mark " + classes + "'" +
       (background ? " style='background:" + background + "'" : "") +
-      " aria-hidden='true'>" + esc(value) + "</span>";
+      " aria-hidden='true'>" + valueTextHtml(value, printed) + "</span>";
   }
-  // Field grade circle: card-colour background, white numeral, red when the
-  // effective grade differs from the printed grade.
   function fieldGradeMark(card, effectiveGrade) {
     if (card.grade == null) return "";
-    return numberMark(effectiveGrade, "field-grade-mark", monsterMarkBackground(card),
-      effectiveGrade !== card.grade);
+    return numberMark(effectiveGrade, "field-grade-mark", monsterMarkBackground(card), card.grade);
   }
-  function monsterGradeMark(card) {
+  function monsterGradeMark(card, position = "field-grade-mark") {
     if (!MONSTER_GRADES[card.grade]) return "";
-    // Inner span carries the gradient text; the circle itself keeps
-    // the monster-colour background (background-clip:text on the
-    // circle would clip that background away).
-    return "<span class='number-mark field-grade-mark monster-grade-mark' style='background:" +
+    return "<span class='number-mark " + position + " monster-grade-mark' style='background:" +
       monsterMarkBackground(card) + "' aria-hidden='true'>" +
-      monsterGradeTextHtml(card.grade) + "</span>";
+      monsterGradeTextHtml(card.effectiveGrade ?? card.grade, card.grade) + "</span>";
   }
   function monsterAreaMark(area, isMe) {
     return numberMark(area, "monster-area-mark " + sideMarkClass(isMe));
   }
-  // Bottom stat bar on a field card: enemy yellow/black, ally card-colour/
-  // white; red text when the value differs from the printed value.
   function statBar(value, printedValue, isMe, card, extraClass) {
-    var changed = value !== printedValue;
     return "<span class='mat-card-meta stat-bar " + (isMe ? "ally" : "enemy") +
-      (extraClass ? " " + extraClass : "") + (changed ? " changed-value" : "") + "'" +
+      (extraClass ? " " + extraClass : "") + "'" +
       (isMe ? " style='background:" + monsterMarkBackground(card) + "'" : "") + ">" +
-      esc(value) + "</span>";
+      valueTextHtml(value, printedValue) + "</span>";
   }
   function matCardHtml(card, details, captionHtml, extraClass, gradeMarkHtml) {
     var description = esc(card.name_zh + (details ? " · " + details : ""));
@@ -1288,11 +1282,12 @@
     var m = p.monster;
     var def = byId[m.top.num] || byNum[m.top.num];
     var threat = m.threat ?? m.top.threat ?? 0;
+    var monsterGrade = m.top.effectiveGrade ?? m.top.grade;
     // Keep the labels upright outside the rotated mats. The ally label
     // uses the grade-I colour, while both marks follow the current monster.
     var threatLabel = $(isMe ? "myThreatLabel" : "oppThreatLabel");
-    threatLabel.innerHTML = "威脅度：" + esc(threat.toLocaleString("en-US")) +
-      "<span class='threat-marks' role='img' aria-label='怪獸等級 " + esc(m.top.grade) + "，區域 " + esc(m.area) + "'>" +
+    threatLabel.innerHTML = "威脅度：" + valueTextHtml(threat, m.top.threat, threat.toLocaleString("en-US")) +
+      "<span class='threat-marks' role='img' aria-label='怪獸等級 " + esc(monsterGrade) + "，區域 " + esc(m.area) + "'>" +
       monsterGradeMark(m.top) + monsterAreaMark(m.area, isMe) + "</span>";
     if (isMe) threatLabel.style.background = monsterMarkBackground({ color_zh: p.grade1Color_zh });
 
@@ -1300,7 +1295,8 @@
       "對手<span class='muted'>手牌 " + p.handCount + " 張</span>";
     summary.innerHTML = "<h2>" + heading + "</h2>" +
       "<div class='monster-summary stat'><button type='button' class='monster-name' data-num='" + esc(m.top.num) + "'>" + esc(m.top.name_zh) + "</button>" +
-      "<span>等級 <b>" + monsterGradeTextHtml(m.top.grade) + "</b> · 區域 <b>" + m.area + "</b> · 威脅 <b>" + threat + "</b>" +
+      "<span>等級 <b>" + monsterGradeTextHtml(monsterGrade, m.top.grade) + "</b> · 區域 <b>" + m.area +
+      "</b> · 威脅 <b>" + valueTextHtml(threat, m.top.threat) + "</b>" +
       (m.under.length ? " · <button type='button' class='stack-link' data-stack='monster:" +
         (isMe ? "me" : "opp") + ":0'>下方 " + m.under.length + " 張</button>" : "") + "</span>" +
       (def?.traits.length ? "<span class='muted'>" + def.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") + "</span>" : "") + "</div>";
@@ -1316,7 +1312,7 @@
         var power = cell.counterPower ?? cell.top.counter_power ?? 0;
         var stacked = cell.under ? " · 下方 " + cell.under + " 張" : "";
         cards += matCardHtml(cell.top, "等級 " + grade + " · 擊退 " + power + stacked,
-          statBar(power, cell.top.counter_power ?? 0, isMe, cell.top), "",
+          statBar(power, cell.top.counter_power, isMe, cell.top), "",
           fieldGradeMark(cell.top, grade));
         // Stack chip at the card's top-right; when the monster shares
         // the area it takes that corner, so the battle chip shifts
@@ -1333,7 +1329,7 @@
       if (hasMonster) {
         cards += matCardHtml(m.top, "進攻怪獸 · 區域 " + area + " · 威脅 " + threat +
           (m.under.length ? " · 下方 " + m.under.length + " 張" : ""),
-          statBar(threat, m.top.threat ?? 0, isMe, m.top, "monster-stat"),
+          statBar(threat, m.top.threat, isMe, m.top, "monster-stat"),
           cell ? "mat-monster shared-area" : "mat-monster", monsterGradeMark(m.top));
         if (m.under.length) {
           cards += stackChipHtml("monster", isMe, 0, m.under.length,
@@ -1409,22 +1405,15 @@
       var sel = pending?.uid === c.uid ? " sel" : "";
       var gradeMark = "";
       var effectiveGrade = c.effectiveGrade ?? c.grade;
-      var gradeChanged = c.grade != null && effectiveGrade !== c.grade;
-      if (c.kind === "怪獸" && MONSTER_GRADES[c.grade]) {
-        gradeMark = "<span class='number-mark hand-grade-mark monster-grade-mark' style='background:" +
-          monsterMarkBackground(c) + "' aria-hidden='true'>" +
-          monsterGradeTextHtml(c.grade) + "</span>";
+      if (isMonsterKind(c.kind)) {
+        gradeMark = monsterGradeMark(c, "hand-grade-mark");
       } else if (c.grade != null && (c.kind === "交戰" || c.kind === "戰略")) {
         gradeMark = numberMark(effectiveGrade, "hand-grade-mark " + sideMarkClass(c.kind === "戰略"),
-          null, gradeChanged);
+          null, c.grade);
       }
       return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + sel + "' data-uid='" + c.uid + "' data-num='" + esc(c.num) + "' data-kind='" + c.kind + "'>" +
         "<span class='hand-card-art'>" + imgTag(c.image, c.name_zh) + gradeMark + "</span><span class='cap'><b>" + esc(c.name_zh) + "</b><br>" + c.num +
-        " · 等級 " + (c.kind === "怪獸" && MONSTER_GRADES[effectiveGrade] ?
-          (gradeChanged ? "<span class='monster-grade-changed'>" +
-            monsterGradeTextHtml(effectiveGrade) + "</span>" :
-            monsterGradeTextHtml(c.grade)) :
-          gradeChanged ? "<span class='changed-value'>" + effectiveGrade + "</span>" : c.grade) +
+        " · 等級 " + cardGradeTextHtml(c, effectiveGrade) +
         (c.kind === "怪獸" ? " · 威脅 " + (c.threat || 0) : c.kind === "交戰" ? " · 擊退 " + (c.counter_power || 0) : "") +
         " · 進攻 " + c.advance_icon + "</span></button>";
     }).join("");
