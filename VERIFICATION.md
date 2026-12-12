@@ -378,3 +378,11 @@
 
 - 「改變」判定一律為有效值 vs 卡面值不同（含加成與減少，如怒氣威脅加成）。多色卡底色用既有漸層（`monsterMarkBackground`），白卡補淺灰底。等級圈與文字條 `pointer-events:none`，不攔截懸停／點擊；懸停彈出與點擊大圖行為不變。
 - 驗證：全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings）155 項全數通過；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局 0 錯誤；`js/*.js` 語法檢查通過；以引擎 snapshot 實測新欄位（BP02-068 棄牌 3 張王者基多拉時手牌有效等級 23→17、`repelTotal` 與引擎計算一致、等級 I 顏色、棄牌卡圖）。無真實瀏覽器版面量測，場地不裁切、徽章位置與各文字條視覺待使用者桌機目視確認。
+
+## BP02-049 查證＋合計擊退力放大＋怪獸牌組可點（v0.9.9，2026-12-13）
+
+1. **BP02-049 王者基多拉（1991）查證（無行為變更）**：等級Ⅲ，日文「これの下にカードが３枚以上あるなら」為下方卡 3 張以上。引擎 `appear_under3_choice` 以 `stack.length - 1 >= 3` 判定正確；擊退路徑 `repelMonster` 有 `queueMonsterAppear` 觸發【出現時】。使用者截圖「疊 2 張」為下方 2 張（`m.under.length`），不足 3 張、不發動正確。UI 顯示改清楚：怪獸摘要與交戰卡 cell 的「疊 N 張」改「下方 N 張」。新增迴歸測試（review 13、14）：擊退叫出 BP02-049、下方 3 張時跳三選一（破壞 3 張等級 5 以下／對手捨至 3 張／牌庫頂 3 張進棄牌）並可執行（測 mill3）；下方 2 張時不跳。怪獸【出現時】路徑稽核：新怪獸上頂只有三條路徑——手牌出怪獸（`playMonster`）、BP03-074 戰略叫出、擊退叫出（`repelMonster`），三者皆走 `queueMonsterAppear`，無遺漏；另有 DSL `retrigger-monster-appearance` 重新觸發效果直接排 `onMonsterAppear`＋`monster-appeared` 事件（等效）；開局等級Ⅰ登場不觸發【出現時】（原行為，未變更）。
+2. **合計擊退力徽章放大兩倍**：雙方徽章文字與數字字體由 `clamp(10px,1.9cqw,16px)` 改 `clamp(13px,3.8cqw,32px)`（比例兩倍；小場地下限 13px 避免溢出），padding 與圓角同步放大；錨點由 right 14.5%／top 9% 移至 right 1.5%／top 6%、max-width 24%→46%，使加寬後的徽章避開區域 6–8 與牌庫格，不遮擋場面（`pointer-events:none` 不變）。敵方黃底黑字、我方等級Ⅰ怪獸色底白字不變。
+3. **怪獸牌組可點**：綜合規則 4.6.2 怪獸デッキ置き場對對手非公開。自己的怪獸牌組改為按鈕，點開檢視視窗列出全部怪獸牌組卡（依等級排序，圖＋卡名＋卡號＋等級），點任一張開大圖；對手的怪獸牌組同樣可點但只跳提示「對手的怪獸牌組非公開（規則 4.6.2），只能看到張數」，不顯示內容。snapshot 查核：原本只有 `monsterDeckCount`、不含內容；本次新增 `monsterDeck` 欄位僅在 `isSelf` 時帶自己內容，對手為 `null`，P2P 同步（房主送 `snapshotFor(1)`）不會把對手怪獸牌組內容傳給對方；AI／單機不受影響。新增迴歸測試（review 15）鎖定雙方 snapshot 互不可見。
+
+- 驗證：全套 `node --test`（card-effects、expansion-effects、effect-rules、batch1–7、review-rulings）158 項全數通過（新增 review 13–15）；模擬 `test/simulate.js` 30 局與 `test/simulate2.js` 20 局皆 0 錯誤；`js/app.js`、`js/engine.js` 語法檢查通過。無真實瀏覽器版面量測，徽章放大後的位置與怪獸牌組檢視視窗待使用者桌機目視確認。

@@ -918,6 +918,31 @@
     });
     $("btnCloseCard").addEventListener("click", closeCardModal);
   }
+  // Rule 4.6.2: the monster deck area is not public to the opponent, so
+  // only your own monster deck can be opened; the opponent's shows just
+  // its card count. The snapshot likewise only carries the viewer's own
+  // monster deck contents (opponent's is null).
+  function showMonsterDeckModal(isMe) {
+    if (!snap) return;
+    if (!isMe) { toast("對手的怪獸牌組非公開（規則 4.6.2），只能看到張數。"); return; }
+    hideHover();
+    var p = snap.players[myIdx];
+    var cards = (p.monsterDeck || []).slice().sort(function (a, b) {
+      return (a.grade ?? 99) - (b.grade ?? 99) || a.num.localeCompare(b.num);
+    });
+    $("cardModal").innerHTML = "<h2>你的怪獸牌組（" + cards.length + " 張）</h2>" +
+      (cards.length ? "<div class='discard-grid'>" + cards.map(function (c) {
+        return "<button type='button' class='discard-card' data-num='" + esc(c.num) + "'>" +
+          imgTag(c.image, c.name_zh) + "<span>" + esc(c.name_zh) + "<br><span class='muted'>" +
+          esc(c.num) + (c.grade == null ? "" : " · 等級 " + c.grade) + "</span></span></button>";
+      }).join("") + "</div>" : "<p class='muted'>怪獸牌組是空的。</p>") +
+      "<div class='row'><button id='btnCloseCard'>關閉</button></div>";
+    $("cardModalBg").classList.add("open");
+    $("cardModal").querySelectorAll(".discard-card").forEach(function (b) {
+      b.addEventListener("click", function () { showCardModal(b.dataset.num); });
+    });
+    $("btnCloseCard").addEventListener("click", closeCardModal);
+  }
   function renderSide(summary, mat, p, isMe) {
     var m = p.monster;
     var def = byId[m.top.num] || byNum[m.top.num];
@@ -927,7 +952,7 @@
     summary.innerHTML = "<h2>" + heading + "</h2>" +
       "<div class='monster-summary stat'><button type='button' class='monster-name' data-num='" + esc(m.top.num) + "'>" + esc(m.top.name_zh) + "</button>" +
       "<span>等級 <b>" + m.top.grade + "</b> · 區域 <b>" + m.area + "</b> · 威脅 <b>" + threat + "</b>" +
-      (m.under.length ? " · 疊 " + m.under.length + " 張" : "") + "</span>" +
+      (m.under.length ? " · 下方 " + m.under.length + " 張" : "") + "</span>" +
       (def?.traits.length ? "<span class='muted'>" + def.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") + "</span>" : "") + "</div>";
 
     var placements = isMe && pending?.kind === "battle" ? p.battlePlacements?.[pending.uid] : null;
@@ -939,7 +964,7 @@
       if (cell) {
         var grade = cell.grade ?? cell.top.grade;
         var power = cell.counterPower ?? cell.top.counter_power ?? 0;
-        var stacked = cell.under ? " · 疊 " + cell.under + " 張" : "";
+        var stacked = cell.under ? " · 下方 " + cell.under + " 張" : "";
         cards += matCardHtml(cell.top, "等級 " + grade + " · 擊退 " + power + stacked,
           statBar(power, cell.top.counter_power ?? 0, isMe, cell.top), "",
           fieldGradeMark(cell.top, grade));
@@ -972,13 +997,20 @@
     var totalHtml = "<div class='repel-total " + (isMe ? "ally" : "enemy") + "'" +
       (isMe ? " style='background:" + monsterMarkBackground({ color_zh: p.grade1Color_zh }) + "'" : "") +
       ">合計擊退力：" + total.toLocaleString("en-US") + "</div>";
+    var monsterDeckHtml = "<div class='mat-slot mat-pile'><div class='mat-slot-content'>" +
+      "<button type='button' class='discard-pile-btn' data-monster-deck='" + (isMe ? "me" : "opp") +
+      "' aria-label='" + (isMe ? "查看你的怪獸牌組（" + p.monsterDeckCount + " 張）" :
+        "對手的怪獸牌組（" + p.monsterDeckCount + " 張，非公開）") + "'>" +
+      "<span class='mat-label'>怪獸牌組 <b>" + p.monsterDeckCount + "</b></span></button></div></div>";
     mat.innerHTML = "<div class='mat-layout'>" + areaHtml + strategyHtml +
-      rageSlotHtml(m) + matCounterHtml("mat-pile", "怪獸牌庫", p.monsterDeckCount) +
+      rageSlotHtml(m) + monsterDeckHtml +
       matCounterHtml("mat-pile main-pile", "牌庫", p.deckCount) + discardHtml + totalHtml + "</div>";
 
     summary.onclick = mat.onclick = function (e) {
       var discardBtn = e.target.closest("[data-discard]");
       if (discardBtn) { showDiscardModal(discardBtn.dataset.discard === "me"); return; }
+      var monsterDeckBtn = e.target.closest("[data-monster-deck]");
+      if (monsterDeckBtn) { showMonsterDeckModal(monsterDeckBtn.dataset.monsterDeck === "me"); return; }
       var card = e.target.closest("[data-num]");
       if (card) showCardModal(card.dataset.num);
     };

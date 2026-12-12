@@ -3124,6 +3124,13 @@
       return {
         idx: p.idx, deckId: p.deckId, name: p.name,
         deckCount: p.deck.length, monsterDeckCount: p.monsterDeck.length,
+        // Rule 4.6.2: monster deck contents are private; only the viewer
+        // receives their own, the opponent's stays null (count only), so
+        // P2P state sync never leaks the opponent's monster deck.
+        monsterDeck: isSelf ? p.monsterDeck.map(function (c) {
+          return { num: c.num, name_zh: c.def.name_zh, grade: c.def.grade,
+            kind: c.def.kind_zh, image: c.def.image };
+        }) : null,
         // UI display values (v0.9.8): current repel total and the grade-I
         // monster colour used for the ally total badge.
         repelTotal: game.repelTotal(p),

@@ -291,3 +291,65 @@ await game.resolveAbilities();
 assert.equal(p.areas[3], null);
 assert.deepEqual(p.deck, [keep, under, sc]);
 });
+
+// v0.9.9 check: BP02-049 King Ghidorah (1991) grade III appear effect
+// needs 3+ cards UNDER it (これの下にカードが３枚以上). Summoned by repel
+// with 3 cards underneath, the three-way choice is offered and resolves.
+test("review 13: BP02-049 repel summon with 3 under offers choice, mill 3 resolves", async () => {
+const reqs = [];
+const { game, p, o} = setup(req => {
+reqs.push(req);
+if (req.kind === "choose-option") return { id: "mill3"};
+return undefined;
+});
+monster(o, "SD04-001", 5);
+p.monster = { stack: [card("BP01-001"), card("BP01-016"), card("BP02-048")], area: 6, rage: 0};
+p.monsterDeck = [card("BP02-049")];
+p.deck = Array.from({ length: 5}, () => card("BP01-016"));
+game.repelMonster(p, o);
+await game.resolveAbilities();
+assert.equal(p.monster.stack.at(-1).num, "BP02-049");
+assert.equal(p.monster.stack.length - 1, 3); // 3 cards underneath
+const choice = reqs.find(req => req.kind === "choose-option");
+assert.ok(choice, "three-way choice offered");
+assert.deepEqual(choice.options.map(x => x.id), ["destroy3", "discard3", "mill3"]);
+assert.equal(p.deck.length, 2); // milled 3
+assert.equal(p.discard.length, 3);
+});
+
+// Same summon with only 2 cards underneath (the reported screenshot:
+// "下方 2 張") must not offer the choice.
+test("review 14: BP02-049 repel summon with 2 under offers no choice", async () => {
+const reqs = [];
+const { game, p, o} = setup(req => { reqs.push(req); return undefined;});
+monster(o, "SD04-001", 5);
+p.monster = { stack: [card("BP01-001"), card("BP02-048")], area: 6, rage: 0};
+p.monsterDeck = [card("BP02-049")];
+p.deck = Array.from({ length: 5}, () => card("BP01-016"));
+game.repelMonster(p, o);
+await game.resolveAbilities();
+assert.equal(p.monster.stack.at(-1).num, "BP02-049");
+assert.equal(p.monster.stack.length - 1, 2); // only 2 cards underneath
+assert.equal(reqs.filter(req => req.kind === "choose-option").length, 0);
+assert.equal(p.deck.length, 5);
+assert.equal(p.discard.length, 0);
+});
+
+// Rule 4.6.2: monster deck contents are private. A snapshot carries only
+// the viewer's own monster deck; the opponent's is null (count only), so
+// P2P state sync cannot leak it.
+test("review 15: snapshot hides opponent monster deck contents", () => {
+const { game, p, o} = setup();
+monster(p, "BP01-001", 1);
+monster(o, "SD04-001", 5);
+p.monsterDeck = [card("BP01-002"), card("BP01-015")];
+o.monsterDeck = [card("BP02-049")];
+const snap0 = game.snapshotFor(0);
+assert.deepEqual(snap0.players[0].monsterDeck.map(c => c.num), ["BP01-002", "BP01-015"]);
+assert.equal(snap0.players[1].monsterDeck, null);
+assert.equal(snap0.players[1].monsterDeckCount, 1);
+const snap1 = game.snapshotFor(1);
+assert.deepEqual(snap1.players[1].monsterDeck.map(c => c.num), ["BP02-049"]);
+assert.equal(snap1.players[0].monsterDeck, null);
+assert.equal(snap1.players[0].monsterDeckCount, 2);
+});
