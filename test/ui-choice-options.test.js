@@ -520,7 +520,7 @@ test("ui 14: monster grades render as gradient roman numerals", () => {
   // A text shadow inherited from the field circle paints over the gradient.
   assert.match(html, /\.monster-grade-text, \.value-up, \.value-down\s*\{[^}]*background-clip:text;[^}]*text-shadow:none; filter:drop-shadow/);
   assert.doesNotMatch(html, /\.monster-grade-mark \{ color:#fff; \}/);
-  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.21/);
+  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.22/);
 });
 
 // Run the app's actual rendering code against lightweight DOM stand-ins.
@@ -532,7 +532,7 @@ function battleUI(snap) {
     appSrc.slice(appSrc.indexOf("function esc("), appSrc.indexOf("function toast(")) +
     appSrc.slice(appSrc.indexOf("function choiceCardInfo("), appSrc.indexOf("function humanChoose(")) +
     appSrc.slice(appSrc.indexOf("function monsterMarkBackground("), appSrc.indexOf("function renderLog(")) +
-    "; return { renderSide, renderHand, choiceCardInfo, fillChoiceButton };")(
+    "; return { renderSide, renderHand, choiceCardInfo, fillChoiceButton, statHtml, statText, detailStatHtml };")(
     id => labels[id], byId, {}, null, snap, 0, () => {});
   return { ...ui, labels };
 }
@@ -649,7 +649,7 @@ test("ui 18: hand art shows printed stats and advance icons with name-only capti
   assert.match(buttons[1], /stat-bar ally' style='background:#195c9c'>13000</);
   assert.doesNotMatch(buttons[2], /stat-bar/);
   assert.match(buttons[3], /stat-bar ally monster-stat'[^>]*>0</);
-  assert.match(buttons[4], /stat-bar ally'[^>]*>0</);
+  assert.match(buttons[4], /stat-bar ally'[^>]*><span class='stat-with-plus'>0\+<\/span>/);
   const mat = { querySelectorAll: () => [] };
   renderSide({}, mat, me, true);
   assert.doesNotMatch(mat.innerHTML, /hand-advance|hand-badges/);
@@ -660,4 +660,77 @@ test("ui 18: hand art shows printed stats and advance icons with name-only capti
   assert.match(html, /\.hand-advance\[data-advance="1"\]\s*\{[^}]*grayscale\(1\)/);
   assert.match(html, /\.hand-advance\s*\{[^}]*url\("assets\/advance.svg"\)/);
   assert.ok(fs.existsSync(path.join(__dirname, "..", "assets", "advance.svg")));
+});
+
+test("ui 19: printed plus signs are per-stat and disappear only while that stat changes", () => {
+  const { game, p } = setup();
+  p.monster.stack = [card("SD03-005")];
+  p.monster.area = 2;
+  battle(p, 4, "BP01-075");
+  p.hand = [card("SD03-005"), card("BP01-075"), card("SD01-001"), card("SD01-010")];
+  const { labels, renderHand, renderSide, statHtml, statText } = battleUI();
+  const mat = { querySelectorAll: () => [] }, summary = {};
+  const player = () => game.snapshotFor(0).players[0];
+  const me = player();
+  me.hand[1].effectiveGrade = 4;
+  renderHand(me);
+  assert.match(labels.myHand.innerHTML, /威脅度 30000\+ · 進攻圖示/);
+  assert.match(labels.myHand.innerHTML, /等級 4 · 擊退力 5000\+ · 進攻圖示/);
+  assert.match(labels.myHand.innerHTML, /class='stat-with-plus'>5000\+</);
+  assert.doesNotMatch(labels.myHand.innerHTML, /6000\+/);
+  assert.equal(statText(byId["SD01-010"], 0), "0+");
+  assert.equal(statText(byId["BP04-031"], 0), "0");
+  assert.equal(statHtml(byId["BP01-075"], 3000), "<span class='value-down'>3000</span>");
+  for (const rage of [0, 1, 0]) {
+    p.monster.rage = rage;
+    renderSide(summary, mat, player(), true);
+    if (rage) {
+      assert.match(mat.innerHTML, /class='value-up'>8000</);
+      assert.match(summary.innerHTML, /class='value-up'>35000</);
+      assert.match(labels.myThreatLabel.innerHTML, /class='value-up'>35,000</);
+      assert.doesNotMatch(mat.innerHTML + summary.innerHTML + labels.myThreatLabel.innerHTML, /stat-with-plus|\d\+/);
+    } else {
+      assert.match(mat.innerHTML, /class='stat-with-plus'>5000\+</);
+      assert.match(mat.innerHTML, /class='stat-with-plus'>30000\+</);
+      assert.match(mat.innerHTML, /擊退 5000\+/);
+      assert.match(summary.innerHTML, /30000\+</);
+      assert.match(labels.myThreatLabel.innerHTML, /30,000\+</);
+    }
+  }
+});
+
+test("ui 20: printed plus signs stay separate from numeric stats across the catalog", () => {
+  const marked = require("../data/printed_stat_plus.json");
+  const { statHtml, detailStatHtml } = battleUI();
+  assert.deepEqual(cards.filter(c => c.stat_plus).map(c => c.id).sort(), Object.keys(marked).sort());
+  for (const c of cards) {
+    const value = c.threat ?? c.counter_power;
+    if (value == null) { assert.ok(!c.stat_plus); continue; }
+    assert.equal(typeof value, "number");
+    assert.equal(statHtml(c, value).includes("+"), !!marked[c.id], c.id);
+    assert.equal(detailStatHtml(c), statHtml(c, value));
+    assert.equal(statHtml(c, value + 1000), "<span class='value-up'>" + (value + 1000) + "</span>");
+  }
+});
+
+test("ui 21: live card details follow the selected copy while catalog details stay printed", () => {
+  const { game, p, o } = setup();
+  p.monster.stack = [card("SD03-005")];
+  const ally = battle(p, 2, "BP01-075");
+  const enemy = battle(o, 3, "BP01-075");
+  const snap = game.snapshotFor(0);
+  const [me, opp] = snap.players;
+  const { detailStatHtml } = battleUI(snap);
+  const c = ally.def, printed = "<span class='stat-with-plus'>5000+</span>";
+  me.areas[1].counterPower = 0;
+  opp.areas[2].counterPower = 8000;
+  me.monster.threat = 35000;
+  assert.equal(detailStatHtml(c), printed);
+  assert.equal(detailStatHtml(c, ally.uid), "<span class='value-down'>0</span>");
+  assert.equal(detailStatHtml(c, enemy.uid), "<span class='value-up'>8000</span>");
+  assert.equal(detailStatHtml(byId["SD03-005"], me.monster.top.uid), "<span class='value-up'>35000</span>");
+  me.areas[1].counterPower = 5000;
+  opp.areas[2] = null;
+  assert.equal(detailStatHtml(c, ally.uid), printed);
+  assert.equal(detailStatHtml(c, enemy.uid), printed);
 });

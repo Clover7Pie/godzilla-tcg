@@ -14,6 +14,7 @@ DECKS = DATA_DIR / "decks.json"
 OUT = DATA_DIR / "cards.json"
 EXPANSION_EFFECTS = DATA_DIR / "expansion_effects.json"
 EFFECT_DEFINITIONS = DATA_DIR / "effect_definitions.json"
+PRINTED_STAT_PLUS = DATA_DIR / "printed_stat_plus.json"
 
 TRAIT_ZH = dict(PHASE1_TRAIT_ZH)
 TRAIT_ZH.update({
@@ -59,6 +60,9 @@ def main(cards_path=OFFICIAL):
     translations = read_json(TRANSLATIONS)
     expansion_effects = read_json(EXPANSION_EFFECTS)
     effect_definitions = read_json(EFFECT_DEFINITIONS) if EFFECT_DEFINITIONS.exists() else {}
+    # The compact list omits treat_2. The side table maps each marked
+    # card group to the official detail ID used to check the printed "+".
+    printed_stat_plus = read_json(PRINTED_STAT_PLUS)
     phase1_by_num = {c["number"]: c for c in read_json(PHASE1)}
     groups = {}
     for c in official:
@@ -174,6 +178,7 @@ def main(cards_path=OFFICIAL):
             "rarity": primary["rare"], "expansion": primary["expansion"],
             "expansions": sorted(set(v["expansion"] for v in variants)),
             "grade": grade, "threat": threat, "counter_power": cp,
+            **({"stat_plus": True} if gid in printed_stat_plus else {}),
             "advance_icon": adv, "traits": traits,
             "keywords": sorted(set(kws)),
             "text_jp": text_jp, "text_zh": text_zh, "text_status": tstatus,
@@ -184,6 +189,9 @@ def main(cards_path=OFFICIAL):
     cards.sort(key=lambda c: (exp_order.get(c["expansion"], 99), c["number"], c["name_jp"]))
     assert {*expansion_effects}.issubset({c["id"] for c in cards})
     assert {*effect_definitions}.issubset({c["id"] for c in cards})
+    assert set(printed_stat_plus).issubset({
+        c["id"] for c in cards if (c["threat"] is None) != (c["counter_power"] is None)
+    })
     write_json(OUT, cards)
     return cards, group_id, kw_counts, stats_status, name_status, text_status, drive_primary, drive_any, no_text
 

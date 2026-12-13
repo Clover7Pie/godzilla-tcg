@@ -1251,6 +1251,7 @@
   "grade": 2,
   "threat": null,
   "counter_power": 1000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "庫蒙加",
@@ -1321,6 +1322,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 1000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械哥吉拉",
@@ -1683,6 +1685,7 @@
   "grade": 5,
   "threat": null,
   "counter_power": 4000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械哥吉拉",
@@ -1822,6 +1825,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 4000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "西薩王"
@@ -1883,6 +1887,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 7000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "噴射傑格",
@@ -1964,6 +1969,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 7000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "噴射傑格",
@@ -2550,6 +2556,7 @@
   "grade": 3,
   "threat": 18000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -2865,6 +2872,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 1000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "武器"
@@ -2928,6 +2936,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "奧魯加"
@@ -3190,6 +3199,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "摩斯拉"
@@ -3621,6 +3631,7 @@
   "grade": 2,
   "threat": null,
   "counter_power": 1000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "哥羅龍"
@@ -3684,6 +3695,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 1000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "曼達"
@@ -4750,6 +4762,7 @@
   "grade": 2,
   "threat": 11000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉",
@@ -5020,6 +5033,7 @@
   "grade": 4,
   "threat": 33000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "哥吉拉",
@@ -5409,6 +5423,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "加巴拉"
@@ -5736,6 +5751,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 4000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "拉頓",
@@ -5799,6 +5815,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 7000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "安基拉斯",
@@ -6290,6 +6307,7 @@
   "grade": 4,
   "threat": 34000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -6782,6 +6800,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "武器"
@@ -7593,6 +7612,7 @@
   "grade": 4,
   "threat": 37000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "王者基多拉",
@@ -7781,6 +7801,7 @@
   "grade": 4,
   "threat": 32000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "太空哥吉拉"
@@ -7973,6 +7994,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "蓋剛",
@@ -8039,6 +8061,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 4000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "哥吉拉"
@@ -8159,6 +8182,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "蓋剛",
@@ -8224,6 +8248,7 @@
   "grade": 8,
   "threat": null,
   "counter_power": 10000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "摩格拉",
@@ -8713,6 +8738,7 @@
   "grade": 5,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "小小哥吉拉來襲",
@@ -10109,6 +10135,7 @@
   "grade": 1,
   "threat": 4000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -11743,6 +11770,7 @@
   "grade": 4,
   "threat": 34000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "摩斯拉"
@@ -12408,6 +12436,7 @@
   "grade": 2,
   "threat": null,
   "counter_power": 0,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "武器"
@@ -12547,6 +12576,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械哥吉拉",
@@ -12987,6 +13017,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -13161,6 +13192,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "哥吉拉",
@@ -13224,6 +13256,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 6000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械哥吉拉",
@@ -13583,6 +13616,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "摩斯拉"
@@ -14108,6 +14142,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 6000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "哥吉拉二世"
@@ -14277,6 +14312,7 @@
   "grade": 8,
   "threat": null,
   "counter_power": 8000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械哥吉拉",
@@ -14518,6 +14554,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "曼達",
@@ -14588,6 +14625,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "死亡基多拉"
@@ -14875,6 +14913,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "達加拉"
@@ -15069,6 +15108,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 6000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "摩斯拉",
@@ -15162,6 +15202,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 7000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "王者基多拉"
@@ -17766,6 +17807,7 @@
   "grade": 4,
   "threat": 37000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械哥吉拉",
@@ -18112,6 +18154,7 @@
   "grade": 1,
   "threat": 5000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉",
@@ -18244,6 +18287,7 @@
   "grade": 3,
   "threat": 20000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉",
@@ -18340,6 +18384,7 @@
   "grade": 4,
   "threat": 34000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉",
@@ -18644,6 +18689,7 @@
   "grade": 3,
   "threat": 17000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -18705,6 +18751,7 @@
   "grade": 4,
   "threat": 26000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -19618,6 +19665,7 @@
   "grade": 4,
   "threat": 30000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "凱撒基多拉"
@@ -19679,6 +19727,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "迷你拉",
@@ -19741,6 +19790,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "卡瑪庫拉斯",
@@ -19977,6 +20027,7 @@
   "grade": 5,
   "threat": null,
   "counter_power": 4000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "武器",
@@ -20153,6 +20204,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 7000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械哥吉拉",
@@ -20344,6 +20396,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "拉頓",
@@ -20883,6 +20936,7 @@
   "grade": 8,
   "threat": null,
   "counter_power": 10000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "戴斯特洛伊亞",
@@ -21087,6 +21141,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "西薩王",
@@ -21149,6 +21204,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "瑟爾瓦姆"
@@ -21275,6 +21331,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "瓦爾基麗",
@@ -21670,6 +21727,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉",
@@ -21927,6 +21985,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "蓋佐拉"
@@ -21990,6 +22049,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "卡尼美"
@@ -22053,6 +22113,7 @@
   "grade": 5,
   "threat": null,
   "counter_power": 4000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "卡美巴"
@@ -24368,6 +24429,7 @@
   "grade": 5,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "大禿鷹"
@@ -24450,6 +24512,7 @@
   "grade": 8,
   "threat": null,
   "counter_power": 8000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "王者基多拉",
@@ -24835,6 +24898,7 @@
   "grade": 3,
   "threat": 23000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉",
@@ -25347,6 +25411,7 @@
   "grade": 3,
   "threat": 20000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -25611,6 +25676,7 @@
   "grade": 4,
   "threat": 34000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "戴斯特洛伊亞"
@@ -26361,6 +26427,7 @@
   "grade": 2,
   "threat": null,
   "counter_power": 0,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "城市",
@@ -26545,6 +26612,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -26750,6 +26818,7 @@
   "grade": 5,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉",
@@ -26877,6 +26946,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 6000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -27319,6 +27389,7 @@
   "grade": 5,
   "threat": null,
   "counter_power": 4000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械哥吉拉",
@@ -27385,6 +27456,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "戴斯特洛伊亞"
@@ -27446,6 +27518,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 4000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "拉頓"
@@ -27508,6 +27581,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉二世"
@@ -27675,6 +27749,7 @@
   "grade": 1,
   "threat": null,
   "counter_power": 0,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械",
@@ -27739,6 +27814,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 0,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械",
@@ -27869,6 +27945,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 0,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "武器"
@@ -27934,6 +28011,7 @@
   "grade": 5,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "蓋剛",
@@ -28063,6 +28141,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 6000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -28124,6 +28203,7 @@
   "grade": 8,
   "threat": null,
   "counter_power": 9000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "王者基多拉",
@@ -28187,6 +28267,7 @@
   "grade": 23,
   "threat": null,
   "counter_power": 7000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "王者基多拉",
@@ -28252,6 +28333,7 @@
   "grade": 8,
   "threat": null,
   "counter_power": 10000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "哥吉拉",
@@ -30989,6 +31071,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 7000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "噴射傑格",
@@ -32026,6 +32109,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "超級X",
@@ -32098,6 +32182,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "摩斯拉"
@@ -32451,6 +32536,7 @@
   "grade": 8,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "哥吉拉"
@@ -33329,6 +33415,7 @@
   "grade": 2,
   "threat": 12000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "太空哥吉拉"
@@ -33548,6 +33635,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "蓋剛",
@@ -33607,6 +33695,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "哥吉拉"
@@ -34279,6 +34368,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 4000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉",
@@ -34350,6 +34440,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 8000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "機械哥吉拉",
@@ -35287,6 +35378,7 @@
   "grade": 8,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -35526,6 +35618,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -35956,6 +36049,7 @@
   "grade": 3,
   "threat": 23000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -36360,6 +36454,7 @@
   "grade": 4,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "船"
@@ -36415,6 +36510,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 0,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "城市"
@@ -36539,6 +36635,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 7000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "哥吉拉"
@@ -37215,6 +37312,7 @@
   "grade": 4,
   "threat": 36000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉"
@@ -37544,6 +37642,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "巴特拉"
@@ -37608,6 +37707,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "機械哥吉拉",
@@ -38267,6 +38367,7 @@
   "grade": 4,
   "threat": 30000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉",
@@ -38335,6 +38436,7 @@
   "grade": 3,
   "threat": null,
   "counter_power": 2000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "哥吉拉"
@@ -38402,6 +38504,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉",
@@ -38704,6 +38807,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 6000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "拉頓"
@@ -38987,6 +39091,7 @@
   "grade": 5,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "小哥吉拉"
@@ -39059,6 +39164,7 @@
   "grade": 6,
   "threat": null,
   "counter_power": 5000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "超級X",
@@ -39649,6 +39755,7 @@
   "grade": 2,
   "threat": 11000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "王者基多拉"
@@ -39719,6 +39826,7 @@
   "grade": 3,
   "threat": 23000,
   "counter_power": null,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "王者基多拉"
@@ -39792,6 +39900,7 @@
   "grade": 7,
   "threat": null,
   "counter_power": 8000,
+  "stat_plus": true,
   "advance_icon": 2,
   "traits": [
    "王者基多拉"
@@ -39865,6 +39974,7 @@
   "grade": 23,
   "threat": null,
   "counter_power": 7000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "王者基多拉",
@@ -40342,6 +40452,7 @@
   "grade": 5,
   "threat": null,
   "counter_power": 3000,
+  "stat_plus": true,
   "advance_icon": 1,
   "traits": [
    "哥吉拉龍"

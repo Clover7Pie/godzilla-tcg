@@ -42,6 +42,7 @@ GitHub Pages：https://clover7pie.github.io/godzilla-tcg/ （啟用後）
 ## 資料來源
 
 - 官網卡表 1272 張 JSON（卡號、卡名、種類、顏色、稀有度、日文效果、進攻圖示）
+- 威脅度與擊退力的「+」依[官方卡表](https://godzilla-cardgame.com/cardlist/)各組代表卡的詳情欄位 `treat_2` 判定。`data/printed_stat_plus.json` 將有加號的卡組 ID 對應到官方詳情 ID。`build_phase2_data.py` 據此寫入 `stat_plus`，同組異圖共用標記。卡號末尾的「+」不參與判定。
 - 等級／威脅度／擊退力／特徵：非官方模擬器 Godzilla Sim（hunterdurbin/godzilla-sim），已目視抽驗 8 張卡圖全數相符
 - 卡圖：使用者提供的 Google Drive 公開資料夾 GZL（`drive_mapping.json`）
 - 規則：綜合規則 ver. 1.07 PDF（`data/rules107.txt` 為文字抽出）

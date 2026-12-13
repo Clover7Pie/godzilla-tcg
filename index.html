@@ -155,7 +155,11 @@
 
   /* v0.9.8 field marks, stat bars, repel total, discard viewer */
   .field-grade-mark { --mark-size:clamp(18px,3.4cqw,30px); top:2px; left:2px; z-index:2; color:#fff; font-size:clamp(12px,2.3cqw,20px); text-shadow:0 1px 2px #000; }
-  .stat-bar { font-weight:800; pointer-events:none; }
+  .stat-bar { font-weight:800; pointer-events:none; container-type:inline-size; }
+  .stat-with-plus { white-space:nowrap; }
+  /* Fit five digits in small or shared slots, reserving room for a printed +. */
+  .stat-bar .stat-with-plus { display:block; font-size:min(1em,24cqw); }
+  .stat-bar .value-up, .stat-bar .value-down { display:block; font-size:min(1em,30cqw); }
   .stat-bar.enemy { background:#ffde00; color:#14100f; }
   .stat-bar.ally { color:#fff; text-shadow:0 1px 2px #000; }
   .stat-bar.monster-stat { font-size:clamp(16px,3.1cqw,24px); line-height:1.25; }
@@ -310,7 +314,7 @@
 </head>
 <body>
 <header>
-  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.21</span></h1>
+  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.22</span></h1>
   <nav>
     <button id="btnVsAI" class="primary">AI 對戰</button>
     <button id="btnHost" class="gold">開房間</button>
@@ -457,10 +461,10 @@
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/effect-definitions.js?v=0.9.21"></script>
-<script src="js/card-rules.js?v=0.9.21"></script>
-<script src="js/engine.js?v=0.9.21"></script>
-<script src="js/ai.js?v=0.9.21"></script>
-<script src="js/app.js?v=0.9.21"></script>
+<script src="js/effect-definitions.js?v=0.9.22"></script>
+<script src="js/card-rules.js?v=0.9.22"></script>
+<script src="js/engine.js?v=0.9.22"></script>
+<script src="js/ai.js?v=0.9.22"></script>
+<script src="js/app.js?v=0.9.22"></script>
 </body>
 </html>

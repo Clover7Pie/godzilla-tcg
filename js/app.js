@@ -43,6 +43,36 @@
     }
     return cls ? "<span class='" + cls + "'>" + esc(display) + "</span>" : esc(display);
   }
+  // A printed "+" belongs to this card's threat or counter power only.
+  // Battle snapshots carry the card ID, so older peers need no new fields.
+  function hasStatPlus(card, value) {
+    var def = card.num ? byId[card.num] : card;
+    return !!def?.stat_plus && value === (card.threat ?? card.counter_power);
+  }
+  function statText(card, value) {
+    return String(value) + (hasStatPlus(card, value) ? "+" : "");
+  }
+  function statHtml(card, value, grouped = false) {
+    var display = grouped ? value.toLocaleString("en-US") : value;
+    if (hasStatPlus(card, value)) return "<span class='stat-with-plus'>" + esc(display) + "+</span>";
+    return valueTextHtml(value, card.threat ?? card.counter_power, display);
+  }
+  // Only a detail opened from the field follows a specific copy. Deck
+  // and catalog views (or a copy that has left play) use printed values.
+  function detailStatHtml(card, fieldUid) {
+    var value = card.threat ?? card.counter_power;
+    if (value == null) return "";
+    if (fieldUid && snap) {
+      for (var p of snap.players) {
+        var cell = [p.monster, ...p.areas].find(slot => slot?.top.uid === fieldUid && slot.top.num === card.id);
+        if (cell) {
+          value = cell.threat ?? cell.counterPower ?? value;
+          break;
+        }
+      }
+    }
+    return statHtml(card, value);
+  }
   function monsterGradeTextHtml(grade, printed) {
     var roman = typeof grade === "string" ? grade : MONSTER_GRADES[grade];
     return valueTextHtml(grade, printed, roman || grade, roman ? "monster-grade-text" : "");
@@ -131,7 +161,7 @@
 
   // ---------- data ----------
   async function loadData() {
-    var c = await fetch("data/cards.json").then(function (r) { return r.json(); });
+    var c = await fetch("data/cards.json?v=0.9.22").then(function (r) { return r.json(); });
     var d = await fetch("data/decks.json").then(function (r) { return r.json(); });
     CARDS = c; DECKS = d.decks;
     CARDS.forEach(function (x) { byId[x.id] = x; byNum[x.number] = x; });
@@ -451,6 +481,7 @@
       div.setAttribute("data-id", c.id);
       var vi = cardVariant[c.id] || 0;
       var v = c.variants[vi] || c.variants[0];
+      var stat = c.threat ?? c.counter_power;
       var target = targetOf(c);
       var q = qtyIn(c, target);
       var canM = c.kind === "怪獣";
@@ -463,7 +494,7 @@
         "<div class=\"cap\"><b>" + esc(c.name_zh || c.name_jp || "（怒氣卡）") + "</b><br>" +
         c.number + " · " + esc(c.kind_zh) + " · " + esc(c.color_zh) +
         (c.grade != null ? " · 等級 " + cardGradeTextHtml(c) : "") +
-        (c.threat ? " · 威脅 " + c.threat : "") + (c.counter_power ? " · 擊退 " + c.counter_power : "") +
+        (stat || c.stat_plus ? (c.threat != null ? " · 威脅 " : " · 擊退 ") + statHtml(c, stat) : "") +
         " · 進攻 " + (c.advance_icon == null ? "—" : c.advance_icon) + "</div>" +
         (c.variants.length > 1 ? "<div class=\"variant-btns\">" + btns + "</div>" : "") +
         "<div class=\"target-toggle\">" +
@@ -837,7 +868,7 @@
 
   // ---------- card modal ----------
   var modalCard = null, modalVariant = 0;
-  function showCardModal(id, variantIdx) {
+  function showCardModal(id, variantIdx, fieldUid) {
     hideHover();
     var c = byId[id];
     if (!c) return;
@@ -870,7 +901,9 @@
         !rules.isBattleReady(c) ? "<div class='legal-bad'>卡效尚未完整支援對戰</div>" : "") +
       "</div>" +
       "<div><div class='kv'>種類：<b>" + esc(c.kind_zh) + "</b>　顏色：<b>" + esc(c.color_zh) + "</b>　等級：<b>" + cardGradeTextHtml(c) + "</b>" +
-      (c.threat != null ? "　威脅度：<b>" + c.threat + "</b>" : "") + (c.counter_power != null ? "　擊退力：<b>" + c.counter_power + "</b>" : "") +
+      (c.threat != null || c.counter_power != null ?
+        (c.threat != null ? "　威脅度：" : "　擊退力：") + "<b id='modalStat' data-field-uid='" + esc(fieldUid) + "'>" +
+        detailStatHtml(c, fieldUid) + "</b>" : "") +
       "　進攻圖示：<b>" + (c.advance_icon == null ? "—" : c.advance_icon) + "</b>" +
       "<br>特徵：" + (c.traits.length ? c.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") : "—") +
       "<br>關鍵字效果：" + kwText +
@@ -882,19 +915,19 @@
       "<div class='row'><button id='btnCloseCard'>關閉</button></div></div></div>";
     $("cardModalBg").classList.add("open");
     $("cardModal").querySelectorAll("[data-v]").forEach(function (b) {
-      b.addEventListener("click", function () { showCardModal(id, parseInt(b.getAttribute("data-v"), 10)); });
+      b.addEventListener("click", function () { showCardModal(id, parseInt(b.getAttribute("data-v"), 10), fieldUid); });
     });
     $("cardModal").querySelectorAll("[data-t]").forEach(function (b) {
       b.addEventListener("click", function () {
         targetSel[c.id] = b.getAttribute("data-t");
-        showCardModal(id, modalVariant);
+        showCardModal(id, modalVariant, fieldUid);
         renderCardList();
       });
     });
     var minusBtn = $("cardModal").querySelector("[data-a=\"-\"]");
-    if (minusBtn) minusBtn.addEventListener("click", function () { removeCard(c, targetOf(c)); showCardModal(id, modalVariant); });
+    if (minusBtn) minusBtn.addEventListener("click", function () { removeCard(c, targetOf(c)); showCardModal(id, modalVariant, fieldUid); });
     var plusBtn = $("cardModal").querySelector("[data-a=\"+\"]");
-    if (plusBtn) plusBtn.addEventListener("click", function () { addCard(c, targetOf(c)); showCardModal(id, modalVariant); });
+    if (plusBtn) plusBtn.addEventListener("click", function () { addCard(c, targetOf(c)); showCardModal(id, modalVariant, fieldUid); });
     $("btnCloseCard").addEventListener("click", closeCardModal);
   }
   function closeCardModal() { $("cardModalBg").classList.remove("open"); }
@@ -1121,16 +1154,16 @@
   function monsterAreaMark(area, isMe) {
     return numberMark(area, "monster-area-mark " + sideMarkClass(isMe));
   }
-  function statBar(value, printedValue, isMe, card, extraClass) {
+  function statBar(value, isMe, card, extraClass) {
     return "<span class='mat-card-meta stat-bar " + (isMe ? "ally" : "enemy") +
       (extraClass ? " " + extraClass : "") + "'" +
       (isMe ? " style='background:" + monsterMarkBackground(card) + "'" : "") + ">" +
-      valueTextHtml(value, printedValue) + "</span>";
+      statHtml(card, value) + "</span>";
   }
   function matCardHtml(card, details, captionHtml, extraClass, gradeMarkHtml) {
     var description = esc(card.name_zh + (details ? " · " + details : ""));
     return "<button type='button' class='mat-card" + (extraClass ? " " + extraClass : "") + "' data-num='" + esc(card.num) +
-      "' title='" + description + "' aria-label='" + description + "'>" + imgTag(card.image, card.name_zh) +
+      "' data-field-uid='" + esc(card.uid) + "' title='" + description + "' aria-label='" + description + "'>" + imgTag(card.image, card.name_zh) +
       (gradeMarkHtml || "") + (captionHtml || "") + "</button>";
   }
   function matCounterHtml(slot, label, count, content = "") {
@@ -1286,7 +1319,7 @@
     // Keep the labels upright outside the rotated mats. The ally label
     // uses the grade-I colour, while both marks follow the current monster.
     var threatLabel = $(isMe ? "myThreatLabel" : "oppThreatLabel");
-    threatLabel.innerHTML = "威脅度：" + valueTextHtml(threat, m.top.threat, threat.toLocaleString("en-US")) +
+    threatLabel.innerHTML = "威脅度：" + statHtml(m.top, threat, true) +
       "<span class='threat-marks' role='img' aria-label='怪獸等級 " + esc(monsterGrade) + "，區域 " + esc(m.area) + "'>" +
       monsterGradeMark(m.top) + monsterAreaMark(m.area, isMe) + "</span>";
     if (isMe) threatLabel.style.background = monsterMarkBackground({ color_zh: p.grade1Color_zh });
@@ -1294,9 +1327,10 @@
     var heading = isMe ? "你 · " + esc(p.name) + "（" + esc(p.deckId) + "）" :
       "對手<span class='muted'>手牌 " + p.handCount + " 張</span>";
     summary.innerHTML = "<h2>" + heading + "</h2>" +
-      "<div class='monster-summary stat'><button type='button' class='monster-name' data-num='" + esc(m.top.num) + "'>" + esc(m.top.name_zh) + "</button>" +
+      "<div class='monster-summary stat'><button type='button' class='monster-name' data-num='" + esc(m.top.num) +
+      "' data-field-uid='" + esc(m.top.uid) + "'>" + esc(m.top.name_zh) + "</button>" +
       "<span>等級 <b>" + monsterGradeTextHtml(monsterGrade, m.top.grade) + "</b> · 區域 <b>" + m.area +
-      "</b> · 威脅 <b>" + valueTextHtml(threat, m.top.threat) + "</b>" +
+      "</b> · 威脅 <b>" + statHtml(m.top, threat) + "</b>" +
       (m.under.length ? " · <button type='button' class='stack-link' data-stack='monster:" +
         (isMe ? "me" : "opp") + ":0'>下方 " + m.under.length + " 張</button>" : "") + "</span>" +
       (def?.traits.length ? "<span class='muted'>" + def.traits.map(function (t) { return "《" + esc(t) + "》"; }).join(" ") + "</span>" : "") + "</div>";
@@ -1311,8 +1345,8 @@
         var grade = cell.grade ?? cell.top.grade;
         var power = cell.counterPower ?? cell.top.counter_power ?? 0;
         var stacked = cell.under ? " · 下方 " + cell.under + " 張" : "";
-        cards += matCardHtml(cell.top, "等級 " + grade + " · 擊退 " + power + stacked,
-          statBar(power, cell.top.counter_power, isMe, cell.top), "",
+        cards += matCardHtml(cell.top, "等級 " + grade + " · 擊退 " + statText(cell.top, power) + stacked,
+          statBar(power, isMe, cell.top), "",
           fieldGradeMark(cell.top, grade));
         // Stack chip at the card's top-right; when the monster shares
         // the area it takes that corner, so the battle chip shifts
@@ -1327,9 +1361,9 @@
         }
       }
       if (hasMonster) {
-        cards += matCardHtml(m.top, "進攻怪獸 · 區域 " + area + " · 威脅 " + threat +
+        cards += matCardHtml(m.top, "進攻怪獸 · 區域 " + area + " · 威脅 " + statText(m.top, threat) +
           (m.under.length ? " · 下方 " + m.under.length + " 張" : ""),
-          statBar(threat, m.top.threat, isMe, m.top, "monster-stat"),
+          statBar(threat, isMe, m.top, "monster-stat"),
           cell ? "mat-monster shared-area" : "mat-monster", monsterGradeMark(m.top));
         if (m.under.length) {
           cards += stackChipHtml("monster", isMe, 0, m.under.length,
@@ -1388,7 +1422,7 @@
         return;
       }
       var card = e.target.closest("[data-num]");
-      if (card) showCardModal(card.dataset.num);
+      if (card) showCardModal(card.dataset.num, undefined, card.dataset.fieldUid);
     };
     mat.querySelectorAll(".area-target").forEach(function (target) {
       target.addEventListener("click", function () {
@@ -1418,10 +1452,10 @@
       var advance = c.advance_icon;
       var badges = advance == null ? "" :
         "<span class='hand-advance' data-advance='" + esc(advance) + "'>" + esc(advance) + "</span>";
-      if (stat != null) badges += statBar(stat, stat, true, c, monster ? "monster-stat" : "");
+      if (stat != null) badges += statBar(stat, true, c, monster ? "monster-stat" : "");
       var label = [c.name_zh, c.num, c.kind];
       if (effectiveGrade != null) label.push("等級 " + effectiveGrade);
-      if (stat != null) label.push((monster ? "威脅度 " : "擊退力 ") + stat);
+      if (stat != null) label.push((monster ? "威脅度 " : "擊退力 ") + statText(c, stat));
       if (advance != null) label.push("進攻圖示 " + advance);
       return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + sel +
         "' data-uid='" + esc(c.uid) + "' data-num='" + esc(c.num) + "' data-kind='" + esc(c.kind) +
@@ -1465,6 +1499,10 @@
     renderSide($("oppSide"), $("oppPlaymat"), opp, false);
     $("oppHand").innerHTML = "<span class='card-back'></span>".repeat(opp.handCount);
     renderSide($("mySide"), $("myPlaymat"), me, true);
+    var modalStat = $("modalStat");
+    if (modalStat?.dataset.fieldUid && $("cardModalBg").classList.contains("open")) {
+      modalStat.innerHTML = detailStatHtml(modalCard, modalStat.dataset.fieldUid);
+    }
     renderHand(me);
     renderLog();
     var busy = mode === "p2p-guest" ? remoteBusy : !!game && game === resolvingGame;
