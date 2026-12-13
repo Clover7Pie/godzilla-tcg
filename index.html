@@ -264,6 +264,11 @@
   #log div { border-bottom:1px solid #221a17; padding:2px 0; }
   .log-player { display:inline-block; padding:0 5px; border-radius:4px; font-weight:700; white-space:nowrap; }
   .actionbar { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  .actionbar button[aria-pressed="true"] {
+    outline:3px solid var(--gold); outline-offset:2px;
+    background:var(--gold); border-color:var(--gold); color:#201400;
+  }
+  .actionbar button[aria-pressed="true"]:focus-visible { box-shadow:inset 0 0 0 2px var(--dark); }
   .phase-list { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; margin:0; padding:0; list-style:none; }
   .phase-badge { border-radius:20px; padding:2px 8px; background:var(--panel); color:var(--mut); font-size:13px; white-space:nowrap; }
   .phase-badge[aria-current="step"] { background:var(--red); color:var(--txt); font-weight:700; }
@@ -314,7 +319,7 @@
 </head>
 <body>
 <header>
-  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.22</span></h1>
+  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.23</span></h1>
   <nav>
     <button id="btnVsAI" class="primary">AI 對戰</button>
     <button id="btnHost" class="gold">開房間</button>
@@ -410,7 +415,7 @@
         <div class="player-summary" id="mySide"></div>
         <div class="player-controls">
           <div class="actionbar" id="actionBar">
-            <button id="btnAdvance">進攻（捨 1 張手牌）</button>
+            <button id="btnAdvance" aria-pressed="false">進攻（捨 1 張手牌）</button>
             <button id="btnAdvanceFromDeck" hidden>進攻（捨棄牌庫頂）</button>
             <button id="btnRage">捨怪獸卡得怒氣</button>
             <button id="btnEndMain" class="primary">結束主要階段 → 擊退／結束</button>
@@ -461,10 +466,10 @@
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/effect-definitions.js?v=0.9.22"></script>
-<script src="js/card-rules.js?v=0.9.22"></script>
-<script src="js/engine.js?v=0.9.22"></script>
-<script src="js/ai.js?v=0.9.22"></script>
-<script src="js/app.js?v=0.9.22"></script>
+<script src="js/effect-definitions.js?v=0.9.23"></script>
+<script src="js/card-rules.js?v=0.9.23"></script>
+<script src="js/engine.js?v=0.9.23"></script>
+<script src="js/ai.js?v=0.9.23"></script>
+<script src="js/app.js?v=0.9.23"></script>
 </body>
 </html>

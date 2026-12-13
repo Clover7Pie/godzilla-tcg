@@ -1496,6 +1496,7 @@
     var result = $("battleResult");
     result.hidden = !snap.over;
     result.textContent = snap.over ? ("對戰結束：" + (snap.winner === myIdx ? "你獲勝！" : "你落敗") + "（" + snap.winReason + "）") : "";
+    renderActions(me);
     renderSide($("oppSide"), $("oppPlaymat"), opp, false);
     $("oppHand").innerHTML = "<span class='card-back'></span>".repeat(opp.handCount);
     renderSide($("mySide"), $("myPlaymat"), me, true);
@@ -1505,10 +1506,17 @@
     }
     renderHand(me);
     renderLog();
+    validateHoverAnchor();
+  }
+  function renderActions(me) {
     var busy = mode === "p2p-guest" ? remoteBusy : !!game && game === resolvingGame;
     var myTurn = !busy && !finishChoice && !snap.over && snap.current === myIdx && snap.phase === "main";
     updateChoiceReturnButton();
-    $("btnAdvance").disabled = !myTurn || !me.legal?.canAdvance;
+    var canAdvance = myTurn && me.legal?.canAdvance;
+    if (!myTurn || (pending?.kind === "advance" && !canAdvance)) pending = null;
+    var advancing = pending?.kind === "advance";
+    $("btnAdvance").disabled = !canAdvance;
+    $("btnAdvance").setAttribute("aria-pressed", String(advancing));
     $("btnAdvanceFromDeck").hidden = !myTurn || !me.legal?.advanceFromDeck;
     $("btnRage").disabled = !myTurn || !me.legal?.rageSources.length;
     $("btnEndMain").disabled = !myTurn;
@@ -1518,13 +1526,13 @@
     if (snap.over) {
       hint("");
     } else if (!myTurn) {
-      if (pending) { pending = null; }
       hint(finishChoice && choiceMinimized ? "效果選擇已縮小，可查看場上（含疊卡）、手牌與棄牌；點「回到效果選擇」繼續選擇。" :
         busy || snap.current === myIdx ? "處理中…" : "對手回合中，請稍候。");
+    } else if (advancing) {
+      hint("已選擇進攻。點選手牌捨棄，或再點「進攻」取消。");
     } else {
       hint("你的主要階段：出牌、進攻或結束階段。");
     }
-    validateHoverAnchor();
   }
 
   function refreshBattle(activeGame) {
@@ -1660,9 +1668,7 @@
   }
   $("btnAdvance").addEventListener("click", function () {
     if (finishChoice) return;
-    if (pending && pending.kind === "advance") { pending = null; render(); return; }
-    pending = { kind: "advance" };
-    hint("點一張手牌捨棄以進攻（按該卡進攻圖示前進 1 或 2 區）。再點一次取消。");
+    pending = pending?.kind === "advance" ? null : { kind: "advance" };
     render();
   });
   $("btnAdvanceFromDeck").addEventListener("click", function () { if (!finishChoice) doAction({ kind: "advance", uid: null }); });

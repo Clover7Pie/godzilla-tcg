@@ -520,7 +520,7 @@ test("ui 14: monster grades render as gradient roman numerals", () => {
   // A text shadow inherited from the field circle paints over the gradient.
   assert.match(html, /\.monster-grade-text, \.value-up, \.value-down\s*\{[^}]*background-clip:text;[^}]*text-shadow:none; filter:drop-shadow/);
   assert.doesNotMatch(html, /\.monster-grade-mark \{ color:#fff; \}/);
-  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.22/);
+  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.23/);
 });
 
 // Run the app's actual rendering code against lightweight DOM stand-ins.
@@ -733,4 +733,50 @@ test("ui 21: live card details follow the selected copy while catalog details st
   opp.areas[2] = null;
   assert.equal(detailStatHtml(c, ally.uid), printed);
   assert.equal(detailStatHtml(c, enemy.uid), printed);
+});
+
+test("ui 22: advance stays selected across renders and cancels before a hand card is used", () => {
+  const { game, p } = setup();
+  const strategy = card("BP05-058");
+  p.hand = [strategy];
+  const snap = game.snapshotFor(0);
+  const advance = {
+    addEventListener(event, handler) { this[event] = handler; },
+    setAttribute(name, value) { this[name] = value; },
+  };
+  let message;
+  const actions = [];
+  const ui = new Function("$", "snap", "game", "hint", "doAction",
+    "var pending, finishChoice, resolvingGame, mode = 'ai', myIdx = 0;" +
+    "function updateChoiceReturnButton() {} function render() { renderActions(snap.players[myIdx]); }" +
+    appSrc.slice(appSrc.indexOf("function renderActions("), appSrc.indexOf("function refreshBattle(")) +
+    appSrc.slice(appSrc.indexOf("function onHandCardClick("), appSrc.indexOf("function doAction(")) +
+    appSrc.slice(appSrc.indexOf('$("btnAdvance").addEventListener'), appSrc.indexOf('$("btnAdvanceFromDeck").addEventListener')) +
+    "return { render, onHandCardClick };")(
+    id => id === "btnAdvance" ? advance : {}, snap, game, msg => { message = msg; }, action => actions.push(action));
+
+  ui.render();
+  const normal = message;
+  assert.equal(advance["aria-pressed"], "false");
+  advance.click();
+  ui.render();
+  assert.equal(advance["aria-pressed"], "true");
+  assert.match(message, /進攻.*捨棄.*再點「進攻」.*取消/);
+  advance.click();
+  assert.equal(advance["aria-pressed"], "false");
+  assert.equal(message, normal);
+  assert.deepEqual(actions, []);
+  ui.onHandCardClick(strategy.uid, "戰略");
+  assert.deepEqual(actions, [{ kind: "playStrategy", uid: strategy.uid }]);
+
+  advance.click();
+  ui.onHandCardClick(strategy.uid, "戰略");
+  assert.deepEqual(actions[1], { kind: "advance", uid: strategy.uid });
+  assert.equal(advance["aria-pressed"], "false");
+
+  advance.click();
+  snap.current = 1;
+  ui.render();
+  assert.equal(advance.disabled, true);
+  assert.equal(advance["aria-pressed"], "false");
 });
