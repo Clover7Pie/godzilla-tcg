@@ -1361,10 +1361,12 @@
         }
       }
       if (hasMonster) {
-        cards += matCardHtml(m.top, "進攻怪獸 · 區域 " + area + " · 威脅 " + statText(m.top, threat) +
+        var confirmMonster = isMe && pending?.kind === "monster";
+        var monsterClass = "mat-monster" + (cell ? " shared-area" : "") + (confirmMonster ? " monster-target" : "");
+        cards += matCardHtml(m.top, (confirmMonster ? "確認手牌怪獸出現 · " : "") + "進攻怪獸 · 區域 " + area + " · 威脅 " + statText(m.top, threat) +
           (m.under.length ? " · 下方 " + m.under.length + " 張" : ""),
           statBar(threat, isMe, m.top, "monster-stat"),
-          cell ? "mat-monster shared-area" : "mat-monster", monsterGradeMark(m.top));
+          monsterClass, monsterGradeMark(m.top));
         if (m.under.length) {
           cards += stackChipHtml("monster", isMe, 0, m.under.length,
             "下方 " + m.under.length + " 張", "monster-stack-chip");
@@ -1422,6 +1424,10 @@
         return;
       }
       var card = e.target.closest("[data-num]");
+      if (isMe && pending?.kind === "monster" && card?.classList.contains("mat-monster")) {
+        doAction({ kind: "playMonster", uid: pending.uid });
+        return;
+      }
       if (card) showCardModal(card.dataset.num, undefined, card.dataset.fieldUid);
     };
     mat.querySelectorAll(".area-target").forEach(function (target) {
@@ -1430,13 +1436,18 @@
       });
     });
   }
-  function renderHand(p) {
+  function canSelectHandCard(legal, uid) {
+    if (!legal) return false;
+    if (pending?.kind === "rage") return legal.rageSources.includes(uid);
+    if (pending?.kind === "advance") return legal.invasionCosts.includes(uid);
+    return legal.battles.includes(uid) || legal.strategies.includes(uid) || legal.monsters.includes(uid);
+  }
+  function renderHand(p, enabled = true) {
     $("handTitle").textContent = "手牌（" + p.handCount + " 張）";
     var hand = $("myHand");
     hand.innerHTML = (p.hand || []).map(function (c) {
-      var legal = p.legal;
-      var playable = legal && (legal.battles.includes(c.uid) || legal.strategies.includes(c.uid) || legal.monsters.includes(c.uid));
-      var sel = pending?.uid === c.uid ? " sel" : "";
+      var playable = enabled && canSelectHandCard(p.legal, c.uid);
+      var selected = pending?.uid != null && pending.uid === c.uid;
       var gradeMark = "";
       var effectiveGrade = c.effectiveGrade ?? c.grade;
       var monster = isMonsterKind(c.kind);
@@ -1457,9 +1468,11 @@
       if (effectiveGrade != null) label.push("等級 " + effectiveGrade);
       if (stat != null) label.push((monster ? "威脅度 " : "擊退力 ") + statText(c, stat));
       if (advance != null) label.push("進攻圖示 " + advance);
-      return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + sel +
-        "' data-uid='" + esc(c.uid) + "' data-num='" + esc(c.num) + "' data-kind='" + esc(c.kind) +
-        "' aria-label='" + esc(label.join(" · ")) + "'>" +
+      var toggle = (monster || c.kind === "交戰") && pending?.kind !== "advance" && pending?.kind !== "rage";
+      return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + (selected ? " sel" : "") +
+        "' data-uid='" + esc(c.uid) + "' data-num='" + esc(c.num) + "' data-kind='" + esc(c.kind) + "'" +
+        (toggle ? " aria-pressed='" + selected + "'" : "") +
+        " aria-disabled='" + !playable + "' aria-label='" + esc(label.join(" · ")) + "'>" +
         "<span class='hand-card-art'>" + imgTag(c.image, c.name_zh) + gradeMark +
         "<span class='hand-badges' aria-hidden='true'>" + badges + "</span></span>" +
         "<span class='cap'><b>" + esc(c.name_zh) + "</b></span></button>";
@@ -1496,7 +1509,7 @@
     var result = $("battleResult");
     result.hidden = !snap.over;
     result.textContent = snap.over ? ("對戰結束：" + (snap.winner === myIdx ? "你獲勝！" : "你落敗") + "（" + snap.winReason + "）") : "";
-    renderActions(me);
+    var myTurn = renderActions(me);
     renderSide($("oppSide"), $("oppPlaymat"), opp, false);
     $("oppHand").innerHTML = "<span class='card-back'></span>".repeat(opp.handCount);
     renderSide($("mySide"), $("myPlaymat"), me, true);
@@ -1504,7 +1517,7 @@
     if (modalStat?.dataset.fieldUid && $("cardModalBg").classList.contains("open")) {
       modalStat.innerHTML = detailStatHtml(modalCard, modalStat.dataset.fieldUid);
     }
-    renderHand(me);
+    renderHand(me, myTurn);
     renderLog();
     validateHoverAnchor();
   }
@@ -1513,12 +1526,20 @@
     var myTurn = !busy && !finishChoice && !snap.over && snap.current === myIdx && snap.phase === "main";
     updateChoiceReturnButton();
     var canAdvance = myTurn && me.legal?.canAdvance;
-    if (!myTurn || (pending?.kind === "advance" && !canAdvance)) pending = null;
+    // Rage pauses during resolution and other turns, when legal can be null.
+    if (pending?.kind === "rage") {
+      if (snap.over || !me.hand.some(c => isMonsterKind(c.kind))) pending = null;
+    } else if (!myTurn || (pending?.kind === "advance" && !canAdvance) ||
+        (pending?.uid && !canSelectHandCard(me.legal, pending.uid))) {
+      pending = null;
+    }
     var advancing = pending?.kind === "advance";
+    var raging = myTurn && pending?.kind === "rage";
     $("btnAdvance").disabled = !canAdvance;
     $("btnAdvance").setAttribute("aria-pressed", String(advancing));
     $("btnAdvanceFromDeck").hidden = !myTurn || !me.legal?.advanceFromDeck;
     $("btnRage").disabled = !myTurn || !me.legal?.rageSources.length;
+    $("btnRage").setAttribute("aria-pressed", String(raging));
     $("btnEndMain").disabled = !myTurn;
     $("btnSurrender").disabled = busy;
     $("btnSurrender").hidden = snap.over;
@@ -1530,9 +1551,16 @@
         busy || snap.current === myIdx ? "處理中…" : "對手回合中，請稍候。");
     } else if (advancing) {
       hint("已選擇進攻。點選手牌捨棄，或再點「進攻」取消。");
+    } else if (raging) {
+      hint("可連續點選怪獸卡捨棄，再點「怒氣+1」取消。");
+    } else if (pending?.kind === "monster") {
+      hint("點我方場上的金框怪獸確認出現，再點原手牌取消。");
+    } else if (pending?.kind === "battle") {
+      hint("選擇亮起的其中一個區域。若已有交戰卡，通常會替換原卡；特殊疊放效果除外。");
     } else {
       hint("你的主要階段：出牌、進攻或結束階段。");
     }
+    return myTurn;
   }
 
   function refreshBattle(activeGame) {
@@ -1552,49 +1580,28 @@
     if (finishChoice) { hint("請先完成效果選擇（點「回到效果選擇」）。"); return; }
     if (!snap || snap.over || snap.current !== myIdx || snap.phase !== "main" ||
         (mode === "p2p-guest" ? remoteBusy : game === resolvingGame)) return;
-    if (pending && pending.kind === "advance") { doAction({ kind: "advance", uid: uid }); pending = null; render(); return; }
-    if (pending && pending.kind === "rage") {
-      if (kind !== "怪獸") { hint("請點一張怪獸卡捨棄得怒氣。"); return; }
-      doAction({ kind: "rage", uid: uid }); pending = null; render(); return;
+    if (!canSelectHandCard(snap.players[myIdx].legal, uid)) {
+      if (pending?.kind === "rage") hint("請點選怪獸卡捨棄，或再點「怒氣+1」取消。");
+      else if (pending?.kind === "advance") hint("這張手牌不能用來進攻，請選擇亮框的手牌。");
+      else hint("這張卡目前無法使用，請選擇亮框的手牌。");
+      return;
     }
-    if (kind === "交戰") {
-      if (pending && pending.uid === uid) { pending = null; render(); return; }
-      if (!snap.players[myIdx].battlePlacements?.[uid]?.length) { hint("此卡目前不符合出現條件。"); return; }
-      pending = { kind: "battle", uid: uid };
-      render();
-      hint("選擇亮起的其中一個區域。若已有交戰卡，通常會替換原卡；特殊疊放效果除外。");
-      var firstTarget = $("myPlaymat").querySelector(".area-target");
-      firstTarget?.focus({ preventScroll: true });
-      firstTarget?.scrollIntoView({ block: "nearest" });
-    } else if (kind === "戰略") {
+    if (pending?.kind === "advance") { doAction({ kind: "advance", uid: uid }); pending = null; render(); return; }
+    if (pending?.kind === "rage") { doAction({ kind: "rage", uid: uid }); return; }
+    if (kind === "戰略") {
       doAction({ kind: "playStrategy", uid: uid });
-    } else if (kind === "怪獸") {
-      hideHover();
-      pending = { kind: "monster-menu", uid: uid };
-      var m = $("choiceModal");
-      var inst = (snap.players[myIdx].hand || []).filter(function (c) { return String(c.uid) === String(uid); })[0];
-      var info = inst && choiceCardInfo(inst);
-      m.innerHTML = "<h2>怪獸卡</h2>" +
-        (info ? "<div class='deckrow' id='monsterMenuCard' style='cursor:default'></div>" : "") +
-        "<p>要如何使用這張怪獸卡？</p><div class='opt-list'>" +
-        "<button data-a='play'>出現為新的進攻怪獸（每回合 1 次，需同等級＋同特徵／強襲）</button>" +
-        "<button data-a='rage'>捨棄，得怒氣 +1</button>" +
-        "<button data-a='cancel'>取消</button></div>";
-      if (info) {
-        var cardRow = m.querySelector("#monsterMenuCard");
-        fillChoiceButton(cardRow, info.name, info);
-      }
-      $("choiceModalBg").classList.add("open");
-      m.querySelectorAll("[data-a]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          $("choiceModalBg").classList.remove("open");
-          var a = b.getAttribute("data-a");
-          if (a === "play") doAction({ kind: "playMonster", uid: uid });
-          else if (a === "rage") doAction({ kind: "rage", uid: uid });
-          pending = null;
-        });
-      });
+      return;
     }
+    if (pending?.uid === uid) { pending = null; render(); return; }
+    if (kind === "交戰" && !snap.players[myIdx].battlePlacements?.[uid]?.length) {
+      hint("此卡目前不符合出現條件。");
+      return;
+    }
+    pending = { kind: kind === "怪獸" ? "monster" : "battle", uid: uid };
+    render();
+    var firstTarget = $("myPlaymat").querySelector(".monster-target, .area-target");
+    firstTarget?.focus({ preventScroll: true });
+    firstTarget?.scrollIntoView({ block: "nearest" });
   }
   function doAction(action) {
     if (mode === "p2p-guest") {
@@ -1627,7 +1634,6 @@
     if (!activeGame || resolvingGame === activeGame) return;
     if (action.kind === "rematch") { startLocalGame(true); return; }
     resolvingGame = activeGame;
-    pending = null;
     render();
     var error = null;
     try {
@@ -1671,12 +1677,14 @@
     pending = pending?.kind === "advance" ? null : { kind: "advance" };
     render();
   });
-  $("btnAdvanceFromDeck").addEventListener("click", function () { if (!finishChoice) doAction({ kind: "advance", uid: null }); });
+  $("btnAdvanceFromDeck").addEventListener("click", function () {
+    if (finishChoice) return;
+    pending = null;
+    doAction({ kind: "advance", uid: null });
+  });
   $("btnRage").addEventListener("click", function () {
     if (finishChoice) return;
-    if (pending && pending.kind === "rage") { pending = null; render(); return; }
-    pending = { kind: "rage" };
-    hint("點一張手牌怪獸卡捨棄，怒氣 +1。再點一次取消。");
+    pending = pending?.kind === "rage" ? null : { kind: "rage" };
     render();
   });
   $("btnEndMain").addEventListener("click", function () { if (!finishChoice) doAction({ kind: "endMain" }); });
@@ -1882,7 +1890,6 @@
     }
     var actorIdx = action.fromGuest ? 1 : 0;
     resolvingGame = activeGame;
-    pending = null;
     render();
     var error = null;
     try {

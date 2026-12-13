@@ -60,6 +60,7 @@ GitHub Pages：https://clover7pie.github.io/godzilla-tcg/ （啟用後）
 python3 -m http.server 8000   # 開啟 http://localhost:8000/
 node test/simulate.js 30       # AI 對 AI 無頭測試（30 局）
 node --test "test/*.test.js"   # 固定盤面與共用效果回歸測試
+node --test test/battle-controls.browser.js  # 對戰操作測試，需安裝 Playwright 與 Chromium
 ```
 
 網頁讀取 `data/cards.json` 和 `data/decks.json`。`data/phase1_cards.json` 提供起始牌組測試資料，`data/card_translations.json` 是兩份卡表共用的譯文來源，`data/expansion_effects.json` 記錄對戰引擎已支援的額外卡效，`data/effect_definitions.json` 記錄結構化效果定義（重建時由 `build_phase2_data.py` 合併進 `cards.json` 的 `effectDefinitions`）。取得同版本的日文官網匯出 JSON 後，依序執行 `python scripts/build_phase1_data.py <匯出檔>` 與 `python scripts/build_phase2_data.py <匯出檔>` 即可重建。

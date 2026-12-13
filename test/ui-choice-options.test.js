@@ -520,7 +520,7 @@ test("ui 14: monster grades render as gradient roman numerals", () => {
   // A text shadow inherited from the field circle paints over the gradient.
   assert.match(html, /\.monster-grade-text, \.value-up, \.value-down\s*\{[^}]*background-clip:text;[^}]*text-shadow:none; filter:drop-shadow/);
   assert.doesNotMatch(html, /\.monster-grade-mark \{ color:#fff; \}/);
-  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.23/);
+  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.24/);
 });
 
 // Run the app's actual rendering code against lightweight DOM stand-ins.
@@ -737,7 +737,7 @@ test("ui 21: live card details follow the selected copy while catalog details st
 
 test("ui 22: advance stays selected across renders and cancels before a hand card is used", () => {
   const { game, p } = setup();
-  const strategy = card("BP05-058");
+  const strategy = card("PR-004");
   p.hand = [strategy];
   const snap = game.snapshotFor(0);
   const advance = {
@@ -749,11 +749,12 @@ test("ui 22: advance stays selected across renders and cancels before a hand car
   const ui = new Function("$", "snap", "game", "hint", "doAction",
     "var pending, finishChoice, resolvingGame, mode = 'ai', myIdx = 0;" +
     "function updateChoiceReturnButton() {} function render() { renderActions(snap.players[myIdx]); }" +
+    appSrc.slice(appSrc.indexOf("function canSelectHandCard("), appSrc.indexOf("function renderHand(")) +
     appSrc.slice(appSrc.indexOf("function renderActions("), appSrc.indexOf("function refreshBattle(")) +
     appSrc.slice(appSrc.indexOf("function onHandCardClick("), appSrc.indexOf("function doAction(")) +
     appSrc.slice(appSrc.indexOf('$("btnAdvance").addEventListener'), appSrc.indexOf('$("btnAdvanceFromDeck").addEventListener')) +
     "return { render, onHandCardClick };")(
-    id => id === "btnAdvance" ? advance : {}, snap, game, msg => { message = msg; }, action => actions.push(action));
+    id => id === "btnAdvance" ? advance : { setAttribute() {} }, snap, game, msg => { message = msg; }, action => actions.push(action));
 
   ui.render();
   const normal = message;
