@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffe284"/>
+      <stop offset=".55" stop-color="#ffb129"/>
+      <stop offset="1" stop-color="#f17c14"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#gold)" stroke="#361c0a" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M20 1C17 4 15 7 15 10a5 4 0 0 0 10 0c0-3-2-6-5-9Z"/>
+    <path d="M2 6C2 12 3 17 7 19c3 1 7-1 6-5C12 10 7 7 2 6Z"/>
+    <path d="M38 6c0 6-1 11-5 13-3 1-7-1-6-5 1-4 6-7 11-8Z"/>
+    <path d="M20 14c6 0 6 4 12 8 4 3 4 8 0 11-4 3-7 6-12 6s-8-3-12-6c-4-3-4-8 0-11 6-4 6-8 12-8Z"/>
+  </g>
+</svg>

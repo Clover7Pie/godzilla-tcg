@@ -1405,17 +1405,30 @@
       var sel = pending?.uid === c.uid ? " sel" : "";
       var gradeMark = "";
       var effectiveGrade = c.effectiveGrade ?? c.grade;
-      if (isMonsterKind(c.kind)) {
+      var monster = isMonsterKind(c.kind);
+      if (monster) {
         gradeMark = monsterGradeMark(c, "hand-grade-mark");
       } else if (c.grade != null && (c.kind === "交戰" || c.kind === "戰略")) {
         gradeMark = numberMark(effectiveGrade, "hand-grade-mark " + sideMarkClass(c.kind === "戰略"),
           null, c.grade);
       }
-      return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + sel + "' data-uid='" + c.uid + "' data-num='" + esc(c.num) + "' data-kind='" + c.kind + "'>" +
-        "<span class='hand-card-art'>" + imgTag(c.image, c.name_zh) + gradeMark + "</span><span class='cap'><b>" + esc(c.name_zh) + "</b><br>" + c.num +
-        " · 等級 " + cardGradeTextHtml(c, effectiveGrade) +
-        (c.kind === "怪獸" ? " · 威脅 " + (c.threat || 0) : c.kind === "交戰" ? " · 擊退 " + (c.counter_power || 0) : "") +
-        " · 進攻 " + c.advance_icon + "</span></button>";
+      // The hand shows printed stats and the printed advance icon. Keep
+      // the full description available when the caption is just the name.
+      var stat = monster ? c.threat : c.kind === "交戰" ? c.counter_power : null;
+      var advance = c.advance_icon;
+      var badges = advance == null ? "" :
+        "<span class='hand-advance' data-advance='" + esc(advance) + "'>" + esc(advance) + "</span>";
+      if (stat != null) badges += statBar(stat, stat, true, c, monster ? "monster-stat" : "");
+      var label = [c.name_zh, c.num, c.kind];
+      if (effectiveGrade != null) label.push("等級 " + effectiveGrade);
+      if (stat != null) label.push((monster ? "威脅度 " : "擊退力 ") + stat);
+      if (advance != null) label.push("進攻圖示 " + advance);
+      return "<button type='button' class='cardmini " + (playable ? "playable" : "unplayable") + sel +
+        "' data-uid='" + esc(c.uid) + "' data-num='" + esc(c.num) + "' data-kind='" + esc(c.kind) +
+        "' aria-label='" + esc(label.join(" · ")) + "'>" +
+        "<span class='hand-card-art'>" + imgTag(c.image, c.name_zh) + gradeMark +
+        "<span class='hand-badges' aria-hidden='true'>" + badges + "</span></span>" +
+        "<span class='cap'><b>" + esc(c.name_zh) + "</b></span></button>";
     }).join("");
     hand.onclick = function (e) {
       var card = e.target.closest("[data-uid]");

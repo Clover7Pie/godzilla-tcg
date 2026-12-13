@@ -494,7 +494,7 @@ test("ui 14: monster grades render as gradient roman numerals", () => {
 
   // Display-site wiring: deck rows, empty monster slots, card tiles,
   // card modal, choice rows, discard/monster-deck lists, stack rows,
-  // summary, hand caption, and both grade circles (inner span, circle
+  // summary and both grade circles (inner span, circle
   // background kept).
   for (const pattern of [
     /deckRowHtml[\s\S]*?cardGradeTextHtml\(c\)/,
@@ -520,7 +520,7 @@ test("ui 14: monster grades render as gradient roman numerals", () => {
   // A text shadow inherited from the field circle paints over the gradient.
   assert.match(html, /\.monster-grade-text, \.value-up, \.value-down\s*\{[^}]*background-clip:text;[^}]*text-shadow:none; filter:drop-shadow/);
   assert.doesNotMatch(html, /\.monster-grade-mark \{ color:#fff; \}/);
-  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.20/);
+  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.21/);
 });
 
 // Run the app's actual rendering code against lightweight DOM stand-ins.
@@ -602,7 +602,7 @@ test("ui 16: field and choice values follow printed stats and reset when effects
   assert.match(labels.oppThreatLabel.innerHTML, /威脅度：<span class='value-down'>20,000</);
 });
 
-test("ui 17: hand circles, captions and choices agree without changing other copies", () => {
+test("ui 17: hand circles and choices agree without changing other copies", () => {
   const { game, p, o } = setup();
   o.strategies[0] = { card: card("BP05-065") }; // +1 to battle grades in hand
   p.monster.area = 5;
@@ -612,8 +612,8 @@ test("ui 17: hand circles, captions and choices agree without changing other cop
   const { renderHand, labels, choiceCardInfo, fillChoiceButton } = battleUI(snap);
   const me = snap.players[0];
   renderHand(me);
-  assert.equal(labels.myHand.innerHTML.match(/<span class='value-up'>4<\/span>/g).length, 2);
-  assert.equal(labels.myHand.innerHTML.match(/<span class='value-down'>6<\/span>/g).length, 2);
+  assert.match(labels.myHand.innerHTML, /hand-grade-mark enemy-mark'[^>]*><span class='value-up'>4<\/span>/);
+  assert.match(labels.myHand.innerHTML, /hand-grade-mark ally-mark'[^>]*><span class='value-down'>6<\/span>/);
   const button = {};
   fillChoiceButton(button, "手牌", choiceCardInfo({ num: "BP02-011", uid: p.hand[0].uid, grade: 3 }));
   assert.match(button.innerHTML, /等級 <span class='value-up'>4</);
@@ -624,6 +624,40 @@ test("ui 17: hand circles, captions and choices agree without changing other cop
   // Synthetic changes also preserve Roman numerals and a reduced grade of zero.
   me.hand = [{ kind: "怪獸", grade: 2, effectiveGrade: 3 }, { kind: "交戰", grade: 1, effectiveGrade: 0 }];
   renderHand(me);
-  assert.equal(labels.myHand.innerHTML.match(/<span class='value-up'>III<\/span>/g).length, 2);
-  assert.equal(labels.myHand.innerHTML.match(/<span class='value-down'>0<\/span>/g).length, 2);
+  assert.match(labels.myHand.innerHTML, /hand-grade-mark monster-grade-mark'[^>]*><span class='value-up'>III<\/span>/);
+  assert.match(labels.myHand.innerHTML, /hand-grade-mark enemy-mark'[^>]*><span class='value-down'>0<\/span>/);
+});
+
+test("ui 18: hand art shows printed stats and advance icons with name-only captions", () => {
+  const { game, p } = setup();
+  p.hand = ["SD01-001", "SD02-013", "BP05-055", "BP04-031", "SD01-010"].map(card);
+  battle(p, 2, "SD02-013");
+  const snap = game.snapshotFor(0);
+  const { renderHand, renderSide, labels } = battleUI(snap);
+  const me = snap.players[0];
+  renderHand(me);
+  const buttons = labels.myHand.innerHTML.match(/<button\b.*?<\/button>/g);
+  assert.equal(buttons.length, me.hand.length);
+  for (const [i, c] of me.hand.entries()) {
+    const button = buttons[i];
+    assert.ok(button.includes("data-uid='" + c.uid + "' data-num='" + c.num + "'"));
+    assert.ok(button.endsWith("<span class='cap'><b>" + c.name_zh + "</b></span></button>"));
+    assert.ok(button.includes("<span class='hand-advance' data-advance='" + c.advance_icon + "'>" + c.advance_icon + "</span>"));
+    assert.match(button, /aria-label='[^']*等級 \d+[^']*進攻圖示 [12]'/);
+  }
+  assert.match(buttons[0], /stat-bar ally monster-stat' style='background:#bd1930'>6000</);
+  assert.match(buttons[1], /stat-bar ally' style='background:#195c9c'>13000</);
+  assert.doesNotMatch(buttons[2], /stat-bar/);
+  assert.match(buttons[3], /stat-bar ally monster-stat'[^>]*>0</);
+  assert.match(buttons[4], /stat-bar ally'[^>]*>0</);
+  const mat = { querySelectorAll: () => [] };
+  renderSide({}, mat, me, true);
+  assert.doesNotMatch(mat.innerHTML, /hand-advance|hand-badges/);
+  renderHand({ hand: [{ name_zh: "A&B", kind: "怒氣", advance_icon: null }] });
+  assert.doesNotMatch(labels.myHand.innerHTML, /hand-advance|stat-bar/);
+  assert.match(labels.myHand.innerHTML, /<b>A&amp;B<\/b>/);
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /\.hand-advance\[data-advance="1"\]\s*\{[^}]*grayscale\(1\)/);
+  assert.match(html, /\.hand-advance\s*\{[^}]*url\("assets\/advance.svg"\)/);
+  assert.ok(fs.existsSync(path.join(__dirname, "..", "assets", "advance.svg")));
 });

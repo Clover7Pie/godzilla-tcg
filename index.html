@@ -219,10 +219,20 @@
   .hand .cardmini.playable { outline:2px solid var(--green); }
   .hand .cardmini.sel { outline-color:var(--gold); }
   .hand .cardmini.unplayable img, .hand .cardmini.unplayable .cap { opacity:.55; }
-  .hand-card-art { display:block; position:relative; }
+  .hand-card-art { display:block; position:relative; container-type:inline-size; }
   .hand-card-art img { aspect-ratio:auto 63 / 88; }
   .hand .cardmini[data-kind="戰略"] img { aspect-ratio:auto 88 / 63; }
   .hand-grade-mark { --mark-size:27px; top:2px; left:2px; font-size:17px; }
+  /* Stack the footprint above the stat bar. Strategy cards have no bar. */
+  .hand-badges { position:absolute; inset:auto 0 0; display:flex; flex-direction:column; align-items:flex-end; pointer-events:none; }
+  .hand-badges .stat-bar { position:static; width:100%; font-size:clamp(11px,14cqw,13px); }
+  .hand-badges .monster-stat { font-size:clamp(16px,23cqw,24px); }
+  .hand-advance {
+    display:grid; place-items:center; width:clamp(27px,34cqw,34px); aspect-ratio:1;
+    margin:0 2px 2px 0; padding-top:.59em; background:url("assets/advance.svg") center/contain no-repeat;
+    color:#281507; font:bold clamp(14px,17cqw,17px)/1 Arial,sans-serif; text-shadow:0 1px #ffffff70;
+  }
+  .hand-advance[data-advance="1"] { filter:grayscale(1); }
   /* Clip only the inner digits. Inherited text shadows would cover the
      gradient, and clipping the outer badge would erase its background. */
   .monster-grade-text, .value-up, .value-down {
@@ -300,7 +310,7 @@
 </head>
 <body>
 <header>
-  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.20</span></h1>
+  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.21</span></h1>
   <nav>
     <button id="btnVsAI" class="primary">AI 對戰</button>
     <button id="btnHost" class="gold">開房間</button>
@@ -447,10 +457,10 @@
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/effect-definitions.js?v=0.9.20"></script>
-<script src="js/card-rules.js?v=0.9.20"></script>
-<script src="js/engine.js?v=0.9.20"></script>
-<script src="js/ai.js?v=0.9.20"></script>
-<script src="js/app.js?v=0.9.20"></script>
+<script src="js/effect-definitions.js?v=0.9.21"></script>
+<script src="js/card-rules.js?v=0.9.21"></script>
+<script src="js/engine.js?v=0.9.21"></script>
+<script src="js/ai.js?v=0.9.21"></script>
+<script src="js/app.js?v=0.9.21"></script>
 </body>
 </html>
