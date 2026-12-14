@@ -1,27 +1,10 @@
 // Run with Playwright installed: node --test test/battle-controls.browser.js
-const { test, before, after } = require("node:test");
+const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const path = require("node:path");
-const { chromium } = require("playwright");
-
-let browser;
-before(async () => { browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL }); });
-after(async () => { await browser?.close(); });
+const { openBuilder } = require("./browser-setup");
 
 async function startMatch(t) {
-  const page = await browser.newPage();
-  t.after(() => page.close());
-  page.setDefaultTimeout(10000);
-  await page.route("**/*", route => {
-    const url = new URL(route.request().url());
-    const file = url.pathname.slice(1) || "index.html";
-    if (url.hostname !== "localhost" || !/^(index\.html|js\/[\w-]+\.js|data\/(cards|decks)\.json|assets\/advance\.svg)$/.test(file)) {
-      return route.abort();
-    }
-    return route.fulfill({ path: path.resolve(__dirname, "..", file) });
-  });
-  await page.goto("http://localhost/");
-  await page.waitForSelector(".deckrow");
+  const page = await openBuilder(t);
   // A repeatable SD01 opening hand with two playable 強襲Ⅰ copies,
   // two higher-grade monsters and two non-monsters.
   await page.evaluate(() => {

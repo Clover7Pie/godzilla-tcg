@@ -520,7 +520,7 @@ test("ui 14: monster grades render as gradient roman numerals", () => {
   // A text shadow inherited from the field circle paints over the gradient.
   assert.match(html, /\.monster-grade-text, \.value-up, \.value-down\s*\{[^}]*background-clip:text;[^}]*text-shadow:none; filter:drop-shadow/);
   assert.doesNotMatch(html, /\.monster-grade-mark \{ color:#fff; \}/);
-  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.24/);
+  assert.match(html, /id="siteTitle"[^\n]*v0\.9\.25/);
 });
 
 // Run the app's actual rendering code against lightweight DOM stand-ins.

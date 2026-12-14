@@ -60,15 +60,20 @@
   .deckpanel h3 { font-size:13px; margin:14px 0 6px; color:var(--mut); }
   .deckpanel input[type=text] { width:100%; }
   .deckpanel select { width:100%; max-width:none; }
+  #legalBox { min-height:2lh; } /* Reserve a line for the card count warning. */
   .curvechart { display:flex; gap:6px; align-items:stretch; padding:6px 2px 0; }
   .curvebar { flex:1; min-width:22px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
   .curvecount { font-size:13px; font-weight:800; color:var(--txt); line-height:1.2; }
   .curvebarfill { width:70%; max-width:34px; background:var(--red); border-radius:3px 3px 0 0; }
   .curvelabel { font-size:12px; color:var(--mut); border-top:1px solid var(--line); width:100%; text-align:center; padding-top:3px; margin-top:2px; }
-  .deckrow { display:flex; gap:8px; align-items:center; padding:4px 0; border-bottom:1px solid #2c2320; cursor:pointer; font-size:13px; }
-  .deckrow img { width:32px; border-radius:4px; }
-  .deckrow .n { margin-left:auto; font-weight:700; color:var(--gold); white-space:nowrap; }
-  .deckrow.empty { color:var(--mut); cursor:default; }
+  .deckrow { display:flex; gap:8px; align-items:center; padding:4px 0; border-bottom:1px solid #2c2320; font-size:13px; }
+  .deck-info { display:flex; flex:1; min-width:0; gap:8px; align-items:center; text-align:left; overflow-wrap:anywhere; padding:0; border:0; background:none; font:inherit; }
+  .deck-info img { width:32px; aspect-ratio:63 / 88; object-fit:contain; flex:none; border-radius:4px; }
+  .deck-info .muted { display:inline-block; word-break:keep-all; text-wrap:balance; }
+  .deck-qty { display:flex; align-items:center; gap:4px; flex:none; }
+  .deck-qty button { width:30px; height:30px; padding:0; font-size:16px; font-weight:700; }
+  .deck-qty .n { min-width:16px; text-align:center; font-weight:700; color:var(--gold); white-space:nowrap; }
+  .deckrow.empty { display:block; color:var(--mut); }
   .legal-ok { color:var(--green); font-weight:700; }
   .legal-bad { color:#ff8a8a; }
   /* Battle board */
@@ -324,7 +329,7 @@
 </head>
 <body>
 <header>
-  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.24</span></h1>
+  <h1 id="siteTitle">哥吉拉<span>卡牌遊戲</span> <span class="muted">v0.9.25</span></h1>
   <nav>
     <button id="btnVsAI" class="primary">AI 對戰</button>
     <button id="btnHost" class="gold">開房間</button>
@@ -347,7 +352,7 @@
     <div class="builder">
       <div>
         <h2 style="margin:4px 0">卡表（全部 564 組）</h2>
-        <p class="muted">一進畫面就是卡表。同編號異圖放在一起，用 1 / 2 / 3 按鈕切換圖片。點圖片開大圖，滑鼠移上去會放大預覽。卡片下方的 - / + 直接調整右側牌組數量。</p>
+        <p class="muted">同編號異圖可用 1 / 2 / 3 按鈕切換。點卡圖開大圖，滑鼠移上去可預覽。可在卡片下方或主牌組清單用 − / + 調整張數，怪獸牌組清單用 − 移除卡片。</p>
         <div class="filters" id="filtersRow1">
           <label class="fld">卡名<input type="text" id="fName" placeholder="中文或日文卡名、卡號"></label>
           <label class="fld">效果<input type="text" id="fText" placeholder="中文或日文效果文字"></label>
@@ -359,7 +364,7 @@
           <label class="fld">顏色<select id="fColor"><option value="">全部顏色</option><option value="赤">紅</option><option value="青">藍</option><option value="緑">綠</option><option value="白">白</option></select></label>
         </div>
         <div class="filters" id="filtersRow2">
-          <label class="fld" data-kinds="怪獣">特徵<select id="fTrait"><option value="">全部特徵</option></select></label>
+          <label class="fld" data-kinds="怪獣 交戦 戦略">特徵<select id="fTrait"><option value="">全部特徵</option></select></label>
           <label class="fld" data-kinds="怪獣">威脅度 ≥<input type="number" id="fThreatMin" min="0" step="1000" placeholder="例如 10000"></label>
           <label class="fld" data-kinds="交戦">擊退力 ≥<input type="number" id="fCpMin" min="0" step="1000" placeholder="例如 3000"></label>
           <label class="fld">排序<select id="fSort"><option value="number">卡號</option><option value="grade">等級</option><option value="threat">威脅度</option><option value="cp">擊退力</option></select></label>
@@ -473,10 +478,10 @@
 
 <footer>哥吉拉卡牌遊戲 © TOHO CO., LTD. / Bushiroad · 本站為粉絲自製學習用網頁遊戲，非官方產品。規則以綜合規則 ver. 1.07 為準。</footer>
 <script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/effect-definitions.js?v=0.9.24"></script>
-<script src="js/card-rules.js?v=0.9.24"></script>
-<script src="js/engine.js?v=0.9.24"></script>
-<script src="js/ai.js?v=0.9.24"></script>
-<script src="js/app.js?v=0.9.24"></script>
+<script src="js/effect-definitions.js?v=0.9.25"></script>
+<script src="js/card-rules.js?v=0.9.25"></script>
+<script src="js/engine.js?v=0.9.25"></script>
+<script src="js/ai.js?v=0.9.25"></script>
+<script src="js/app.js?v=0.9.25"></script>
 </body>
 </html>

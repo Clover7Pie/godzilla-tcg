@@ -297,13 +297,24 @@
     });
     return html + "</div>";
   }
-  function deckRowHtml(id, qty) {
+  function deckRowHtml(id, target) {
     var c = byId[id];
     if (!c) return "";
-    return "<div class=\"deckrow\" data-id=\"" + id + "\">" + imgTag(c.image, c.name_zh) +
-      "<span><b>" + esc(c.name_zh || c.name_jp || c.number) + "</b><br><span class=\"muted\">" + c.number +
-      " · " + esc(c.kind_zh) + " · 等級 " + cardGradeTextHtml(c) + "</span></span>" +
-      "<span class=\"n\">× " + qty + "</span></div>";
+    var name = esc(c.name_zh || c.name_jp || c.number);
+    var label = esc(c.number) + " " + name;
+    var zone = target === "main" ? "主牌組" : "怪獸牌組";
+    var controls = "<button data-a=\"-\" aria-label=\"" + zone + "減少一張 " + label + "\">−</button>" +
+      "<span class=\"n\">" + esc(current[target][id]) + "</span>";
+    if (target === "main") {
+      var check = canAdd(c, target);
+      controls += "<button data-a=\"+\" aria-label=\"主牌組增加一張 " + label + "\"" +
+        (check.ok ? "" : " disabled title=\"" + esc(check.why) + "\"") + ">+</button>";
+    }
+    return "<div class=\"deckrow\" data-id=\"" + id + "\">" +
+      "<button class=\"deck-info\">" + imgTag(c.image, "") +
+      "<span><b>" + name + "</b><br><span class=\"muted\">" + c.number +
+      " · " + esc(c.kind_zh) + " · 等級 " + cardGradeTextHtml(c) + "</span></span></button>" +
+      "<div class=\"deck-qty\">" + controls + "</div></div>";
   }
   function renderDeckPanel() {
     showBattleMsg(null);
@@ -324,32 +335,41 @@
       var ca = byId[a], cb = byId[b];
       return ((ca.grade == null ? 99 : ca.grade) - (cb.grade == null ? 99 : cb.grade)) || (ca.number < cb.number ? -1 : 1);
     });
-    ml.innerHTML = mainIds.length ? mainIds.map(function (id) { return deckRowHtml(id, current.main[id]); }).join("") :
+    ml.innerHTML = mainIds.length ? mainIds.map(function (id) { return deckRowHtml(id, "main"); }).join("") :
       "<div class=\"deckrow empty\">（尚無卡片，點卡片下方的 + 加入）</div>";
     var ol = $("monsterDeckList");
     var html = "";
     [1, 2, 3, 4].forEach(function (g) {
       var found = null;
       Object.keys(current.monster).forEach(function (id) { if (byId[id] && byId[id].grade === g) found = id; });
-      html += found ? deckRowHtml(found, 1) :
+      html += found ? deckRowHtml(found, "monster") :
         "<div class=\"deckrow empty\">等級 " + monsterGradeTextHtml(g) + "：（未選擇）</div>";
     });
     ol.innerHTML = html;
-    ml.querySelectorAll("[data-id]").forEach(function (n) {
-      n.addEventListener("click", function () { showCardModal(n.getAttribute("data-id")); });
-    });
-    ol.querySelectorAll("[data-id]").forEach(function (n) {
-      n.addEventListener("click", function () { showCardModal(n.getAttribute("data-id")); });
-    });
-    // Hover preview on deck-panel rows (thumbnail or text): same enlarged
-    // preview, placed beside the row.
-    [ml, ol].forEach(function (listEl) {
-      listEl.querySelectorAll(".deckrow[data-id]").forEach(function (row) {
-        bindCardHover(row, row.getAttribute("data-id"));
-      });
+    $("deckPanel").querySelectorAll(".deck-info").forEach(function (info) {
+      bindCardHover(info, info.closest(".deckrow").getAttribute("data-id"));
     });
     validateHoverAnchor();
   }
+  function bindDeckActions(list, target) {
+    list.addEventListener("click", function (event) {
+      var button = event.target.closest("button");
+      if (!button) return;
+      var id = button.closest(".deckrow").dataset.id;
+      var action = button.dataset.a;
+      if (!action) { showCardModal(id); return; }
+      var focused = document.activeElement === button;
+      if (action === "+") addCard(byId[id], target);
+      else removeCard(byId[id], target);
+      // Re-rendering replaces the button, so keep keyboard focus on the same action.
+      if (focused) {
+        var next = list.querySelector('[data-id="' + id + '"] [data-a="' + action + '"]');
+        if (next) next.focus({ preventScroll: true });
+      }
+    });
+  }
+  bindDeckActions($("mainDeckList"), "main");
+  bindDeckActions($("monsterDeckList"), "monster");
   function setCurrent(name, main, monster) {
     current = { name: name, main: main || {}, monster: monster || {} };
     saveCurrent();
@@ -418,19 +438,28 @@
   });
 
   // ---------- filters + card list ----------
-  var FIELD_KINDS = {
-    fTrait: ["怪獣"],
-    fThreatMin: ["怪獣"], fCpMin: ["交戦"],
-  };
+  function fillFilter(id, items, labels) {
+    var select = /** @type {HTMLSelectElement} */ ($(id));
+    var previous = select.value;
+    select.length = 1; // Keep the "all" option.
+    items.sort().forEach(function (value) {
+      select.add(new Option((labels && labels[value]) || value, value));
+    });
+    select.value = items.includes(previous) ? previous : "";
+  }
   function applyKindVisibility() {
     var kind = $("fKind").value;
-    Object.keys(FIELD_KINDS).forEach(function (fid) {
-      var wrap = $(fid).closest("label.fld");
-      if (!wrap) return;
-      var show = !kind || FIELD_KINDS[fid].indexOf(kind) >= 0;
+    var traits = new Set();
+    CARDS.forEach(function (card) {
+      if (!kind || card.kind === kind) card.traits.forEach(function (t) { traits.add(t); });
+    });
+    fillFilter("fTrait", Array.from(traits));
+    document.querySelectorAll("label.fld[data-kinds]").forEach(function (wrap) {
+      var field = wrap.querySelector("select") || wrap.querySelector("input");
+      var show = !kind || wrap.getAttribute("data-kinds").split(" ").includes(kind);
       wrap.classList.toggle("hidden", !show);
-      $(fid).disabled = !show;
-      if (!show) $(fid).value = "";
+      field.disabled = !show;
+      if (!show) field.value = "";
     });
   }
   function filteredCards() {
@@ -2048,25 +2077,14 @@
 
   // ---------- init ----------
   function populateFilterOptions() {
-    var traits = {};
     var kws = {};
     var exps = {};
     CARDS.forEach(function (c) {
-      c.traits.forEach(function (t) { traits[t] = true; });
       c.keywords.forEach(function (k) { kws[k] = true; });
       c.expansions.forEach(function (e) { exps[e] = true; });
     });
-    function fill(id, items, labels) {
-      var sel = $(id);
-      items.sort().forEach(function (v) {
-        var o = document.createElement("option");
-        o.value = v; o.textContent = (labels && labels[v]) || v;
-        sel.appendChild(o);
-      });
-    }
-    fill("fTrait", Object.keys(traits));
-    fill("fKeyword", Object.keys(kws), KEYWORD_ZH);
-    fill("fExpansion", Object.keys(exps));
+    fillFilter("fKeyword", Object.keys(kws), KEYWORD_ZH);
+    fillFilter("fExpansion", Object.keys(exps));
   }
   function initDeck() {
     shownCount = 60;
